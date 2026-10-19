@@ -1,122 +1,75 @@
-import { useState } from 'react'
-import heroImg from './assets/hero.png'
-import reactLogo from './assets/react.svg'
-import viteLogo from './assets/vite.svg'
-import './App.css'
+import { useState } from 'react';
+import Header from './components/Header';
+import BrandSelector from './components/BrandSelector';
+import type { BrandOption } from './components/BrandSelector';
+import CustomizerPage from './components/CustomizerPage';
+import { Check } from 'lucide-react';
 
 function App() {
-  const [count, setCount] = useState(0)
+  const [selectedBrand, setSelectedBrand] = useState<BrandOption | null>(null);
+  const [toastMessage, setToastMessage] = useState<string | null>(null);
+
+  const showToast = (message: string) => {
+    setToastMessage(message);
+    setTimeout(() => {
+      setToastMessage((prev) => (prev === message ? null : prev));
+    }, 3200);
+  };
+
+  const handleSelectBrand = (brand: BrandOption) => {
+    setSelectedBrand(brand);
+    showToast(`Loaded customizer for ${brand.name}!`);
+  };
+
+  const handleBackToBrands = () => {
+    setSelectedBrand(null);
+  };
+
+  const handleSaveBuild = () => {
+    if (selectedBrand) {
+      showToast(`Build configuration saved for ${selectedBrand.name}!`);
+    } else {
+      showToast('Please select a cart brand first to save your build.');
+    }
+  };
+
+  const handleContactUs = () => {
+    showToast('Support: contact@golfcartsmodified.com | (800) 555-CART');
+  };
 
   return (
-    <>
-      <section id="center">
-        <div className="hero">
-          <img src={heroImg} className="base" width="170" height="179" alt="" />
-          <img src={reactLogo} className="framework" alt="React logo" />
-          <img src={viteLogo} className="vite" alt="Vite logo" />
-        </div>
-        <div>
-          <h1>Get started</h1>
-          <p>
-            Edit <code>src/App.tsx</code> and save to test <code>HMR</code>
-          </p>
-        </div>
-        <button
-          type="button"
-          className="counter"
-          onClick={() => setCount((count) => count + 1)}
+    <div className="flex flex-col h-screen w-screen overflow-hidden bg-[#f6f5f3]">
+      <Header
+        onSaveBuild={handleSaveBuild}
+        onContactUs={handleContactUs}
+      />
+
+      {selectedBrand ? (
+        <CustomizerPage
+          brand={selectedBrand}
+          onBack={handleBackToBrands}
+          onSaveBuild={handleSaveBuild}
+          onContactUs={handleContactUs}
+        />
+      ) : (
+        <BrandSelector
+          onSelectBrand={handleSelectBrand}
+        />
+      )}
+
+      {toastMessage && (
+        <div
+          className="fixed bottom-6 right-6 bg-[#111418] text-white py-3 px-5 rounded-md text-sm font-medium flex items-center gap-2.5 shadow-2xl z-50 border-l-4 border-[#cb3a32] transition-all transform duration-300"
+          role="status"
+          aria-live="polite"
         >
-          Count is {count}
-        </button>
-      </section>
-
-      <div className="ticks"></div>
-
-      <section id="next-steps">
-        <div id="docs">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#documentation-icon"></use>
-          </svg>
-          <h2>Documentation</h2>
-          <p>Your questions, answered</p>
-          <ul>
-            <li>
-              <a href="https://vite.dev/" target="_blank">
-                <img className="logo" src={viteLogo} alt="" />
-                Explore Vite
-              </a>
-            </li>
-            <li>
-              <a href="https://react.dev/" target="_blank">
-                <img className="button-icon" src={reactLogo} alt="" />
-                Learn more
-              </a>
-            </li>
-          </ul>
+          <Check className="text-[#cb3a32] shrink-0" size={18} strokeWidth={2.5} />
+          <span>{toastMessage}</span>
         </div>
-        <div id="social">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#social-icon"></use>
-          </svg>
-          <h2>Connect with us</h2>
-          <p>Join the Vite community</p>
-          <ul>
-            <li>
-              <a href="https://github.com/vitejs/vite" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#github-icon"></use>
-                </svg>
-                GitHub
-              </a>
-            </li>
-            <li>
-              <a href="https://chat.vite.dev/" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#discord-icon"></use>
-                </svg>
-                Discord
-              </a>
-            </li>
-            <li>
-              <a href="https://x.com/vite_js" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#x-icon"></use>
-                </svg>
-                X.com
-              </a>
-            </li>
-            <li>
-              <a href="https://bsky.app/profile/vite.dev" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#bluesky-icon"></use>
-                </svg>
-                Bluesky
-              </a>
-            </li>
-          </ul>
-        </div>
-      </section>
-
-      <div className="ticks"></div>
-      <section id="spacer"></section>
-    </>
-  )
+      )}
+    </div>
+  );
 }
 
-export default App
+export default App;
+
