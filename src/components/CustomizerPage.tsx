@@ -131,7 +131,7 @@ export const CustomizerPage: React.FC<CustomizerPageProps> = ({
   const [selectedSeats, setSelectedSeats] = useState<SeatOption>(SEAT_OPTIONS[0]); // Camel tan
   const [selectedWheel, setSelectedWheel] = useState<WheelOption>(WHEEL_OPTIONS[0]); // 14" black machined
   const [selectedAccessories, setSelectedAccessories] = useState<string[]>(['soundbar', 'windshield']);
-  
+
   // Environment state (studio vs environment)
   const [selectedOption, setSelectedOption] = useState<'studio' | 'environment'>('studio');
   const [isAddedToCartModalOpen, setIsAddedToCartModalOpen] = useState(false);
@@ -266,17 +266,17 @@ export const CustomizerPage: React.FC<CustomizerPageProps> = ({
         <button
           type="button"
           onClick={onBack}
-          className="group inline-flex items-center gap-2 text-sm font-semibold text-[#111418] hover:text-[#cb3a32] transition-colors py-1 px-1.5 rounded cursor-pointer"
+          className="group inline-flex items-center gap-2 text-sm font-semibold text-[#111418] hover:text-[#DC4B40] transition-colors py-1 px-1.5 rounded cursor-pointer"
           id="btn-back-to-carts"
         >
-          <ArrowLeft className="w-4 h-4 text-[#cb3a32] transition-transform duration-200 group-hover:-translate-x-1" strokeWidth={2.5} />
+          <ArrowLeft className="w-4 h-4 text-[#DC4B40] transition-transform duration-200 group-hover:-translate-x-1" strokeWidth={2.5} />
           <span className="tracking-tight text-[15px]">Back to Carts</span>
         </button>
 
         <button
           type="button"
           onClick={() => setIsAddedToCartModalOpen(true)}
-          className="inline-flex items-center gap-2 bg-[#cb3a32] hover:bg-[#b73028] text-white px-5 py-2 rounded-[3px] text-sm font-semibold tracking-wide shadow-sm transition-all duration-200 hover:shadow-md active:scale-98 cursor-pointer"
+          className="inline-flex items-center gap-2 bg-[#DC4B40] hover:bg-[#b73028] text-white px-5 py-2 rounded-[3px] text-sm font-semibold tracking-wide shadow-sm transition-all duration-200 hover:shadow-md active:scale-98 cursor-pointer"
           id="btn-add-to-cart"
         >
           <ShoppingCart className="w-4 h-4" strokeWidth={2.2} />
@@ -335,11 +335,10 @@ export const CustomizerPage: React.FC<CustomizerPageProps> = ({
             <button
               type="button"
               onClick={() => handleEnvToggle(false)}
-              className={`inline-flex items-center gap-2 px-3 sm:px-3.5 py-1.5 rounded-[2px] text-xs font-semibold tracking-wide transition-all duration-200 cursor-pointer ${
-                selectedOption === 'studio'
+              className={`inline-flex items-center gap-2 px-3 sm:px-3.5 py-1.5 rounded-[2px] text-xs font-semibold tracking-wide transition-all duration-200 cursor-pointer ${selectedOption === 'studio'
                   ? 'bg-[#121316] text-white shadow-sm ring-1 ring-white/10'
                   : 'bg-white text-[#111418] shadow-xs hover:bg-gray-100'
-              }`}
+                }`}
             >
               <Box className="w-3.5 h-3.5 shrink-0" />
               <span>Studio</span>
@@ -348,11 +347,10 @@ export const CustomizerPage: React.FC<CustomizerPageProps> = ({
             <button
               type="button"
               onClick={() => handleEnvToggle(true)}
-              className={`inline-flex items-center gap-2 px-3 sm:px-3.5 py-1.5 rounded-[2px] text-xs font-semibold tracking-wide transition-all duration-200 cursor-pointer ${
-                selectedOption === 'environment'
+              className={`inline-flex items-center gap-2 px-3 sm:px-3.5 py-1.5 rounded-[2px] text-xs font-semibold tracking-wide transition-all duration-200 cursor-pointer ${selectedOption === 'environment'
                   ? 'bg-[#121316] text-white shadow-sm ring-1 ring-white/10'
                   : 'bg-white text-[#111418] shadow-xs hover:bg-gray-100'
-              }`}
+                }`}
             >
               <Mountain className="w-3.5 h-3.5 shrink-0" />
               <span>Golf Course</span>
@@ -368,7 +366,7 @@ export const CustomizerPage: React.FC<CustomizerPageProps> = ({
           <div ref={tabsRef} className="relative flex items-center gap-1 sm:gap-2">
             {/* Animated Sliding Red Trapezoid Indicator */}
             <div
-              className="absolute top-0 bottom-0 bg-[#cb3a32] shadow-[0_4px_20px_rgba(203,58,50,0.65)] transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] pointer-events-none"
+              className="absolute top-0 bottom-0 bg-[#DC4B40] shadow-[0_4px_20px_rgba(203,58,50,0.65)] transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] pointer-events-none"
               style={{
                 left: `${tabIndicatorStyle.left}px`,
                 width: `${tabIndicatorStyle.width}px`,
@@ -386,11 +384,10 @@ export const CustomizerPage: React.FC<CustomizerPageProps> = ({
                   data-tab-id={tab.id}
                   type="button"
                   onClick={() => setActiveTab(tab.id)}
-                  className={`relative z-10 inline-flex items-center gap-2 px-4 sm:px-6 py-2 text-xs sm:text-[13px] font-bold tracking-wider uppercase transition-colors duration-200 cursor-pointer ${
-                    isActive
+                  className={`relative z-10 inline-flex items-center gap-2 px-4 sm:px-6 py-2 text-xs sm:text-[13px] font-bold tracking-wider uppercase transition-colors duration-200 cursor-pointer ${isActive
                       ? 'text-white'
                       : 'text-[#8b919d] hover:text-white'
-                  }`}
+                    }`}
                 >
                   <TabIcon className="w-4 h-4 shrink-0" />
                   <span>{tab.label}</span>
@@ -431,11 +428,10 @@ export const CustomizerPage: React.FC<CustomizerPageProps> = ({
                           window.unrealClient?.emitUIInteraction?.({ color: color.name });
                         }}
                         aria-label={`Select ${color.name}`}
-                        className={`w-[48px] h-[48px] sm:w-[54px] sm:h-[54px] rounded-[3px] cursor-pointer transition-all duration-200 relative ${
-                          isSelected
-                            ? 'ring-2 ring-[#cb3a32] ring-offset-2 ring-offset-[#16171b] scale-105 shadow-[0_0_12px_rgba(203,58,50,0.5)]'
+                        className={`w-[48px] h-[48px] sm:w-[54px] sm:h-[54px] rounded-[3px] cursor-pointer transition-all duration-200 relative ${isSelected
+                            ? 'ring-2 ring-[#DC4B40] ring-offset-2 ring-offset-[#16171b] scale-105 shadow-[0_0_12px_rgba(203,58,50,0.5)]'
                             : 'border border-[#2f323a] hover:border-white/40 opacity-75 hover:opacity-100 hover:scale-105'
-                        }`}
+                          }`}
                         style={{ backgroundColor: color.hex }}
                       />
                       <div className="h-4 flex items-center justify-center mt-1">
@@ -489,15 +485,14 @@ export const CustomizerPage: React.FC<CustomizerPageProps> = ({
                         key={enc.id}
                         type="button"
                         onClick={() => setSelectedEnclosure(enc)}
-                        className={`flex flex-col text-left px-3.5 py-2 rounded-[3px] shrink-0 border transition-all duration-200 cursor-pointer min-w-[220px] max-w-[280px] ${
-                          isSelected
-                            ? 'bg-white/10 border-[#cb3a32] shadow-[0_0_12px_rgba(203,58,50,0.4)]'
+                        className={`flex flex-col text-left px-3.5 py-2 rounded-[3px] shrink-0 border transition-all duration-200 cursor-pointer min-w-[220px] max-w-[280px] ${isSelected
+                            ? 'bg-white/10 border-[#DC4B40] shadow-[0_0_12px_rgba(203,58,50,0.4)]'
                             : 'bg-[#21242b] border-[#2f333c] text-gray-300 hover:border-gray-500'
-                        }`}
+                          }`}
                       >
                         <div className="flex items-center justify-between gap-2">
                           <span className="text-xs sm:text-[13px] font-semibold text-white truncate">{enc.name}</span>
-                          <span className="text-xs font-bold text-[#cb3a32] shrink-0">+${enc.price}</span>
+                          <span className="text-xs font-bold text-[#DC4B40] shrink-0">+${enc.price}</span>
                         </div>
                         <span className="text-[11px] text-gray-400 truncate mt-0.5">{enc.description}</span>
                       </button>
@@ -513,11 +508,10 @@ export const CustomizerPage: React.FC<CustomizerPageProps> = ({
                         key={seat.id}
                         type="button"
                         onClick={() => setSelectedSeats(seat)}
-                        className={`flex items-center gap-3 px-3.5 py-2 rounded-[3px] shrink-0 border transition-all duration-200 cursor-pointer min-w-[190px] ${
-                          isSelected
-                            ? 'bg-white/10 border-[#cb3a32] shadow-[0_0_12px_rgba(203,58,50,0.4)]'
+                        className={`flex items-center gap-3 px-3.5 py-2 rounded-[3px] shrink-0 border transition-all duration-200 cursor-pointer min-w-[190px] ${isSelected
+                            ? 'bg-white/10 border-[#DC4B40] shadow-[0_0_12px_rgba(203,58,50,0.4)]'
                             : 'bg-[#21242b] border-[#2f333c] text-gray-300 hover:border-gray-500'
-                        }`}
+                          }`}
                       >
                         <span
                           className="w-6 h-6 rounded-full shrink-0 border border-white/20"
@@ -542,11 +536,10 @@ export const CustomizerPage: React.FC<CustomizerPageProps> = ({
                         key={wh.id}
                         type="button"
                         onClick={() => setSelectedWheel(wh)}
-                        className={`flex items-center gap-3 px-3.5 py-2 rounded-[3px] shrink-0 border transition-all duration-200 cursor-pointer min-w-[210px] ${
-                          isSelected
-                            ? 'bg-white/10 border-[#cb3a32] shadow-[0_0_12px_rgba(203,58,50,0.4)]'
+                        className={`flex items-center gap-3 px-3.5 py-2 rounded-[3px] shrink-0 border transition-all duration-200 cursor-pointer min-w-[210px] ${isSelected
+                            ? 'bg-white/10 border-[#DC4B40] shadow-[0_0_12px_rgba(203,58,50,0.4)]'
                             : 'bg-[#21242b] border-[#2f333c] text-gray-300 hover:border-gray-500'
-                        }`}
+                          }`}
                       >
                         <div className="w-7 h-7 rounded-full flex items-center justify-center bg-black/70 border border-white/20 text-xs font-bold text-white shrink-0">
                           {wh.size}
@@ -571,21 +564,19 @@ export const CustomizerPage: React.FC<CustomizerPageProps> = ({
                         key={acc.id}
                         type="button"
                         onClick={() => toggleAccessory(acc.id)}
-                        className={`flex items-center gap-3 px-3.5 py-2 rounded-[3px] shrink-0 border transition-all duration-200 cursor-pointer min-w-[210px] ${
-                          isChecked
-                            ? 'bg-[#cb3a32]/15 border-[#cb3a32] text-white shadow-[0_0_12px_rgba(203,58,50,0.3)]'
+                        className={`flex items-center gap-3 px-3.5 py-2 rounded-[3px] shrink-0 border transition-all duration-200 cursor-pointer min-w-[210px] ${isChecked
+                            ? 'bg-[#DC4B40]/15 border-[#DC4B40] text-white shadow-[0_0_12px_rgba(203,58,50,0.3)]'
                             : 'bg-[#21242b] border-[#2f333c] text-gray-300 hover:border-gray-500'
-                        }`}
+                          }`}
                       >
                         <AccIcon className="w-5 h-5 text-gray-300 shrink-0" />
                         <div className="flex flex-col text-left">
                           <span className="text-xs sm:text-[13px] font-semibold text-white">{acc.name}</span>
-                          <span className="text-[11px] text-[#cb3a32] font-bold">+${acc.price}</span>
+                          <span className="text-[11px] text-[#DC4B40] font-bold">+${acc.price}</span>
                         </div>
                         <span
-                          className={`w-4 h-4 ml-auto rounded-[2px] flex items-center justify-center text-[10px] ${
-                            isChecked ? 'bg-[#cb3a32] text-white' : 'border border-gray-500'
-                          }`}
+                          className={`w-4 h-4 ml-auto rounded-[2px] flex items-center justify-center text-[10px] ${isChecked ? 'bg-[#DC4B40] text-white' : 'border border-gray-500'
+                            }`}
                         >
                           {isChecked && <Check className="w-3 h-3 stroke-[3]" />}
                         </span>
@@ -611,17 +602,17 @@ export const CustomizerPage: React.FC<CustomizerPageProps> = ({
               {activeTab === 'color'
                 ? 'Body color'
                 : activeTab === 'enclosure'
-                ? 'Enclosure'
-                : activeTab === 'seats'
-                ? 'Seat Style'
-                : activeTab === 'wheels'
-                ? 'Wheel Package'
-                : 'Accessories'}
+                  ? 'Enclosure'
+                  : activeTab === 'seats'
+                    ? 'Seat Style'
+                    : activeTab === 'wheels'
+                      ? 'Wheel Package'
+                      : 'Accessories'}
             </span>
             <button
               type="button"
               onClick={handleNextTab}
-              className="inline-flex items-center justify-center gap-2 bg-[#cb3a32] hover:bg-[#b8312a] text-white px-7 sm:px-9 py-2.5 rounded-[3px] text-sm font-semibold tracking-wide shadow-[0_2px_10px_rgba(203,58,50,0.35)] transition-all duration-200 hover:-translate-y-0.5 active:translate-y-0 cursor-pointer group"
+              className="inline-flex items-center justify-center gap-2 bg-[#DC4B40] hover:bg-[#b8312a] text-white px-7 sm:px-9 py-2.5 rounded-[3px] text-sm font-semibold tracking-wide shadow-[0_2px_10px_rgba(203,58,50,0.35)] transition-all duration-200 hover:-translate-y-0.5 active:translate-y-0 cursor-pointer group"
             >
               <span>{activeTab === 'accessories' ? 'Review Build' : 'Next'}</span>
               <ArrowRight className="w-4 h-4 transition-transform duration-200 group-hover:translate-x-1" strokeWidth={2.5} />
@@ -643,7 +634,7 @@ export const CustomizerPage: React.FC<CustomizerPageProps> = ({
             </button>
 
             <div className="flex items-center gap-3 mb-6">
-              <div className="w-10 h-10 rounded-full bg-[#cb3a32]/20 flex items-center justify-center text-[#cb3a32]">
+              <div className="w-10 h-10 rounded-full bg-[#DC4B40]/20 flex items-center justify-center text-[#DC4B40]">
                 <Check className="w-5 h-5" strokeWidth={2.5} />
               </div>
               <div>
@@ -694,7 +685,7 @@ export const CustomizerPage: React.FC<CustomizerPageProps> = ({
 
             <div className="flex justify-between items-center mb-6 pt-2">
               <span className="text-sm font-medium text-gray-400">Total Build Price</span>
-              <span className="text-2xl font-black text-[#cb3a32]">${totalPrice.toLocaleString()}</span>
+              <span className="text-2xl font-black text-[#DC4B40]">${totalPrice.toLocaleString()}</span>
             </div>
 
             <div className="flex gap-3">
@@ -714,7 +705,7 @@ export const CustomizerPage: React.FC<CustomizerPageProps> = ({
                   showToast('Cart saved and added to cart! Proceeding to checkout...');
                   setIsAddedToCartModalOpen(false);
                 }}
-                className="flex-1 bg-[#cb3a32] hover:bg-[#b73028] text-white py-3 rounded-xs text-sm font-semibold tracking-wide shadow-lg transition-colors cursor-pointer"
+                className="flex-1 bg-[#DC4B40] hover:bg-[#b73028] text-white py-3 rounded-xs text-sm font-semibold tracking-wide shadow-lg transition-colors cursor-pointer"
               >
                 Proceed to Checkout
               </button>
@@ -726,11 +717,11 @@ export const CustomizerPage: React.FC<CustomizerPageProps> = ({
       {/* Floating Status Toast */}
       {toastMessage && (
         <div
-          className="fixed bottom-28 right-6 bg-[#181a1e] text-white py-2.5 px-4 rounded-sm text-xs sm:text-sm font-medium flex items-center gap-2.5 shadow-2xl z-50 border-l-4 border-[#cb3a32]"
+          className="fixed bottom-28 right-6 bg-[#181a1e] text-white py-2.5 px-4 rounded-sm text-xs sm:text-sm font-medium flex items-center gap-2.5 shadow-2xl z-50 border-l-4 border-[#DC4B40]"
           role="status"
           aria-live="polite"
         >
-          <Check className="w-4 h-4 text-[#cb3a32] shrink-0" strokeWidth={2.5} />
+          <Check className="w-4 h-4 text-[#DC4B40] shrink-0" strokeWidth={2.5} />
           <span>{toastMessage}</span>
         </div>
       )}

@@ -11,7 +11,7 @@
 @theme {
   --font-display: 'Kdam Thmor Pro', sans-serif;
   --font-body: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-  --color-brand-red: #cb3a32;
+  --color-brand-red: #DC4B40;
   --color-brand-red-hover: #b73028;
   --color-brand-red-active: #a32720;
   --color-brand-dark: #111418;
@@ -24,12 +24,15 @@
   --font-body: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
 }
 
-html, body, #root {
+html,
+body,
+#root {
   height: 100%;
   width: 100%;
   margin: 0;
   padding: 0;
-  overflow: hidden; /* Guarantee zero vertical scroll on any page */
+  overflow: hidden;
+  /* Guarantee zero vertical scroll on any page */
 }
 
 body {
@@ -44,6 +47,7 @@ body {
 .no-scrollbar::-webkit-scrollbar {
   display: none;
 }
+
 .no-scrollbar {
   -ms-overflow-style: none;
   scrollbar-width: none;

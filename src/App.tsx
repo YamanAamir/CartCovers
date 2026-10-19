@@ -59,11 +59,11 @@ function App() {
 
       {toastMessage && (
         <div
-          className="fixed bottom-6 right-6 bg-[#111418] text-white py-3 px-5 rounded-md text-sm font-medium flex items-center gap-2.5 shadow-2xl z-50 border-l-4 border-[#cb3a32] transition-all transform duration-300"
+          className="fixed bottom-6 right-6 bg-[#111418] text-white py-3 px-5 rounded-md text-sm font-medium flex items-center gap-2.5 shadow-2xl z-50 border-l-4 border-[#DC4B40] transition-all transform duration-300"
           role="status"
           aria-live="polite"
         >
-          <Check className="text-[#cb3a32] shrink-0" size={18} strokeWidth={2.5} />
+          <Check className="text-[#DC4B40] shrink-0" size={18} strokeWidth={2.5} />
           <span>{toastMessage}</span>
         </div>
       )}
