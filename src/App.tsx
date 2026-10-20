@@ -1,13 +1,13 @@
 import { useState } from 'react';
+import { Routes, Route, Navigate, useNavigate } from 'react-router-dom';
 import Header from './components/Header';
-import BrandSelector from './components/BrandSelector';
-import type { BrandOption } from './components/BrandSelector';
+import BrandSelector, { type BrandOption } from './components/BrandSelector';
 import CustomizerPage from './components/CustomizerPage';
 import { Check } from 'lucide-react';
 
 function App() {
-  const [selectedBrand, setSelectedBrand] = useState<BrandOption | null>(null);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
+  const navigate = useNavigate();
 
   const showToast = (message: string) => {
     setToastMessage(message);
@@ -17,20 +17,12 @@ function App() {
   };
 
   const handleSelectBrand = (brand: BrandOption) => {
-    setSelectedBrand(brand);
     showToast(`Loaded customizer for ${brand.name}!`);
-  };
-
-  const handleBackToBrands = () => {
-    setSelectedBrand(null);
+    navigate(`/customize/${brand.id}`);
   };
 
   const handleSaveBuild = () => {
-    if (selectedBrand) {
-      showToast(`Build configuration saved for ${selectedBrand.name}!`);
-    } else {
-      showToast('Please select a cart brand first to save your build.');
-    }
+    showToast('Build configuration saved!');
   };
 
   const handleContactUs = () => {
@@ -44,26 +36,63 @@ function App() {
         onContactUs={handleContactUs}
       />
 
-      {selectedBrand ? (
-        <CustomizerPage
-          brand={selectedBrand}
-          onBack={handleBackToBrands}
-          onSaveBuild={handleSaveBuild}
-          onContactUs={handleContactUs}
+      <Routes>
+        {/* Brand Selection Landing Page */}
+        <Route
+          path="/"
+          element={
+            <BrandSelector
+              onSelectBrand={handleSelectBrand}
+            />
+          }
         />
-      ) : (
-        <BrandSelector
-          onSelectBrand={handleSelectBrand}
+
+        {/* Separate Customizer Page using :model or query params */}
+        <Route
+          path="/customize"
+          element={
+            <CustomizerPage
+              onSaveBuild={handleSaveBuild}
+              onContactUs={handleContactUs}
+            />
+          }
         />
-      )}
+        <Route
+          path="/customize/:model"
+          element={
+            <CustomizerPage
+              onSaveBuild={handleSaveBuild}
+              onContactUs={handleContactUs}
+            />
+          }
+        />
+
+        {/* Alias routes supporting /customizer and /customizer/:model */}
+        <Route
+          path="/customizer"
+          element={<Navigate to="/customize/club-car" replace />}
+        />
+        <Route
+          path="/customizer/:model"
+          element={
+            <CustomizerPage
+              onSaveBuild={handleSaveBuild}
+              onContactUs={handleContactUs}
+            />
+          }
+        />
+
+        {/* Fallback to home */}
+        <Route path="*" element={<Navigate to="/" replace />} />
+      </Routes>
 
       {toastMessage && (
         <div
-          className="fixed bottom-6 right-6 bg-[#111418] text-white py-3 px-5 rounded-md text-sm font-medium flex items-center gap-2.5 shadow-2xl z-50 border-l-4 border-[#DC4B40] transition-all transform duration-300"
+          className="fixed bottom-6 right-6 bg-[#111418] text-white py-3 px-5 rounded-md text-sm font-medium flex items-center gap-2.5 shadow-2xl z-50 border-l-4 border-[#D1453E] transition-all transform duration-300"
           role="status"
           aria-live="polite"
         >
-          <Check className="text-[#DC4B40] shrink-0" size={18} strokeWidth={2.5} />
+          <Check className="text-[#D1453E] shrink-0" size={18} strokeWidth={2.5} />
           <span>{toastMessage}</span>
         </div>
       )}

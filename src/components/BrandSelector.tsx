@@ -1,4 +1,5 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { ArrowRight } from 'lucide-react';
 
 import clubCarLogo from '../assets/ClubCar-logo.png';
@@ -16,6 +17,7 @@ export interface BrandOption {
   logo: string;
   cartImage: string;
   altText: string;
+  shareId?: string;
 }
 
 export const BRAND_OPTIONS: BrandOption[] = [
@@ -25,6 +27,7 @@ export const BRAND_OPTIONS: BrandOption[] = [
     logo: clubCarLogo,
     cartImage: cart01,
     altText: 'Club Car Golf Cart in Gloss Black',
+    shareId: '',
   },
   {
     id: 'ezgo',
@@ -32,6 +35,7 @@ export const BRAND_OPTIONS: BrandOption[] = [
     logo: ezgoLogo,
     cartImage: cart02,
     altText: 'EZGO Golf Cart in Gunmetal Gray',
+    shareId: '',
   },
   {
     id: 'yamaha',
@@ -39,8 +43,29 @@ export const BRAND_OPTIONS: BrandOption[] = [
     logo: yamahaLogo,
     cartImage: cart03,
     altText: 'Yamaha Golf Cart in Pearl White',
+    shareId: '',
   },
 ];
+
+export const getBrandByParam = (param?: string | null): BrandOption => {
+  if (!param) return BRAND_OPTIONS[0];
+  const cleaned = param.trim().toLowerCase().replace(/\+/g, ' ');
+  const normalizedSlug = cleaned.replace(/\s+/g, '-');
+
+  const match = BRAND_OPTIONS.find((b) => {
+    const brandId = b.id.toLowerCase();
+    const brandName = b.name.toLowerCase();
+    const brandSlug = brandName.replace(/\s+/g, '-');
+    return (
+      brandId === cleaned ||
+      brandId === normalizedSlug ||
+      brandName === cleaned ||
+      brandSlug === normalizedSlug
+    );
+  });
+
+  return match || BRAND_OPTIONS[0];
+};
 
 interface BrandSelectorProps {
   onSelectBrand?: (brand: BrandOption) => void;
@@ -51,16 +76,54 @@ export const BrandSelector: React.FC<BrandSelectorProps> = ({
   onSelectBrand,
   selectedBrandId: externalSelectedBrandId,
 }) => {
+  const navigate = useNavigate();
   const [internalSelectedId, setInternalSelectedId] = useState<string | null>(null);
+  const [mobileActiveId, setMobileActiveId] = useState<string>('club-car');
+
+  useEffect(() => {
+    document.title = 'Choose Cart Brand | Golf Carts Modified';
+  }, []);
+
+  // Touch swipe support for mobile
+  const [touchStartX, setTouchStartX] = useState<number | null>(null);
+  const [touchEndX, setTouchEndX] = useState<number | null>(null);
 
   const currentSelectedId = externalSelectedBrandId !== undefined
     ? externalSelectedBrandId
     : internalSelectedId;
 
+  const activeMobileBrand = BRAND_OPTIONS.find((b) => b.id === (mobileActiveId || currentSelectedId)) || BRAND_OPTIONS[0];
+
   const handleSelect = (brand: BrandOption) => {
     setInternalSelectedId(brand.id);
+    setMobileActiveId(brand.id);
     if (onSelectBrand) {
       onSelectBrand(brand);
+    }
+    navigate(`/customize/${brand.id}`);
+  };
+
+  const handleTouchStart = (e: React.TouchEvent) => {
+    setTouchEndX(null);
+    setTouchStartX(e.targetTouches[0].clientX);
+  };
+
+  const handleTouchMove = (e: React.TouchEvent) => {
+    setTouchEndX(e.targetTouches[0].clientX);
+  };
+
+  const handleTouchEnd = () => {
+    if (!touchStartX || !touchEndX) return;
+    const distance = touchStartX - touchEndX;
+    const isLeftSwipe = distance > 45;
+    const isRightSwipe = distance < -45;
+    const currentIndex = BRAND_OPTIONS.findIndex((b) => b.id === activeMobileBrand.id);
+
+    if (isLeftSwipe && currentIndex < BRAND_OPTIONS.length - 1) {
+      setMobileActiveId(BRAND_OPTIONS[currentIndex + 1].id);
+    }
+    if (isRightSwipe && currentIndex > 0) {
+      setMobileActiveId(BRAND_OPTIONS[currentIndex - 1].id);
     }
   };
 
@@ -79,24 +142,105 @@ export const BrandSelector: React.FC<BrandSelectorProps> = ({
 
   return (
     <main
-      className="relative flex-1 h-[calc(100vh-56px)] max-h-[calc(100vh-56px)] w-full flex flex-col items-center justify-between pt-2 pb-3 sm:pt-3 sm:pb-4 px-4 sm:px-6 md:px-8 box-border bg-cover bg-bottom bg-no-repeat overflow-hidden select-none"
+      className="relative flex-1 h-[calc(100vh-56px)] max-h-[calc(100vh-56px)] w-full flex flex-col items-center justify-between pt-2 pb-3 sm:pt-3 sm:pb-4 px-0 lg:px-8 box-border bg-cover bg-bottom bg-no-repeat overflow-hidden select-none"
       style={{ backgroundImage: `url(${frontPageBg})` }}
     >
-      {/* Container */}
-      <div className="w-full max-w-[1520px] mx-auto flex-1 flex flex-col items-center justify-around">
-        {/* Hero Section */}
-        <section className="relative z-2 text-center shrink-0 max-w-[900px] mt-1 sm:mt-1.5">
+      {/* Mobile / Tablet View (< lg) */}
+      <div
+        className="flex lg:hidden w-full h-full max-w-[500px] mx-auto flex-col items-center justify-between py-1 select-none"
+        onTouchStart={handleTouchStart}
+        onTouchMove={handleTouchMove}
+        onTouchEnd={handleTouchEnd}
+      >
+        {/* Mobile Hero Section */}
+        <section className="relative z-2 text-center shrink-0 w-full pt-1">
           <div className="flex flex-col items-center mb-1">
-            <span className="font-['Kdam_Thmor_Pro',sans-serif] text-[11px] sm:text-[13px] font-medium text-[#DC4B40] tracking-[3px] uppercase">
+            <span className="font-['Kdam_Thmor_Pro',sans-serif] text-[11px] sm:text-[12px] font-medium text-[#D1453E] tracking-[2.5px] uppercase">
               START YOUR BUILD
             </span>
-            <div className="w-[32px] h-[2px] bg-[#DC4B40] mt-1 rounded-full" aria-hidden="true" />
+            <div className="w-[30px] h-[2px] bg-[#D1453E] mt-1 rounded-full" aria-hidden="true" />
           </div>
 
-          <h1 className="font-['Kdam_Thmor_Pro',sans-serif] text-2xl sm:text-3xl md:text-[40px] lg:text-[44px] text-[#111418] tracking-tight my-0.5 sm:my-1 leading-tight">
+          <h1 className="font-['Kdam_Thmor_Pro',sans-serif] text-2xl sm:text-[28px] font-semibold text-[#111418] tracking-tight my-1 leading-tight">
             Choose your cart brand
           </h1>
-          <p className="font-['Kdam_Thmor_Pro',sans-serif] text-xs sm:text-sm md:text-[15px] text-[#4b525d] m-0 font-normal tracking-wide">
+          <p className="font-['Kdam_Thmor_Pro',sans-serif] text-xs text-[#4b525d] m-0 font-normal tracking-wide px-4">
+            Select your brand to find the right enclosure for your cart.
+          </p>
+        </section>
+
+        {/* Mobile Brand Tabs */}
+        <div className="w-full grid grid-cols-3 border-b border-[#c8c8cc] mt-2 sm:mt-3 shrink-0">
+          {BRAND_OPTIONS.map((brand) => {
+            const isActive = activeMobileBrand.id === brand.id;
+            return (
+              <button
+                key={`mobile-tab-${brand.id}`}
+                type="button"
+                id={`mobile-tab-${brand.id}`}
+                className="relative flex items-center justify-center py-2 sm:py-2.5 px-2 cursor-pointer transition-all duration-150 focus:outline-hidden"
+                onClick={() => setMobileActiveId(brand.id)}
+              >
+                <img
+                  src={brand.logo}
+                  alt={brand.name}
+                  className={`object-contain transition-all duration-200 ${brand.id === 'yamaha'
+                      ? 'max-h-[22px] sm:max-h-[26px] max-w-[95px]'
+                      : brand.id === 'club-car'
+                        ? 'max-h-[22px] sm:max-h-[26px] max-w-[85px]'
+                        : 'max-h-[20px] sm:max-h-[24px] max-w-[85px]'
+                    } ${isActive ? 'opacity-100 scale-100' : 'opacity-40 hover:opacity-75 scale-95'}`}
+                />
+                {isActive && (
+                  <div className="absolute -bottom-[1px] left-0 right-0 h-[2.5px] bg-[#D1453E]" />
+                )}
+              </button>
+            );
+          })}
+        </div>
+
+        {/* Mobile Cart Showcase Display */}
+        <div
+          className="flex-1 w-full min-h-0 flex items-center justify-center py-2 px-3 relative cursor-pointer"
+          onClick={() => handleSelect(activeMobileBrand)}
+        >
+          <img
+            key={activeMobileBrand.id}
+            src={activeMobileBrand.cartImage}
+            alt={activeMobileBrand.altText}
+            className="w-auto max-w-full max-h-[280px] sm:max-h-[320px] object-contain select-none pointer-events-none drop-shadow-sm transition-all duration-300"
+          />
+        </div>
+
+        {/* Mobile Action Button */}
+        <div className="w-full flex justify-center shrink-0 pb-2 sm:pb-3 px-4">
+          <button
+            type="button"
+            className="w-full max-w-[340px] h-12 bg-[#D1453E] hover:bg-[#b73028] active:bg-[#a32720] text-white rounded-[2px] font-['Kdam_Thmor_Pro',sans-serif] text-sm sm:text-base font-medium flex items-center justify-center gap-2.5 cursor-pointer shadow-md transition-all active:scale-98"
+            id={`btn-select-mobile-${activeMobileBrand.id}`}
+            onClick={() => handleSelect(activeMobileBrand)}
+          >
+            <span>Select {activeMobileBrand.name}</span>
+            <ArrowRight className="w-5 h-5 shrink-0" strokeWidth={2.5} />
+          </button>
+        </div>
+      </div>
+
+      {/* Desktop View (>= lg) */}
+      <div className="hidden lg:flex w-full max-w-[1520px] mx-auto flex-1 flex-col items-center justify-around">
+        {/* Hero Section */}
+        <section className="relative z-2 text-center shrink-0 max-w-[900px] mt-0.5">
+          <div className="flex flex-col items-center mb-1">
+            <span className="font-['Kdam_Thmor_Pro',sans-serif] text-[11px] sm:text-[13px] font-medium text-[#D1453E] tracking-[3px] uppercase">
+              START YOUR BUILD
+            </span>
+            <div className="w-[32px] h-[2px] bg-[#D1453E] mt-1 rounded-full" aria-hidden="true" />
+          </div>
+
+          <h1 className="font-['Kdam_Thmor_Pro',sans-serif] text-2xl sm:text-3xl md:text-[38px] lg:text-[42px] text-[#111418] tracking-tight my-0.5 leading-tight">
+            Choose your cart brand
+          </h1>
+          <p className="font-['Kdam_Thmor_Pro',sans-serif] text-xs sm:text-sm md:text-[14px] text-[#4b525d] m-0 font-normal tracking-wide">
             Select your brand to find the right enclosure for your cart.
           </p>
         </section>
@@ -106,15 +250,15 @@ export const BrandSelector: React.FC<BrandSelectorProps> = ({
           <div className="relative grid grid-cols-1 md:grid-cols-3 h-full bg-transparent w-full">
             {/* Fading Grid Borders Overlay */}
             <div
-              className="pointer-events-none absolute inset-0 z-10  border-t-2 border-l-2 border-r-2 border-[#7D7D7D] grid grid-cols-1 md:grid-cols-3"
+              className="pointer-events-none absolute inset-0 z-10  border-t border-l border-r border-[#7D7D7D] grid grid-cols-1 md:grid-cols-3"
               style={{
                 WebkitMaskImage: 'linear-gradient(to bottom, rgba(0,0,0,1) 62%, rgba(0,0,0,0) 100%)',
                 maskImage: 'linear-gradient(to bottom, rgba(0,0,0,1) 62%, rgba(0,0,0,0) 100%)',
               }}
               aria-hidden="true"
             >
-              <div className="border-b md:border-b-0 md:border-r-2 border-[#7D7D7D]" />
-              <div className="border-b md:border-b-0 md:border-r-2 border-[#7D7D7D]" />
+              <div className="border-b md:border-b-0 md:border-r border-[#7D7D7D]" />
+              <div className="border-b md:border-b-0 md:border-r border-[#7D7D7D]" />
               <div />
             </div>
 
@@ -124,7 +268,7 @@ export const BrandSelector: React.FC<BrandSelectorProps> = ({
                 <article
                   key={brand.id}
                   id={`brand-card-${brand.id}`}
-                  className={`group relative flex flex-col items-center justify-between p-3 sm:p-4 md:py-5 md:px-7 cursor-pointer bg-transparent transition-all duration-200 box-border outline-hidden h-full focus-visible:ring-2 focus-visible:ring-[#DC4B40] ${isSelected ? 'bg-white/70 shadow-inner' : ''
+                  className={`group relative flex flex-col items-center justify-between p-3 sm:p-4 md:py-5 md:px-7 cursor-pointer bg-transparent transition-all duration-200 box-border outline-hidden h-full focus-visible:ring-2 focus-visible:ring-[#D1453E] ${isSelected ? 'bg-white/70 shadow-inner' : ''
                     }`}
                   onClick={() => handleSelect(brand)}
                   tabIndex={0}
@@ -151,18 +295,18 @@ export const BrandSelector: React.FC<BrandSelectorProps> = ({
                     <img
                       src={brand.cartImage}
                       alt={brand.altText}
-                      className="max-h-[240px] sm:max-h-[270px] md:max-h-[295px] lg:max-h-[310px] w-auto max-w-full object-contain select-none pointer-events-none transition-transform duration-300 group-hover:scale-105"
+                      className="max-h-[190px] sm:max-h-[230px] md:max-h-[260px] lg:max-h-[290px] w-auto max-w-full object-contain select-none pointer-events-none transition-transform duration-300 group-hover:scale-105"
                       loading={index === 0 ? 'eager' : 'lazy'}
                     />
                   </div>
 
                   {/* Select Action Button */}
-                  <div className="w-full flex justify-center shrink-0 mt-1 sm:mt-2">
+                  <div className="w-full flex justify-center shrink-0 mt-1 pb-1">
                     <button
                       type="button"
                       className={`inline-flex items-center justify-center gap-2.5 w-[85%] sm:w-[80%] max-w-[320px] h-10 sm:h-11 rounded-[2px] font-medium text-xs sm:text-sm md:text-[15px] tracking-[0.2px] cursor-pointer transition-all duration-200 select-none ${isSelected
                         ? 'bg-[#1a1a1a] text-white shadow-[0_2px_8px_rgba(0,0,0,0.25)] hover:bg-[#2a2a2a]'
-                        : 'bg-[#DC4B40] text-white shadow-[0_2px_4px_rgba(203,58,50,0.2)] hover:bg-[#b73028] hover:shadow-[0_4px_12px_rgba(183,48,40,0.35)] hover:-translate-y-0.5 active:translate-y-0 active:bg-[#a32720]'
+                        : 'bg-[#D1453E] text-white shadow-[0_2px_4px_rgba(203,58,50,0.2)] hover:bg-[#b73028] hover:shadow-[0_4px_12px_rgba(183,48,40,0.35)] hover:-translate-y-0.5 active:translate-y-0 active:bg-[#a32720]'
                         }`}
                       id={`btn-select-${brand.id}`}
                       onClick={(e) => {
