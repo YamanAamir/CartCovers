@@ -59,29 +59,34 @@ export function emitUIInteraction(descriptor: Record<string, unknown> | string):
 }
 
 // ---------------------------------------------------------------------------
-// Startup Sequence (Executed as soon as Customizer page loads)
-// 1. Startup: [StreamPixel] → {map: 'Startup'}
-// 2. Device:  [StreamPixel] → {device: 'Desktop' | 'Mobile'}
-// 3. Map:    [StreamPixel] → {map: 'Club Car' | ...}
 // ---------------------------------------------------------------------------
-export function sendStartupSequence(cartName: string, deviceOverride?: 'Desktop' | 'Mobile'): void {
+export function sendStartupSequence(
+  cartName: string,
+  initialColorId?: string,
+  deviceOverride?: 'Desktop' | 'Mobile'
+): void {
   const isMobile =
     typeof window !== 'undefined' &&
     (window.innerWidth <= 768 || /Mobi|Android|iPhone|iPad/i.test(navigator.userAgent));
   const device = deviceOverride || (isMobile ? 'Mobile' : 'Desktop');
 
   // 1. Startup map postMessage
-  emitUIInteraction({ map: 'Startup' });
+  emitUIInteraction({ cart: 'Startup' });
 
   // 2. Desktop ya Mobile postMessage
   emitUIInteraction({ device });
 
   // 3. Selected cart ka name postMessage
-  emitUIInteraction({ map: cartName });
+  emitUIInteraction({ cart: cartName });
+
+  // 4. Initial selected color postMessage if provided
+  if (initialColorId) {
+    emitUIInteraction({ cart: initialColorId });
+  }
 }
 
 export function sendStartupMessage(): void {
-  emitUIInteraction({ map: 'Startup' });
+  emitUIInteraction({ cart: 'Startup' });
 }
 
 export function sendDeviceMessage(device?: 'Desktop' | 'Mobile'): void {
@@ -92,20 +97,17 @@ export function sendDeviceMessage(device?: 'Desktop' | 'Mobile'): void {
 }
 
 export function sendCartMessage(cartName: string): void {
-  emitUIInteraction({ map: cartName });
+  emitUIInteraction({ cart: cartName });
 }
 
-export function sendColorMessage(colorId: string, finish = 'metallic', colorName?: string): void {
-  emitUIInteraction({
-    type: 'Color',
-    color: colorId,
-    finish,
-    name: colorName || colorId,
-  });
+export function sendColorMessage(colorId: string, _finish?: string, _colorName?: string): void {
+  // Post message format: { cart: "ClubCar_DarkGreen" }
+  emitUIInteraction({ cart: colorId });
 }
 
 export function sendRimMessage(rimId: string, rimName?: string): void {
   emitUIInteraction({
+    cart: rimId,
     type: 'Rim',
     rim: rimId,
     wheels: rimId,
@@ -115,6 +117,7 @@ export function sendRimMessage(rimId: string, rimName?: string): void {
 
 export function sendInteriorMessage(interiorId: string, interiorName?: string): void {
   emitUIInteraction({
+    cart: interiorId,
     type: 'Interior',
     interior: interiorId,
     seats: interiorId,
@@ -124,6 +127,7 @@ export function sendInteriorMessage(interiorId: string, interiorName?: string): 
 
 export function sendEnclosureMessage(enclosureId: string, name?: string): void {
   emitUIInteraction({
+    cart: enclosureId,
     type: 'Enclosure',
     enclosure: enclosureId,
     name: name || enclosureId,
@@ -138,11 +142,7 @@ export function sendAccessoryMessage(accessories: string[]): void {
 }
 
 export function sendMapMessage(mapId: string): void {
-  emitUIInteraction({
-    type: 'Map',
-    map: mapId,
-    Map: mapId,
-  });
+  emitUIInteraction({ cart: mapId });
 }
 
 export function sendTabCineMessage(cineId: string): void {
