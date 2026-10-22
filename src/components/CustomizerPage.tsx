@@ -38,7 +38,6 @@ import {
   Sparkles,
   Shield,
   Layers,
-  Sun,
 } from 'lucide-react';
 
 import {
@@ -47,9 +46,9 @@ import {
   sendRimMessage,
   sendInteriorMessage,
   sendEnclosureMessage,
+  sendEnclosureColorMessage,
   sendMapMessage,
   sendTabCineMessage,
-  emitUIInteraction,
 } from '../utils/pixelStreaming';
 
 declare global {
@@ -67,7 +66,14 @@ interface CustomizerPageProps {
   onContactUs?: () => void;
 }
 
-export type TabType = 'enclosure' | 'color' | 'seats' | 'wheels' | 'accessories';
+export type TabType =
+  | 'cartColor'
+  | 'enclosure'
+  | 'enclosureColors'
+  | 'wheels'
+  | 'seats'
+  | 'accessories'
+  | 'color';
 
 export type ColorOption = CartColorConfig;
 export type EnclosureOption = CartEnclosureConfig;
@@ -91,11 +97,18 @@ const ACCESSORY_OPTIONS: AccessoryOption[] = [
 
 // Cine mapping for cinematic camera shots per tab
 const CATEGORY_CINE_MAP: Record<TabType, string> = {
-  enclosure: 'Cine_1',
+  cartColor: 'Cine_1',
   color: 'Cine_1',
+  enclosure: 'Cine_1',
+  enclosureColors: 'Cine_1',
   seats: 'Cine_3',
   wheels: 'Cine_2',
   accessories: 'Cine_5',
+};
+
+// Returns suffix for 3D pixel streaming post messages based on active environment
+const getEnvSuffix = (env: 'studio' | 'environment'): string => {
+  return env === 'environment' ? '_GolfCourse' : '_Studio';
 };
 
 export const CustomizerPage: React.FC<CustomizerPageProps> = ({
@@ -141,9 +154,12 @@ export const CustomizerPage: React.FC<CustomizerPageProps> = ({
     document.title = `${brand.name} Customizer | Golf Carts Modified`;
   }, [brand.name]);
 
-  const [activeTab, setActiveTab] = useState<TabType>('enclosure');
+  const [activeTab, setActiveTab] = useState<TabType>('cartColor');
   const [enclosureSubTab, setEnclosureSubTab] = useState<'style' | 'color'>('style');
   const [selectedColor, setSelectedColor] = useState<ColorOption>(() => {
+    return colorOptions.find((c) => c.id === modelConfig.defaults.colorId) || colorOptions[0];
+  });
+  const [selectedEnclosureColor, setSelectedEnclosureColor] = useState<ColorOption>(() => {
     return colorOptions.find((c) => c.id === modelConfig.defaults.colorId) || colorOptions[0];
   });
   const [selectedEnclosure, setSelectedEnclosure] = useState<EnclosureOption>(() => {
@@ -189,10 +205,19 @@ export const CustomizerPage: React.FC<CustomizerPageProps> = ({
 
   const activeColorTrackIndexRef = useRef<number>(colorTrackIndex);
 
+  const [enclosureColorTrackIndex, setEnclosureColorTrackIndex] = useState<number>(() => {
+    const defIdx = colorOptions.findIndex((c) => c.id === modelConfig.defaults.colorId);
+    const validIdx = defIdx >= 0 ? defIdx : 0;
+    return 2 * colorOptions.length + validIdx;
+  });
+
+  const activeEnclosureColorTrackIndexRef = useRef<number>(enclosureColorTrackIndex);
+
   // Synchronize when brand changes
   const activeTargetIdsRef = useRef({
     enclosure: modelConfig.defaults.enclosureId,
     color: modelConfig.defaults.colorId,
+    enclosureColor: modelConfig.defaults.colorId,
     seats: modelConfig.defaults.seatId,
     wheels: modelConfig.defaults.wheelId,
     accessories: modelConfig.defaults.accessoryIds[0] || 'rear-seat',
@@ -208,6 +233,7 @@ export const CustomizerPage: React.FC<CustomizerPageProps> = ({
     activeTargetIdsRef.current = {
       enclosure: defEnclosure.id,
       color: defColor.id,
+      enclosureColor: defColor.id,
       seats: defSeats.id,
       wheels: defWheel.id,
       accessories: config.defaults.accessoryIds[0] || 'rear-seat',
@@ -218,8 +244,11 @@ export const CustomizerPage: React.FC<CustomizerPageProps> = ({
     const initialTrackIdx = 2 * config.colors.length + validIdx;
     activeColorTrackIndexRef.current = initialTrackIdx;
     setColorTrackIndex(initialTrackIdx);
+    activeEnclosureColorTrackIndexRef.current = initialTrackIdx;
+    setEnclosureColorTrackIndex(initialTrackIdx);
 
     setSelectedColor(defColor);
+    setSelectedEnclosureColor(defColor);
     setSelectedEnclosure(defEnclosure);
     setSelectedSeats(defSeats);
     setSelectedWheel(defWheel);
@@ -248,7 +277,7 @@ export const CustomizerPage: React.FC<CustomizerPageProps> = ({
     } catch { }
     return 'studio';
   });
-  const [isStudioLightingOn, setIsStudioLightingOn] = useState(true);
+  const isStudioLightingOn = true;
   const [isCartDrawerOpen, setIsCartDrawerOpen] = useState(false);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
 
@@ -262,16 +291,17 @@ export const CustomizerPage: React.FC<CustomizerPageProps> = ({
   const [tabIndicatorStyle, setTabIndicatorStyle] = useState({ left: 0, width: 0, opacity: 0 });
 
   const tabsList: { id: TabType; label: string; iconSrc: string; disabled: boolean }[] = [
-    { id: 'enclosure', label: 'Enclosure', iconSrc: tab01Img, disabled: false },
-    { id: 'enclosureColors', label: 'Enclosure Colors', iconSrc: tab01Img, disabled: false },
     { id: 'cartColor', label: 'Cart Colors', iconSrc: tab02Img, disabled: false },
+    { id: 'enclosure', label: 'Enclosures', iconSrc: tab01Img, disabled: false },
+    { id: 'enclosureColors', label: 'Enclosure Colors', iconSrc: tab01Img, disabled: false },
     { id: 'wheels', label: 'Wheels', iconSrc: tab04Img, disabled: true },
     { id: 'seats', label: 'Seats', iconSrc: tab03Img, disabled: true },
     { id: 'accessories', label: 'Accessories', iconSrc: tab05Img, disabled: true },
   ];
   // -------------------------------------------------------------------------
   useEffect(() => {
-    sendStartupSequence(brand.name, selectedColor.id, undefined, 15000);
+    const suffix = getEnvSuffix(selectedOption);
+    sendStartupSequence(brand.name, `${selectedColor.id}${suffix}`, undefined, 15000);
   }, [brand.name]);
 
   // Update sliding red parallelogram indicator position whenever activeTab changes
@@ -280,7 +310,7 @@ export const CustomizerPage: React.FC<CustomizerPageProps> = ({
       if (!tabsRef.current) return;
       const activeBtn = tabsRef.current.querySelector<HTMLElement>(`[data-tab-id="${activeTab}"]`);
       if (activeBtn) {
-        const extraPad = 8;
+        const extraPad = 0;
         setTabIndicatorStyle({
           left: activeBtn.offsetLeft - extraPad,
           width: activeBtn.offsetWidth + extraPad * 2,
@@ -311,9 +341,13 @@ export const CustomizerPage: React.FC<CustomizerPageProps> = ({
 
   // Auto-center selected option when tab changes, option changes, or page loads
   useEffect(() => {
-    if (activeTab === 'color') {
+    if (activeTab === 'cartColor' || activeTab === 'color') {
       if (scrollAnimRef.current === null) {
         centerColorTrackIndex(activeColorTrackIndexRef.current, true);
+      }
+    } else if (activeTab === 'enclosureColors') {
+      if (scrollAnimRef.current === null) {
+        centerColorTrackIndex(activeEnclosureColorTrackIndexRef.current, true);
       }
     } else {
       centerSelectedOption();
@@ -321,6 +355,7 @@ export const CustomizerPage: React.FC<CustomizerPageProps> = ({
   }, [
     activeTab,
     selectedColor.id,
+    selectedEnclosureColor.id,
     selectedEnclosure.id,
     selectedSeats.id,
     selectedWheel.id,
@@ -330,8 +365,10 @@ export const CustomizerPage: React.FC<CustomizerPageProps> = ({
 
   useEffect(() => {
     const handleResize = () => {
-      if (activeTab === 'color') {
+      if (activeTab === 'cartColor' || activeTab === 'color') {
         centerColorTrackIndex(activeColorTrackIndexRef.current, true);
+      } else if (activeTab === 'enclosureColors') {
+        centerColorTrackIndex(activeEnclosureColorTrackIndexRef.current, true);
       } else {
         centerSelectedOption(undefined, true);
       }
@@ -341,12 +378,23 @@ export const CustomizerPage: React.FC<CustomizerPageProps> = ({
   }, [activeTab]);
 
   useEffect(() => {
-    if (activeTab === 'color') {
+    if (activeTab === 'cartColor' || activeTab === 'color') {
       const raf = requestAnimationFrame(() => {
         centerColorTrackIndex(activeColorTrackIndexRef.current, true);
       });
       const t = setTimeout(() => {
         centerColorTrackIndex(activeColorTrackIndexRef.current, true);
+      }, 50);
+      return () => {
+        cancelAnimationFrame(raf);
+        clearTimeout(t);
+      };
+    } else if (activeTab === 'enclosureColors') {
+      const raf = requestAnimationFrame(() => {
+        centerColorTrackIndex(activeEnclosureColorTrackIndexRef.current, true);
+      });
+      const t = setTimeout(() => {
+        centerColorTrackIndex(activeEnclosureColorTrackIndexRef.current, true);
       }, 50);
       return () => {
         cancelAnimationFrame(raf);
@@ -387,33 +435,35 @@ export const CustomizerPage: React.FC<CustomizerPageProps> = ({
   };
 
   const handleEnvToggle = (isEnvironment: boolean) => {
-    if (isEnvironment) {
-      setSelectedOption('environment');
-      try { sessionStorage.setItem('bean_env', 'environment'); } catch { }
-      sendMapMessage('GolfCourse');
-      showToast('Switched to Golf Course view');
-    } else {
-      setSelectedOption('studio');
-      try { sessionStorage.setItem('bean_env', 'studio'); } catch { }
-      sendMapMessage('Studio');
-      showToast('Switched to Studio view');
-    }
+    const newEnv = isEnvironment ? 'environment' : 'studio';
+    const newSuffix = getEnvSuffix(newEnv);
+    setSelectedOption(newEnv);
+    try { sessionStorage.setItem('bean_env', newEnv); } catch { }
+    sendMapMessage(isEnvironment ? 'GolfCourse' : 'Studio');
+
+    // Suffix postmessage for colors, enclosures, and enclosureColors
+    sendColorMessage(`${selectedColor.id}${newSuffix}`, 'metallic', selectedColor.name);
+    sendEnclosureMessage(`${selectedEnclosure.id}${newSuffix}`, selectedEnclosure.name);
+    sendEnclosureColorMessage(`${selectedEnclosureColor.id}${newSuffix}`, 'metallic', selectedEnclosureColor.name);
+
+    showToast(isEnvironment ? 'Switched to Golf Course view' : 'Switched to Studio view');
   };
 
-  const handleToggleLighting = () => {
-    setIsStudioLightingOn((prev) => {
-      const next = !prev;
-      emitUIInteraction({ cart: next ? 'LightOn' : 'LightOff' });
-      emitUIInteraction({ cart: 'Lighting' });
-      showToast(next ? 'Studio Lighting Enabled' : 'Studio Lighting Disabled');
-      return next;
-    });
-  };
+  // const handleToggleLighting = () => {
+  //   setIsStudioLightingOn((prev) => {
+  //     const next = !prev;
+  //     emitUIInteraction({ cart: next ? 'LightOn' : 'LightOff' });
+  //     emitUIInteraction({ cart: 'Lighting' });
+  //     showToast(next ? 'Studio Lighting Enabled' : 'Studio Lighting Disabled');
+  //     return next;
+  //   });
+  // };
 
   const handleNextTab = () => {
     const currentIndex = tabsList.findIndex((t) => t.id === activeTab);
-    if (currentIndex < tabsList.length - 1) {
-      handleSelectTab(tabsList[currentIndex + 1].id);
+    const nextTab = tabsList.slice(currentIndex + 1).find((t) => !t.disabled);
+    if (nextTab) {
+      handleSelectTab(nextTab.id);
     } else {
       setIsCartDrawerOpen(true);
     }
@@ -511,7 +561,7 @@ export const CustomizerPage: React.FC<CustomizerPageProps> = ({
   };
 
   const normalizeColorLoop = () => {
-    if (!colorSliderRef.current || activeTab !== 'color') return;
+    if (!colorSliderRef.current || (activeTab !== 'color' && activeTab !== 'cartColor')) return;
     const container = colorSliderRef.current;
     const N = colorOptions.length;
     if (N === 0) return;
@@ -539,6 +589,40 @@ export const CustomizerPage: React.FC<CustomizerPageProps> = ({
       container.scrollLeft -= offsetDiff;
       activeColorTrackIndexRef.current = normalizedTrackIdx;
       setColorTrackIndex(normalizedTrackIdx);
+
+      requestAnimationFrame(() => {
+        container.removeAttribute('data-no-transition');
+      });
+    }
+  };
+
+  const normalizeEnclosureColorLoop = () => {
+    if (!colorSliderRef.current || activeTab !== 'enclosureColors') return;
+    const container = colorSliderRef.current;
+    const N = colorOptions.length;
+    if (N === 0) return;
+
+    const currentTrackIdx = activeEnclosureColorTrackIndexRef.current;
+    const minCenter = 2 * N;
+    const maxCenter = 3 * N - 1;
+
+    if (currentTrackIdx >= minCenter && currentTrackIdx <= maxCenter) {
+      return;
+    }
+
+    const colorIdx = ((currentTrackIdx % N) + N) % N;
+    const normalizedTrackIdx = 2 * N + colorIdx;
+
+    const currentEl = container.querySelector<HTMLElement>(`[data-track-index="${currentTrackIdx}"]`);
+    const normalizedEl = container.querySelector<HTMLElement>(`[data-track-index="${normalizedTrackIdx}"]`);
+
+    if (currentEl && normalizedEl) {
+      const offsetDiff = currentEl.offsetLeft - normalizedEl.offsetLeft;
+
+      container.setAttribute('data-no-transition', 'true');
+      container.scrollLeft -= offsetDiff;
+      activeEnclosureColorTrackIndexRef.current = normalizedTrackIdx;
+      setEnclosureColorTrackIndex(normalizedTrackIdx);
 
       requestAnimationFrame(() => {
         container.removeAttribute('data-no-transition');
@@ -580,6 +664,7 @@ export const CustomizerPage: React.FC<CustomizerPageProps> = ({
   };
 
   const handlePrevOption = () => {
+    const suffix = getEnvSuffix(selectedOption);
     if (activeTab === 'enclosure') {
       const currentId = activeTargetIdsRef.current.enclosure;
       const idx = enclosureOptions.findIndex((e) => e.id === currentId);
@@ -587,9 +672,9 @@ export const CustomizerPage: React.FC<CustomizerPageProps> = ({
       const prev = enclosureOptions[prevIdx];
       activeTargetIdsRef.current.enclosure = prev.id;
       setSelectedEnclosure(prev);
-      sendEnclosureMessage(prev.id, prev.name);
+      sendEnclosureMessage(`${prev.id}${suffix}`, prev.name);
       centerSelectedOption(prev.id);
-    } else if (activeTab === 'color') {
+    } else if (activeTab === 'cartColor' || activeTab === 'color') {
       const currentTrackIdx = activeColorTrackIndexRef.current;
       const prevTrackIdx = currentTrackIdx - 1;
       activeColorTrackIndexRef.current = prevTrackIdx;
@@ -600,8 +685,20 @@ export const CustomizerPage: React.FC<CustomizerPageProps> = ({
       const prev = colorOptions[colorIdx];
       activeTargetIdsRef.current.color = prev.id;
       setSelectedColor(prev);
-      sendColorMessage(prev.id, 'metallic', prev.name);
+      sendColorMessage(`${prev.id}${suffix}`, 'metallic', prev.name);
       centerColorTrackIndex(prevTrackIdx, false, normalizeColorLoop);
+    } else if (activeTab === 'enclosureColors') {
+      const currentTrackIdx = activeEnclosureColorTrackIndexRef.current;
+      const prevTrackIdx = currentTrackIdx - 1;
+      activeEnclosureColorTrackIndexRef.current = prevTrackIdx;
+      setEnclosureColorTrackIndex(prevTrackIdx);
+
+      const N = colorOptions.length;
+      const colorIdx = ((prevTrackIdx % N) + N) % N;
+      const prev = colorOptions[colorIdx];
+      setSelectedEnclosureColor(prev);
+      sendEnclosureColorMessage(`${prev.id}${suffix}`, 'metallic', prev.name);
+      centerColorTrackIndex(prevTrackIdx, false, normalizeEnclosureColorLoop);
     } else if (activeTab === 'seats') {
       const currentId = activeTargetIdsRef.current.seats;
       const idx = seatOptions.findIndex((s) => s.id === currentId);
@@ -632,6 +729,7 @@ export const CustomizerPage: React.FC<CustomizerPageProps> = ({
   };
 
   const handleNextOption = () => {
+    const suffix = getEnvSuffix(selectedOption);
     if (activeTab === 'enclosure') {
       const currentId = activeTargetIdsRef.current.enclosure;
       const idx = enclosureOptions.findIndex((e) => e.id === currentId);
@@ -639,9 +737,9 @@ export const CustomizerPage: React.FC<CustomizerPageProps> = ({
       const next = enclosureOptions[nextIdx];
       activeTargetIdsRef.current.enclosure = next.id;
       setSelectedEnclosure(next);
-      sendEnclosureMessage(next.id, next.name);
+      sendEnclosureMessage(`${next.id}${suffix}`, next.name);
       centerSelectedOption(next.id);
-    } else if (activeTab === 'color') {
+    } else if (activeTab === 'cartColor' || activeTab === 'color') {
       const currentTrackIdx = activeColorTrackIndexRef.current;
       const nextTrackIdx = currentTrackIdx + 1;
       activeColorTrackIndexRef.current = nextTrackIdx;
@@ -652,8 +750,20 @@ export const CustomizerPage: React.FC<CustomizerPageProps> = ({
       const next = colorOptions[colorIdx];
       activeTargetIdsRef.current.color = next.id;
       setSelectedColor(next);
-      sendColorMessage(next.id, 'metallic', next.name);
+      sendColorMessage(`${next.id}${suffix}`, 'metallic', next.name);
       centerColorTrackIndex(nextTrackIdx, false, normalizeColorLoop);
+    } else if (activeTab === 'enclosureColors') {
+      const currentTrackIdx = activeEnclosureColorTrackIndexRef.current;
+      const nextTrackIdx = currentTrackIdx + 1;
+      activeEnclosureColorTrackIndexRef.current = nextTrackIdx;
+      setEnclosureColorTrackIndex(nextTrackIdx);
+
+      const N = colorOptions.length;
+      const colorIdx = ((nextTrackIdx % N) + N) % N;
+      const next = colorOptions[colorIdx];
+      setSelectedEnclosureColor(next);
+      sendEnclosureColorMessage(`${next.id}${suffix}`, 'metallic', next.name);
+      centerColorTrackIndex(nextTrackIdx, false, normalizeEnclosureColorLoop);
     } else if (activeTab === 'seats') {
       const currentId = activeTargetIdsRef.current.seats;
       const idx = seatOptions.findIndex((s) => s.id === currentId);
@@ -684,12 +794,22 @@ export const CustomizerPage: React.FC<CustomizerPageProps> = ({
   };
 
   const handleColorSwatchClick = (trackIndex: number, color: ColorOption) => {
+    const suffix = getEnvSuffix(selectedOption);
     activeColorTrackIndexRef.current = trackIndex;
     setColorTrackIndex(trackIndex);
     activeTargetIdsRef.current.color = color.id;
     setSelectedColor(color);
-    sendColorMessage(color.id, 'metallic', color.name);
+    sendColorMessage(`${color.id}${suffix}`, 'metallic', color.name);
     centerColorTrackIndex(trackIndex, false, normalizeColorLoop);
+  };
+
+  const handleEnclosureColorSwatchClick = (trackIndex: number, color: ColorOption) => {
+    const suffix = getEnvSuffix(selectedOption);
+    activeEnclosureColorTrackIndexRef.current = trackIndex;
+    setEnclosureColorTrackIndex(trackIndex);
+    setSelectedEnclosureColor(color);
+    sendEnclosureColorMessage(`${color.id}${suffix}`, 'metallic', color.name);
+    centerColorTrackIndex(trackIndex, false, normalizeEnclosureColorLoop);
   };
 
   const totalPrice =
@@ -708,9 +828,26 @@ export const CustomizerPage: React.FC<CustomizerPageProps> = ({
       label: 'Sides',
       value: selectedEnclosure.sides || (selectedEnclosure.id === 'standard' ? '3 Sided' : selectedEnclosure.name),
       onRemove: () => {
+        const suffix = getEnvSuffix(selectedOption);
         setSelectedEnclosure(enclosureOptions[0]);
-        sendEnclosureMessage(enclosureOptions[0].id, enclosureOptions[0].name);
+        sendEnclosureMessage(`${enclosureOptions[0].id}${suffix}`, enclosureOptions[0].name);
         showToast('Enclosure reset to standard');
+      },
+    },
+    {
+      id: 'enclosureColor',
+      label: 'Enclosure Color',
+      value: selectedEnclosureColor.name,
+      onRemove: () => {
+        const def = colorOptions[0];
+        const suffix = getEnvSuffix(selectedOption);
+        setSelectedEnclosureColor(def);
+        const newTrack = 2 * colorOptions.length;
+        activeEnclosureColorTrackIndexRef.current = newTrack;
+        setEnclosureColorTrackIndex(newTrack);
+        centerColorTrackIndex(newTrack, true);
+        sendEnclosureColorMessage(`${def.id}${suffix}`, 'metallic', def.name);
+        showToast(`Enclosure color reset to ${def.name}`);
       },
     },
     {
@@ -727,13 +864,14 @@ export const CustomizerPage: React.FC<CustomizerPageProps> = ({
       value: selectedColor.name,
       onRemove: () => {
         const def = colorOptions[0];
+        const suffix = getEnvSuffix(selectedOption);
         setSelectedColor(def);
         activeTargetIdsRef.current.color = def.id;
         const newTrack = 2 * colorOptions.length;
         activeColorTrackIndexRef.current = newTrack;
         setColorTrackIndex(newTrack);
         centerColorTrackIndex(newTrack, true);
-        sendColorMessage(def.id, 'metallic', def.name);
+        sendColorMessage(`${def.id}${suffix}`, 'metallic', def.name);
         showToast(`Color reset to ${def.name}`);
       },
     },
@@ -883,10 +1021,13 @@ export const CustomizerPage: React.FC<CustomizerPageProps> = ({
 
 
         {/* Desktop Floating Customizer Bar (hidden on mobile, visible on md+) */}
-        <div className="hidden md:flex w-full px-4 sm:px-6 pointer-events-auto bg-[#2D2C2C] backdrop-blur-md border border-[#777777]/50  flex-col overflow-hidden">
-          {/* Top Tabs Bar */}
-          <div className="shrink-0 border-b border-[#777777] px-2 flex items-center justify-between relative overflow-hidden h-[38px]">
-            <div ref={tabsRef} className="relative flex items-center gap-1 sm:gap-2">
+        <div className="hidden md:flex w-full px-4 sm:px-6 pointer-events-auto bg-[#2D2C2C] backdrop-blur-md border border-[#777777]/50 flex-col overflow-hidden">
+          {/* Top Tabs Bar - with overflow-x-auto */}
+          <div className="shrink-0 border-b border-[#777777]/50 flex items-center justify-between relative overflow-hidden h-[38px] gap-2">
+            <div
+              ref={tabsRef}
+              className="relative flex items-center gap-1 sm:gap-2 overflow-x-auto no-scrollbar flex-1 min-w-0 py-0.5"
+            >
               {/* Animated Sliding Red Parallelogram Indicator */}
               <div
                 className="absolute top-0 bottom-0 bg-[#D1453E] shadow-[0_4px_20px_rgba(209,69,62,0.65)] transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] pointer-events-none"
@@ -905,19 +1046,29 @@ export const CustomizerPage: React.FC<CustomizerPageProps> = ({
                     key={tab.id}
                     data-tab-id={tab.id}
                     type="button"
-                    onClick={() => handleSelectTab(tab.id)}
-                    className={`relative z-10 inline-flex items-center justify-center gap-2 w-[118px] sm:w-[190px] h-[38px] text-xs sm:text-[13px] tracking-wider uppercase transition-colors duration-200 cursor-pointer ${isActive
-                      ? 'text-white'
-                      : 'text-[#8b919d] hover:text-white'
-                      }`}
+                    disabled={tab.disabled}
+                    onClick={() => {
+                      if (tab.disabled) return;
+                      handleSelectTab(tab.id);
+                    }}
+                    className={`relative z-10 shrink-0 inline-flex items-center justify-center gap-2 px-3 sm:px-4 h-[38px] text-xs sm:text-[13px] tracking-wider uppercase transition-colors duration-200 whitespace-nowrap ${
+                      tab.disabled
+                        ? 'opacity-40 cursor-not-allowed text-[#777777]'
+                        : isActive
+                          ? 'text-white cursor-pointer'
+                          : 'text-[#8b919d] hover:text-white cursor-pointer'
+                    }`}
                   >
                     <img
                       src={tab.iconSrc}
                       alt={tab.label}
-                      className={`h-4 sm:h-[18px] w-auto max-w-[22px] object-contain transition-all duration-200 ${isActive
-                        ? 'brightness-100 opacity-100 filter drop-shadow-[0_1px_3px_rgba(0,0,0,0.4)]'
-                        : 'opacity-65 hover:opacity-100 brightness-90'
-                        }`}
+                      className={`h-4 sm:h-[18px] w-auto max-w-[22px] object-contain transition-all duration-200 ${
+                        tab.disabled
+                          ? 'opacity-40 grayscale'
+                          : isActive
+                            ? 'brightness-100 opacity-100 filter drop-shadow-[0_1px_3px_rgba(0,0,0,0.4)]'
+                            : 'opacity-65 hover:opacity-100 brightness-90'
+                      }`}
                     />
                     <span>{tab.label}</span>
                   </button>
@@ -926,7 +1077,7 @@ export const CustomizerPage: React.FC<CustomizerPageProps> = ({
             </div>
             <div
               id="tour-env-toggle"
-              className="pointer-events-auto select-none self-center md:self-end mb-1 md:mb-0"
+              className="pointer-events-auto select-none self-center md:self-end mb-1 md:mb-0 shrink-0"
             >
               <div
                 className="relative flex items-center h-[29px] sm:h-[38px] min-w-[280px] sm:min-w-[310px] overflow-hidden"
@@ -1013,64 +1164,8 @@ export const CustomizerPage: React.FC<CustomizerPageProps> = ({
                     paddingRight: 'max(32px, calc(50% - 37px))',
                   }}
                 >
-                  {/* 1. ENCLOSURE TAB */}
-                  {activeTab === 'enclosure' &&
-                    enclosureOptions.map((enc, index) => {
-                      const selectedIndex = enclosureOptions.findIndex((e) => e.id === selectedEnclosure.id);
-                      const distance = Math.abs(index - selectedIndex);
-                      const isSelected = selectedEnclosure.id === enc.id;
-                      return (
-                        <div
-                          key={enc.id}
-                          data-item-id={enc.id}
-                          data-selected={isSelected ? 'true' : 'false'}
-                          className="relative z-10 flex flex-col items-center shrink-0 origin-center transition-[transform,opacity] duration-200 ease-out will-change-transform"
-                          style={{
-                            transform: `scale(${getCarouselScale(distance, isSelected)})`,
-                            opacity: getCarouselOpacity(distance, isSelected),
-                            zIndex: isSelected ? 30 : Math.max(1, 20 - distance),
-                          }}
-                        >
-                          <button
-                            type="button"
-                            onClick={() => {
-                              activeTargetIdsRef.current.enclosure = enc.id;
-                              setSelectedEnclosure(enc);
-                              sendEnclosureMessage(enc.id, enc.name);
-                              centerSelectedOption(enc.id);
-                            }}
-                            aria-label={`Select ${enc.name}`}
-                            className={`w-[52px] h-[52px] sm:w-[74px] sm:h-[74px] cursor-pointer transition-[border-color,box-shadow,ring-color] duration-150 relative bg-[#1c1e24] flex items-center justify-center overflow-hidden ${isSelected
-                              ? 'border-[1px] border-[#fff] ring-2 ring-[#D1453E] ring-offset-2 ring-offset-[#1B1D20] shadow-[0_0_14px_rgba(209,69,62,0.6)]'
-                              : 'border-[1px] border-[#fff]/40 hover:border-white/80'
-                              }`}
-                          >
-                            <img
-                              src={tab01Img}
-                              alt={enc.name}
-                              className={`w-7 h-7 sm:w-10 sm:h-10 object-contain transition-all duration-200 ${isSelected
-                                ? 'brightness-110 drop-shadow-[0_2px_8px_rgba(209,69,62,0.5)]'
-                                : 'brightness-90 opacity-80'
-                                }`}
-                            />
-                            <span className="absolute bottom-1 right-1 text-[8px] sm:text-[9px] font-bold px-1 rounded-xs bg-black/85 text-[#D1453E] leading-tight">
-                              +${enc.price}
-                            </span>
-                          </button>
-                          <div
-                            className={`absolute -bottom-7 left-1/2 -translate-x-1/2 z-30 pointer-events-none whitespace-nowrap text-center transition-opacity duration-200 ${isSelected ? 'opacity-100' : 'opacity-0 select-none'
-                              }`}
-                          >
-                            <span className="text-white text-xs sm:text-[11px] tracking-wide drop-shadow-[0_2px_4px_rgba(0,0,0,0.9)]">
-                              {enc.name} (+${enc.price})
-                            </span>
-                          </div>
-                        </div>
-                      );
-                    })}
-
-                  {/* 2. COLOR TAB */}
-                  {activeTab === 'color' &&
+                  {/* 1. CART COLOR TAB (First Tab) */}
+                  {(activeTab === 'cartColor' || activeTab === 'color') &&
                     loopedColorItems.map((item) => {
                       const distance = Math.abs(item.trackIndex - colorTrackIndex);
                       const isSelected = item.trackIndex === colorTrackIndex;
@@ -1108,13 +1203,72 @@ export const CustomizerPage: React.FC<CustomizerPageProps> = ({
                         </div>
                       );
                     })}
-                  {activeTab === 'enclosureColors' &&
-                    loopedColorItems.map((item) => {
-                      const distance = Math.abs(item.trackIndex - colorTrackIndex);
-                      const isSelected = item.trackIndex === colorTrackIndex;
+
+                  {/* 2. ENCLOSURE TAB (Second Tab) */}
+                  {activeTab === 'enclosure' &&
+                    enclosureOptions.map((enc, index) => {
+                      const selectedIndex = enclosureOptions.findIndex((e) => e.id === selectedEnclosure.id);
+                      const distance = Math.abs(index - selectedIndex);
+                      const isSelected = selectedEnclosure.id === enc.id;
                       return (
                         <div
-                          key={item.uniqueKey}
+                          key={enc.id}
+                          data-item-id={enc.id}
+                          data-selected={isSelected ? 'true' : 'false'}
+                          className="relative z-10 flex flex-col items-center shrink-0 origin-center transition-[transform,opacity] duration-200 ease-out will-change-transform"
+                          style={{
+                            transform: `scale(${getCarouselScale(distance, isSelected)})`,
+                            opacity: getCarouselOpacity(distance, isSelected),
+                            zIndex: isSelected ? 30 : Math.max(1, 20 - distance),
+                          }}
+                        >
+                          <button
+                            type="button"
+                            onClick={() => {
+                              const suffix = getEnvSuffix(selectedOption);
+                              activeTargetIdsRef.current.enclosure = enc.id;
+                              setSelectedEnclosure(enc);
+                              sendEnclosureMessage(`${enc.id}${suffix}`, enc.name);
+                              centerSelectedOption(enc.id);
+                            }}
+                            aria-label={`Select ${enc.name}`}
+                            className={`w-[52px] h-[52px] sm:w-[74px] sm:h-[74px] cursor-pointer transition-[border-color,box-shadow,ring-color] duration-150 relative bg-[#1c1e24] flex items-center justify-center overflow-hidden ${isSelected
+                              ? 'border-[1px] border-[#fff] ring-2 ring-[#D1453E] ring-offset-2 ring-offset-[#1B1D20] shadow-[0_0_14px_rgba(209,69,62,0.6)]'
+                              : 'border-[1px] border-[#fff]/40 hover:border-white/80'
+                              }`}
+                          >
+                            <img
+                              src={tab01Img}
+                              alt={enc.name}
+                              className={`w-7 h-7 sm:w-10 sm:h-10 object-contain transition-all duration-200 ${isSelected
+                                ? 'brightness-110 drop-shadow-[0_2px_8px_rgba(209,69,62,0.5)]'
+                                : 'brightness-90 opacity-80'
+                                }`}
+                            />
+                            <span className="absolute bottom-1 right-1 text-[8px] sm:text-[9px] font-bold px-1 rounded-xs bg-black/85 text-[#D1453E] leading-tight">
+                              +${enc.price}
+                            </span>
+                          </button>
+                          <div
+                            className={`absolute -bottom-7 left-1/2 -translate-x-1/2 z-30 pointer-events-none whitespace-nowrap text-center transition-opacity duration-200 ${isSelected ? 'opacity-100' : 'opacity-0 select-none'
+                              }`}
+                          >
+                            <span className="text-white text-xs sm:text-[11px] tracking-wide drop-shadow-[0_2px_4px_rgba(0,0,0,0.9)]">
+                              {enc.name} (+${enc.price})
+                            </span>
+                          </div>
+                        </div>
+                      );
+                    })}
+
+                  {/* 3. ENCLOSURE COLORS TAB (Third Tab) */}
+                  {activeTab === 'enclosureColors' &&
+                    loopedColorItems.map((item) => {
+                      const distance = Math.abs(item.trackIndex - enclosureColorTrackIndex);
+                      const isSelected = item.trackIndex === enclosureColorTrackIndex;
+                      return (
+                        <div
+                          key={`enclosure-col-${item.uniqueKey}`}
                           data-track-index={item.trackIndex}
                           data-item-id={item.color.id}
                           data-selected={isSelected ? 'true' : 'false'}
@@ -1127,7 +1281,7 @@ export const CustomizerPage: React.FC<CustomizerPageProps> = ({
                         >
                           <button
                             type="button"
-                            onClick={() => handleColorSwatchClick(item.trackIndex, item.color)}
+                            onClick={() => handleEnclosureColorSwatchClick(item.trackIndex, item.color)}
                             aria-label={`Select ${item.color.name}`}
                             className={`w-[52px] h-[52px] sm:w-[74px] sm:h-[74px] cursor-pointer transition-[border-color,box-shadow,ring-color] duration-150 relative ${isSelected
                               ? 'border-[1px] border-[#fff] ring-2 ring-[#D1453E] ring-offset-2 ring-offset-[#1B1D20] shadow-[0_0_14px_rgba(209,69,62,0.6)]'
@@ -1344,22 +1498,24 @@ export const CustomizerPage: React.FC<CustomizerPageProps> = ({
             {/* Right Action Column: Body color + Next Button */}
             <div className="shrink-0 flex flex-col items-start justify-center pl-4 sm:pl-6 border-l border-[#424348] min-w-[190px] sm:min-w-[220px]">
               <span className="text-white text-[15px] sm:text-2xl tracking-tight mb-1.5">
-                {activeTab === 'color'
+                {activeTab === 'cartColor' || activeTab === 'color'
                   ? 'Body color'
                   : activeTab === 'enclosure'
                     ? 'Enclosure'
-                    : activeTab === 'seats'
-                      ? 'Seat Style'
-                      : activeTab === 'wheels'
-                        ? 'Wheel Package'
-                        : 'Accessories'}
+                    : activeTab === 'enclosureColors'
+                      ? 'Enclosure Color'
+                      : activeTab === 'seats'
+                        ? 'Seat Style'
+                        : activeTab === 'wheels'
+                          ? 'Wheel Package'
+                          : 'Accessories'}
               </span>
               <button
                 type="button"
                 onClick={handleNextTab}
                 className="inline-flex w-full items-center justify-center gap-2 bg-[#D1453E] hover:bg-[#b8312a] text-white px-7 sm:px-9 py-2.5 text-md  tracking-wide transition-all duration-200 hover:-translate-y-0.5 active:translate-y-0 cursor-pointer group"
               >
-                <span>{activeTab === 'accessories' ? 'Review Build' : 'Next'}</span>
+                <span>{activeTab === 'enclosureColors' || activeTab === 'accessories' ? 'Review Build' : 'Next'}</span>
                 <ArrowRight className="w-4 h-4 transition-transform duration-200 group-hover:translate-x-1" strokeWidth={2.5} />
               </button>
             </div>
@@ -1368,8 +1524,8 @@ export const CustomizerPage: React.FC<CustomizerPageProps> = ({
 
         {/* Mobile Dedicated Customizer Bar (visible on mobile, hidden on md+) - Exact match to reference screenshot */}
         <div className="flex md:hidden flex-col w-full bg-[#1B1D20] border-t border-[#262832] shadow-[0_-8px_30px_rgba(0,0,0,0.6)] pointer-events-auto overflow-hidden">
-          {/* 1. Mobile 5-Tab Bar */}
-          <div className="grid grid-cols-5 w-full bg-[#16171b] border-b border-[#2e313b]">
+          {/* 1. Mobile Tab Bar - overflow-x-auto */}
+          <div className="flex items-center overflow-x-auto no-scrollbar w-full bg-[#16171b] border-b border-[#2e313b]">
             {tabsList.map((tab) => {
               const isActive = activeTab === tab.id;
               const tabLabel = tab.id === 'accessories' ? 'Accs' : tab.label;
@@ -1377,25 +1533,36 @@ export const CustomizerPage: React.FC<CustomizerPageProps> = ({
                 <button
                   key={tab.id}
                   type="button"
-                  onClick={() => handleSelectTab(tab.id)}
                   disabled={tab.disabled}
-                  className={`relative flex flex-col items-center justify-center py-2 px-1 text-[10px] font-semibold transition-all cursor-pointer ${isActive
-                    ? 'bg-[#D1453E] text-white shadow-md'
-                    : 'bg-transparent text-[#8b919d] hover:text-white'
-                    }`}
+                  onClick={() => {
+                    if (tab.disabled) return;
+                    handleSelectTab(tab.id);
+                  }}
+                  className={`relative shrink-0 flex flex-col items-center justify-center py-2 px-3 min-w-[76px] text-[10px] font-semibold transition-all whitespace-nowrap ${
+                    tab.disabled
+                      ? 'opacity-40 cursor-not-allowed text-[#6c727f] bg-transparent'
+                      : isActive
+                        ? 'bg-[#D1453E] text-white shadow-md cursor-pointer'
+                        : 'bg-transparent text-[#8b919d] hover:text-white cursor-pointer'
+                  }`}
                   style={
                     isActive
                       ? {
-                        clipPath: 'polygon(8px 0%, 100% 0%, calc(100% - 8px) 100%, 0% 100%)',
-                      }
+                          clipPath: 'polygon(8px 0%, 100% 0%, calc(100% - 8px) 100%, 0% 100%)',
+                        }
                       : undefined
                   }
                 >
                   <img
                     src={tab.iconSrc}
                     alt={tabLabel}
-                    className={`w-4 h-4 object-contain mb-1 transition-all ${isActive ? 'brightness-100 opacity-100' : 'opacity-65 brightness-90'
-                      }`}
+                    className={`w-4 h-4 object-contain mb-1 transition-all ${
+                      tab.disabled
+                        ? 'opacity-40 grayscale'
+                        : isActive
+                          ? 'brightness-100 opacity-100'
+                          : 'opacity-65 brightness-90'
+                    }`}
                   />
                   <span className="tracking-wide leading-none">{tabLabel}</span>
                 </button>
@@ -1419,7 +1586,7 @@ export const CustomizerPage: React.FC<CustomizerPageProps> = ({
                 </button>
                 <button
                   type="button"
-                  onClick={() => handleSelectTab('color')}
+                  onClick={() => handleSelectTab('enclosureColors')}
                   className={`px-4 py-1 text-[11px] uppercase font-bold tracking-wider transition-all cursor-pointer ${enclosureSubTab === 'color'
                     ? 'bg-[#D1453E] text-white'
                     : 'bg-white text-[#1B1D20] hover:bg-gray-100'
@@ -1449,8 +1616,9 @@ export const CustomizerPage: React.FC<CustomizerPageProps> = ({
                       key={enc.id}
                       type="button"
                       onClick={() => {
+                        const suffix = getEnvSuffix(selectedOption);
                         setSelectedEnclosure(enc);
-                        sendEnclosureMessage(enc.id, enc.name);
+                        sendEnclosureMessage(`${enc.id}${suffix}`, enc.name);
                       }}
                       className={`relative flex flex-col items-center justify-between p-2 min-h-[96px] bg-[#212328] transition-all cursor-pointer ${isSelected
                         ? 'border border-[#D1453E] shadow-[0_0_12px_rgba(209,69,62,0.45)]'
@@ -1486,8 +1654,8 @@ export const CustomizerPage: React.FC<CustomizerPageProps> = ({
               </div>
             )}
 
-            {/* COLOR TAB: Horizontal Scroll Swatches */}
-            {activeTab === 'color' && (
+            {/* CART COLOR TAB (Mobile): Horizontal Scroll Swatches */}
+            {(activeTab === 'cartColor' || activeTab === 'color') && (
               <div className="flex items-center gap-2 overflow-x-auto no-scrollbar py-1 px-1">
                 {colorOptions.map((color) => {
                   const isSelected = selectedColor.id === color.id;
@@ -1496,6 +1664,7 @@ export const CustomizerPage: React.FC<CustomizerPageProps> = ({
                       key={color.id}
                       type="button"
                       onClick={() => {
+                        const suffix = getEnvSuffix(selectedOption);
                         setSelectedColor(color);
                         activeTargetIdsRef.current.color = color.id;
                         const idx = colorOptions.findIndex((c) => c.id === color.id);
@@ -1504,7 +1673,58 @@ export const CustomizerPage: React.FC<CustomizerPageProps> = ({
                           activeColorTrackIndexRef.current = newTrack;
                           setColorTrackIndex(newTrack);
                         }
-                        sendColorMessage(color.id, 'metallic', color.name);
+                        sendColorMessage(`${color.id}${suffix}`, 'metallic', color.name);
+                      }}
+                      className={`relative flex flex-col items-center justify-between p-1.5 min-w-[70px] max-w-[75px] shrink-0 min-h-[85px] bg-[#212328] transition-all cursor-pointer ${isSelected
+                        ? 'border border-[#D1453E] shadow-[0_0_12px_rgba(209,69,62,0.45)]'
+                        : 'border border-[#383b45] hover:border-gray-500'
+                        }`}
+                    >
+                      {/* Checkbox indicator */}
+                      <div
+                        className={`absolute top-1 right-1 w-3 h-3 flex items-center justify-center ${isSelected
+                          ? 'bg-[#D1453E] border border-[#D1453E] text-white'
+                          : 'border border-gray-500/70 bg-transparent'
+                          }`}
+                      >
+                        {isSelected && <Check className="w-2 h-2 stroke-[3]" />}
+                      </div>
+
+                      {/* Color Swatch */}
+                      <div
+                        className="w-8 h-8 rounded-xs my-1 shadow-inner border border-white/25"
+                        style={{ backgroundColor: color.hex }}
+                      />
+
+                      {/* Label */}
+                      <span className="text-[10px] text-white font-medium text-center truncate w-full">
+                        {color.name}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+            )}
+
+            {/* ENCLOSURE COLORS TAB (Mobile): Horizontal Scroll Swatches */}
+            {activeTab === 'enclosureColors' && (
+              <div className="flex items-center gap-2 overflow-x-auto no-scrollbar py-1 px-1">
+                {colorOptions.map((color) => {
+                  const isSelected = selectedEnclosureColor.id === color.id;
+                  return (
+                    <button
+                      key={`enc-mob-${color.id}`}
+                      type="button"
+                      onClick={() => {
+                        const suffix = getEnvSuffix(selectedOption);
+                        setSelectedEnclosureColor(color);
+                        const idx = colorOptions.findIndex((c) => c.id === color.id);
+                        if (idx >= 0) {
+                          const newTrack = 2 * colorOptions.length + idx;
+                          activeEnclosureColorTrackIndexRef.current = newTrack;
+                          setEnclosureColorTrackIndex(newTrack);
+                        }
+                        sendEnclosureColorMessage(`${color.id}${suffix}`, 'metallic', color.name);
                       }}
                       className={`relative flex flex-col items-center justify-between p-1.5 min-w-[70px] max-w-[75px] shrink-0 min-h-[85px] bg-[#212328] transition-all cursor-pointer ${isSelected
                         ? 'border border-[#D1453E] shadow-[0_0_12px_rgba(209,69,62,0.45)]'
@@ -1752,6 +1972,18 @@ export const CustomizerPage: React.FC<CustomizerPageProps> = ({
           duration={16.5}
           onComplete={() => setShowExperienceLoading(false)}
         />
+      )}
+
+      {/* Floating Toast Notification */}
+      {toastMessage && (
+        <div
+          className="fixed bottom-6 right-6 bg-[#111418] text-white py-3 px-5 rounded-md text-sm font-medium flex items-center gap-2.5 shadow-2xl z-50 border-l-4 border-[#D1453E] transition-all transform duration-300"
+          role="status"
+          aria-live="polite"
+        >
+          <Check className="text-[#D1453E] shrink-0" size={18} strokeWidth={2.5} />
+          <span>{toastMessage}</span>
+        </div>
       )}
     </div>
   );

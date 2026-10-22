@@ -163,6 +163,10 @@ export function sendEnclosureMessage(enclosureId: string, _name?: string): void 
   emitUIInteraction({ cart: enclosureId });
 }
 
+export function sendEnclosureColorMessage(colorId: string, _finish?: string, _colorName?: string): void {
+  emitUIInteraction({ cart: colorId });
+}
+
 export function sendAccessoryMessage(accessories: string[]): void {
   emitUIInteraction({ cart: accessories.join(',') });
 }

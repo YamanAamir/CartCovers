@@ -2,7 +2,7 @@ import React from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import ExperienceLoadingScreen from './ExperienceLoadingScreen';
 
-interface LoadingPageProps {
+export interface LoadingPageProps {
   onCompleteNavigation?: string;
   defaultModel?: string;
 }
@@ -30,3 +30,4 @@ export const LoadingPage: React.FC<LoadingPageProps> = ({
 };
 
 export default LoadingPage;
+
