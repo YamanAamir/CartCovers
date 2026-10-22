@@ -22,6 +22,19 @@ export const Header: React.FC<HeaderProps> = ({ onSaveBuild, onContactUs }) => {
         </Link>
 
         <nav className="flex items-center gap-3 sm:gap-6">
+          <Link
+            to="/loading"
+            className="inline-flex items-center gap-1.5 bg-[#D1453E]/20 hover:bg-[#D1453E]/40 text-white border border-[#D1453E]/50 px-2.5 py-1 rounded-md text-xs font-medium transition-all duration-200 select-none shadow-xs"
+            title="Preview GSAP SVG Loading Page"
+            id="link-loading-page"
+          >
+            <span className="relative flex h-2 w-2">
+              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#D1453E] opacity-75" />
+              <span className="relative inline-flex rounded-full h-2 w-2 bg-[#D1453E]" />
+            </span>
+            <span>Loading Page</span>
+          </Link>
+
           <button
             type="button"
             className="group inline-flex items-center gap-2 bg-transparent border-none text-white font-medium text-xs md:text-sm cursor-pointer transition-all duration-200 select-none"

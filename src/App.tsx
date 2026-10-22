@@ -1,13 +1,15 @@
 import { useState } from 'react';
-import { Routes, Route, Navigate, useNavigate } from 'react-router-dom';
+import { Routes, Route, Navigate, useNavigate, useLocation } from 'react-router-dom';
 import Header from './components/Header';
 import BrandSelector, { type BrandOption } from './components/BrandSelector';
 import CustomizerPage from './components/CustomizerPage';
+import LoadingPage from './components/LoadingPage';
 import { Check } from 'lucide-react';
 
 function App() {
   const [toastMessage, setToastMessage] = useState<string | null>(null);
   const navigate = useNavigate();
+  const location = useLocation();
 
   const showToast = (message: string) => {
     setToastMessage(message);
@@ -17,8 +19,8 @@ function App() {
   };
 
   const handleSelectBrand = (brand: BrandOption) => {
-    showToast(`Loaded customizer for ${brand.name}!`);
-    navigate(`/customize/${brand.id}`);
+    showToast(`Loading customizer for ${brand.name}...`);
+    navigate(`/customize/${brand.id}`, { state: { showExperienceLoading: true } });
   };
 
   const handleSaveBuild = () => {
@@ -29,14 +31,21 @@ function App() {
     showToast('Support: contact@golfcartsmodified.com | (800) 555-CART');
   };
 
+  const isLoadingRoute = location.pathname === '/loading';
+
   return (
     <div className="flex flex-col h-screen w-screen overflow-hidden bg-[#f6f5f3]">
-      <Header
-        onSaveBuild={handleSaveBuild}
-        onContactUs={handleContactUs}
-      />
+      {!isLoadingRoute && (
+        <Header
+          onSaveBuild={handleSaveBuild}
+          onContactUs={handleContactUs}
+        />
+      )}
 
       <Routes>
+        {/* GSAP SVG Animated Loading Page */}
+        <Route path="/loading" element={<LoadingPage />} />
+
         {/* Brand Selection Landing Page */}
         <Route
           path="/"

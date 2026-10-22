@@ -1,9 +1,10 @@
 import React, { useState, useRef, useEffect, useMemo } from 'react';
-import { useParams, useSearchParams, useNavigate } from 'react-router-dom';
+import { useParams, useSearchParams, useNavigate, useLocation } from 'react-router-dom';
 import type { BrandOption } from './BrandSelector';
 import { getBrandByParam } from './BrandSelector';
 import IframeSettingsModal from './IframeSettingsModal';
 import CartDrawer, { type ConfigurationSummaryItem } from './CartDrawer';
+import ExperienceLoadingScreen from './ExperienceLoadingScreen';
 import {
   getModelConfig,
   type CartColorConfig,
@@ -106,6 +107,13 @@ export const CustomizerPage: React.FC<CustomizerPageProps> = ({
   const { model, name } = useParams<{ model?: string; name?: string }>();
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
+  const location = useLocation();
+
+  // Show 16-17s loading overlay when redirected from brand selector or if ?loading=true
+  const [showExperienceLoading, setShowExperienceLoading] = useState<boolean>(() => {
+    const state = location.state as { showExperienceLoading?: boolean } | null;
+    return state?.showExperienceLoading === true || searchParams.get('loading') === 'true';
+  });
 
   // Resolve cart brand/model from props or URL route/search parameters
   const paramValue =
@@ -255,7 +263,8 @@ export const CustomizerPage: React.FC<CustomizerPageProps> = ({
 
   const tabsList: { id: TabType; label: string; iconSrc: string; disabled: boolean }[] = [
     { id: 'enclosure', label: 'Enclosure', iconSrc: tab01Img, disabled: false },
-    { id: 'color', label: 'Color', iconSrc: tab02Img, disabled: false },
+    { id: 'enclosureColors', label: 'Enclosure Colors', iconSrc: tab01Img, disabled: false },
+    { id: 'cartColor', label: 'Cart Colors', iconSrc: tab02Img, disabled: false },
     { id: 'wheels', label: 'Wheels', iconSrc: tab04Img, disabled: true },
     { id: 'seats', label: 'Seats', iconSrc: tab03Img, disabled: true },
     { id: 'accessories', label: 'Accessories', iconSrc: tab05Img, disabled: true },
@@ -874,7 +883,7 @@ export const CustomizerPage: React.FC<CustomizerPageProps> = ({
 
 
         {/* Desktop Floating Customizer Bar (hidden on mobile, visible on md+) */}
-        <div className="hidden md:flex w-full px-4 sm:px-6 pointer-events-auto bg-[#2D2C2C] backdrop-blur-md border border-[#777777]  flex-col overflow-hidden">
+        <div className="hidden md:flex w-full px-4 sm:px-6 pointer-events-auto bg-[#2D2C2C] backdrop-blur-md border border-[#777777]/50  flex-col overflow-hidden">
           {/* Top Tabs Bar */}
           <div className="shrink-0 border-b border-[#777777] px-2 flex items-center justify-between relative overflow-hidden h-[38px]">
             <div ref={tabsRef} className="relative flex items-center gap-1 sm:gap-2">
@@ -897,7 +906,7 @@ export const CustomizerPage: React.FC<CustomizerPageProps> = ({
                     data-tab-id={tab.id}
                     type="button"
                     onClick={() => handleSelectTab(tab.id)}
-                    className={`relative z-10 inline-flex items-center justify-center gap-2 w-[118px] sm:w-[150px] h-[38px] text-xs sm:text-[13px] tracking-wider uppercase transition-colors duration-200 cursor-pointer ${isActive
+                    className={`relative z-10 inline-flex items-center justify-center gap-2 w-[118px] sm:w-[190px] h-[38px] text-xs sm:text-[13px] tracking-wider uppercase transition-colors duration-200 cursor-pointer ${isActive
                       ? 'text-white'
                       : 'text-[#8b919d] hover:text-white'
                       }`}
@@ -945,8 +954,8 @@ export const CustomizerPage: React.FC<CustomizerPageProps> = ({
                     src={StudioWhite}
                     alt="Studio"
                     className={`w-4 h-4 sm:w-[18px] sm:h-[18px] object-contain shrink-0 transition-all duration-200 ${selectedOption === 'studio'
-                        ? 'brightness-100 opacity-100 filter drop-shadow-[0_1px_3px_rgba(0,0,0,0.4)]'
-                        : 'opacity-65 hover:opacity-100 brightness-90'
+                      ? 'brightness-100 opacity-100 filter drop-shadow-[0_1px_3px_rgba(0,0,0,0.4)]'
+                      : 'opacity-65 hover:opacity-100 brightness-90'
                       }`}
                   />
                   <span className="text-xs uppercase sm:text-sm md:text-[12px] tracking-wide whitespace-nowrap">
@@ -966,8 +975,8 @@ export const CustomizerPage: React.FC<CustomizerPageProps> = ({
                     src={EnvWhite}
                     alt="Golf Course"
                     className={`w-4 h-4 sm:w-[18px] sm:h-[18px] object-contain shrink-0 transition-all duration-200 ${selectedOption === 'environment'
-                        ? 'brightness-100 opacity-100 filter drop-shadow-[0_1px_3px_rgba(0,0,0,0.4)]'
-                        : 'opacity-65 hover:opacity-100 brightness-90'
+                      ? 'brightness-100 opacity-100 filter drop-shadow-[0_1px_3px_rgba(0,0,0,0.4)]'
+                      : 'opacity-65 hover:opacity-100 brightness-90'
                       }`}
                   />
                   <span className="text-xs uppercase sm:text-sm md:text-[12px] tracking-wide whitespace-nowrap">
@@ -1062,6 +1071,44 @@ export const CustomizerPage: React.FC<CustomizerPageProps> = ({
 
                   {/* 2. COLOR TAB */}
                   {activeTab === 'color' &&
+                    loopedColorItems.map((item) => {
+                      const distance = Math.abs(item.trackIndex - colorTrackIndex);
+                      const isSelected = item.trackIndex === colorTrackIndex;
+                      return (
+                        <div
+                          key={item.uniqueKey}
+                          data-track-index={item.trackIndex}
+                          data-item-id={item.color.id}
+                          data-selected={isSelected ? 'true' : 'false'}
+                          className="relative z-10 flex flex-col items-center shrink-0 origin-center transition-[transform,opacity] duration-200 ease-out will-change-transform"
+                          style={{
+                            transform: `scale(${getCarouselScale(distance, isSelected)})`,
+                            opacity: getCarouselOpacity(distance, isSelected),
+                            zIndex: isSelected ? 30 : Math.max(1, 20 - distance),
+                          }}
+                        >
+                          <button
+                            type="button"
+                            onClick={() => handleColorSwatchClick(item.trackIndex, item.color)}
+                            aria-label={`Select ${item.color.name}`}
+                            className={`w-[52px] h-[52px] sm:w-[74px] sm:h-[74px] cursor-pointer transition-[border-color,box-shadow,ring-color] duration-150 relative ${isSelected
+                              ? 'border-[1px] border-[#fff] ring-2 ring-[#D1453E] ring-offset-2 ring-offset-[#1B1D20] shadow-[0_0_14px_rgba(209,69,62,0.6)]'
+                              : 'border-[1px] border-[#fff]/50 hover:border-white/80'
+                              }`}
+                            style={{ backgroundColor: item.color.hex }}
+                          />
+                          <div
+                            className={`absolute -bottom-7 left-1/2 -translate-x-1/2 z-30 pointer-events-none whitespace-nowrap text-center transition-opacity duration-200 ${isSelected ? 'opacity-100' : 'opacity-0 select-none'
+                              }`}
+                          >
+                            <span className="text-white text-xs sm:text-[11px] font-semibold tracking-wide drop-shadow-[0_2px_4px_rgba(0,0,0,0.9)]">
+                              {item.color.name}
+                            </span>
+                          </div>
+                        </div>
+                      );
+                    })}
+                  {activeTab === 'enclosureColors' &&
                     loopedColorItems.map((item) => {
                       const distance = Math.abs(item.trackIndex - colorTrackIndex);
                       const isSelected = item.trackIndex === colorTrackIndex;
@@ -1296,7 +1343,7 @@ export const CustomizerPage: React.FC<CustomizerPageProps> = ({
 
             {/* Right Action Column: Body color + Next Button */}
             <div className="shrink-0 flex flex-col items-start justify-center pl-4 sm:pl-6 border-l border-[#424348] min-w-[190px] sm:min-w-[220px]">
-              <span className="text-white text-[15px] sm:text-lg tracking-tight mb-1.5">
+              <span className="text-white text-[15px] sm:text-2xl tracking-tight mb-1.5">
                 {activeTab === 'color'
                   ? 'Body color'
                   : activeTab === 'enclosure'
@@ -1310,7 +1357,7 @@ export const CustomizerPage: React.FC<CustomizerPageProps> = ({
               <button
                 type="button"
                 onClick={handleNextTab}
-                className="inline-flex w-full items-center justify-center gap-2 bg-[#D1453E] hover:bg-[#b8312a] text-white px-7 sm:px-9 py-2.5 text-sm  tracking-wide transition-all duration-200 hover:-translate-y-0.5 active:translate-y-0 cursor-pointer group"
+                className="inline-flex w-full items-center justify-center gap-2 bg-[#D1453E] hover:bg-[#b8312a] text-white px-7 sm:px-9 py-2.5 text-md  tracking-wide transition-all duration-200 hover:-translate-y-0.5 active:translate-y-0 cursor-pointer group"
               >
                 <span>{activeTab === 'accessories' ? 'Review Build' : 'Next'}</span>
                 <ArrowRight className="w-4 h-4 transition-transform duration-200 group-hover:translate-x-1" strokeWidth={2.5} />
@@ -1698,6 +1745,14 @@ export const CustomizerPage: React.FC<CustomizerPageProps> = ({
           showToast('Cart cleared!');
         }}
       />
+
+      {/* 16-17s Experience Loading Screen Overlay when redirected from / */}
+      {showExperienceLoading && (
+        <ExperienceLoadingScreen
+          duration={16.5}
+          onComplete={() => setShowExperienceLoading(false)}
+        />
+      )}
     </div>
   );
 };
