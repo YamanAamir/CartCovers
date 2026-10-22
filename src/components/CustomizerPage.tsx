@@ -1,4 +1,4 @@
-import React, { useState, useRef, useEffect } from 'react';
+import React, { useState, useRef, useEffect, useMemo } from 'react';
 import { useParams, useSearchParams, useNavigate } from 'react-router-dom';
 import type { BrandOption } from './BrandSelector';
 import { getBrandByParam } from './BrandSelector';
@@ -37,6 +37,7 @@ import {
   Sparkles,
   Shield,
   Layers,
+  Sun,
 } from 'lucide-react';
 
 import {
@@ -47,6 +48,7 @@ import {
   sendEnclosureMessage,
   sendMapMessage,
   sendTabCineMessage,
+  emitUIInteraction,
 } from '../utils/pixelStreaming';
 
 declare global {
@@ -132,6 +134,7 @@ export const CustomizerPage: React.FC<CustomizerPageProps> = ({
   }, [brand.name]);
 
   const [activeTab, setActiveTab] = useState<TabType>('enclosure');
+  const [enclosureSubTab, setEnclosureSubTab] = useState<'style' | 'color'>('style');
   const [selectedColor, setSelectedColor] = useState<ColorOption>(() => {
     return colorOptions.find((c) => c.id === modelConfig.defaults.colorId) || colorOptions[0];
   });
@@ -147,13 +150,66 @@ export const CustomizerPage: React.FC<CustomizerPageProps> = ({
   const [selectedAccessories, setSelectedAccessories] = useState<string[]>(modelConfig.defaults.accessoryIds);
   const [focusedAccessoryId, setFocusedAccessoryId] = useState<string>(modelConfig.defaults.accessoryIds[0] || 'rear-seat');
 
+  // Looped items for infinite, zero-jerk continuous carousel (5 clone sets, Set 2 is central)
+  const loopedColorItems = useMemo(() => {
+    const REPEATS = 5;
+    const items: {
+      uniqueKey: string;
+      trackIndex: number;
+      colorIndex: number;
+      color: ColorOption;
+    }[] = [];
+    const N = colorOptions.length;
+    for (let r = 0; r < REPEATS; r++) {
+      colorOptions.forEach((col, idx) => {
+        items.push({
+          uniqueKey: `${col.id}-set-${r}-${idx}`,
+          trackIndex: r * N + idx,
+          colorIndex: idx,
+          color: col,
+        });
+      });
+    }
+    return items;
+  }, [colorOptions]);
+
+  const [colorTrackIndex, setColorTrackIndex] = useState<number>(() => {
+    const defIdx = colorOptions.findIndex((c) => c.id === modelConfig.defaults.colorId);
+    const validIdx = defIdx >= 0 ? defIdx : 0;
+    return 2 * colorOptions.length + validIdx;
+  });
+
+  const activeColorTrackIndexRef = useRef<number>(colorTrackIndex);
+
   // Synchronize when brand changes
+  const activeTargetIdsRef = useRef({
+    enclosure: modelConfig.defaults.enclosureId,
+    color: modelConfig.defaults.colorId,
+    seats: modelConfig.defaults.seatId,
+    wheels: modelConfig.defaults.wheelId,
+    accessories: modelConfig.defaults.accessoryIds[0] || 'rear-seat',
+  });
+
   useEffect(() => {
     const config = getModelConfig(brand.id);
     const defColor = config.colors.find((c) => c.id === config.defaults.colorId) || config.colors[0];
     const defEnclosure = config.enclosures.find((e) => e.id === config.defaults.enclosureId) || config.enclosures[0];
     const defSeats = config.seats.find((s) => s.id === config.defaults.seatId) || config.seats[0];
     const defWheel = config.wheels.find((w) => w.id === config.defaults.wheelId) || config.wheels[0];
+
+    activeTargetIdsRef.current = {
+      enclosure: defEnclosure.id,
+      color: defColor.id,
+      seats: defSeats.id,
+      wheels: defWheel.id,
+      accessories: config.defaults.accessoryIds[0] || 'rear-seat',
+    };
+
+    const defColorIdx = config.colors.findIndex((c) => c.id === config.defaults.colorId);
+    const validIdx = defColorIdx >= 0 ? defColorIdx : 0;
+    const initialTrackIdx = 2 * config.colors.length + validIdx;
+    activeColorTrackIndexRef.current = initialTrackIdx;
+    setColorTrackIndex(initialTrackIdx);
 
     setSelectedColor(defColor);
     setSelectedEnclosure(defEnclosure);
@@ -184,38 +240,30 @@ export const CustomizerPage: React.FC<CustomizerPageProps> = ({
     } catch { }
     return 'studio';
   });
+  const [isStudioLightingOn, setIsStudioLightingOn] = useState(true);
   const [isCartDrawerOpen, setIsCartDrawerOpen] = useState(false);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
 
   // Carousel ref
   const colorSliderRef = useRef<HTMLDivElement>(null);
+  const scrollAnimRef = useRef<number | null>(null);
+  const targetScrollLeftRef = useRef<number | null>(null);
 
   // Tabs sliding indicator ref & state
   const tabsRef = useRef<HTMLDivElement>(null);
   const [tabIndicatorStyle, setTabIndicatorStyle] = useState({ left: 0, width: 0, opacity: 0 });
 
-  const tabsList: { id: TabType; label: string; iconSrc: string }[] = [
-    { id: 'enclosure', label: 'Enclosure', iconSrc: tab01Img },
-    { id: 'color', label: 'Color', iconSrc: tab02Img },
-    { id: 'seats', label: 'Seats', iconSrc: tab03Img },
-    { id: 'wheels', label: 'Wheels', iconSrc: tab04Img },
-    { id: 'accessories', label: 'Accessories', iconSrc: tab05Img },
+  const tabsList: { id: TabType; label: string; iconSrc: string; disabled: boolean }[] = [
+    { id: 'enclosure', label: 'Enclosure', iconSrc: tab01Img, disabled: false },
+    { id: 'color', label: 'Color', iconSrc: tab02Img, disabled: false },
+    { id: 'wheels', label: 'Wheels', iconSrc: tab04Img, disabled: true },
+    { id: 'seats', label: 'Seats', iconSrc: tab03Img, disabled: true },
+    { id: 'accessories', label: 'Accessories', iconSrc: tab05Img, disabled: true },
   ];
-
   // -------------------------------------------------------------------------
-  // Page Load Startup Sequence (ONLY 3 messages sent once on page load):
-  // 1. [StreamPixel] → {map: 'Startup'}
-  // 2. [StreamPixel] → {device: 'Desktop' | 'Mobile'}
-  // 3. [StreamPixel] → {map: brand.name}
-  // -------------------------------------------------------------------------
-  const lastStartupBrandRef = useRef<string | null>(null);
-
   useEffect(() => {
-    if (lastStartupBrandRef.current === brand.name) return;
-    lastStartupBrandRef.current = brand.name;
-
-    sendStartupSequence(brand.name, selectedColor.id);
-  }, [brand.name, selectedColor.id]);
+    sendStartupSequence(brand.name, selectedColor.id, undefined, 15000);
+  }, [brand.name]);
 
   // Update sliding red parallelogram indicator position whenever activeTab changes
   useEffect(() => {
@@ -252,13 +300,67 @@ export const CustomizerPage: React.FC<CustomizerPageProps> = ({
     };
   }, [activeTab]);
 
-  // Auto-center selected option when tab changes or loads
+  // Auto-center selected option when tab changes, option changes, or page loads
   useEffect(() => {
-    const timer = setTimeout(() => {
+    if (activeTab === 'color') {
+      if (scrollAnimRef.current === null) {
+        centerColorTrackIndex(activeColorTrackIndexRef.current, true);
+      }
+    } else {
       centerSelectedOption();
-    }, 60);
-    return () => clearTimeout(timer);
+    }
+  }, [
+    activeTab,
+    selectedColor.id,
+    selectedEnclosure.id,
+    selectedSeats.id,
+    selectedWheel.id,
+    focusedAccessoryId,
+    brand.id,
+  ]);
+
+  useEffect(() => {
+    const handleResize = () => {
+      if (activeTab === 'color') {
+        centerColorTrackIndex(activeColorTrackIndexRef.current, true);
+      } else {
+        centerSelectedOption(undefined, true);
+      }
+    };
+    window.addEventListener('resize', handleResize);
+    return () => window.removeEventListener('resize', handleResize);
   }, [activeTab]);
+
+  useEffect(() => {
+    if (activeTab === 'color') {
+      const raf = requestAnimationFrame(() => {
+        centerColorTrackIndex(activeColorTrackIndexRef.current, true);
+      });
+      const t = setTimeout(() => {
+        centerColorTrackIndex(activeColorTrackIndexRef.current, true);
+      }, 50);
+      return () => {
+        cancelAnimationFrame(raf);
+        clearTimeout(t);
+      };
+    }
+  }, [activeTab]);
+
+  const getCarouselScale = (distance: number, isSelected: boolean) => {
+    if (isSelected) return '1.14';
+    if (distance === 1) return '0.92';
+    if (distance === 2) return '0.92';
+    if (distance === 3) return '0.92';
+    return '0.92';
+  };
+
+  const getCarouselOpacity = (distance: number, isSelected: boolean) => {
+    if (isSelected) return 1;
+    if (distance === 1) return 0.82;
+    if (distance === 2) return 0.48;
+    if (distance === 3) return 0.25;
+    return 0.12;
+  };
 
   const showToast = (msg: string) => {
     setToastMessage(msg);
@@ -279,16 +381,24 @@ export const CustomizerPage: React.FC<CustomizerPageProps> = ({
     if (isEnvironment) {
       setSelectedOption('environment');
       try { sessionStorage.setItem('bean_env', 'environment'); } catch { }
-      sendMapMessage('Map1');
-      window.unrealClient?.emitUIInteraction?.({ cart: 'Desert' });
+      sendMapMessage('GolfCourse');
       showToast('Switched to Golf Course view');
     } else {
       setSelectedOption('studio');
       try { sessionStorage.setItem('bean_env', 'studio'); } catch { }
-      sendMapMessage('Map2');
-      window.unrealClient?.emitUIInteraction?.({ cart: 'Studio' });
+      sendMapMessage('Studio');
       showToast('Switched to Studio view');
     }
+  };
+
+  const handleToggleLighting = () => {
+    setIsStudioLightingOn((prev) => {
+      const next = !prev;
+      emitUIInteraction({ cart: next ? 'LightOn' : 'LightOff' });
+      emitUIInteraction({ cart: 'Lighting' });
+      showToast(next ? 'Studio Lighting Enabled' : 'Studio Lighting Disabled');
+      return next;
+    });
   };
 
   const handleNextTab = () => {
@@ -300,25 +410,160 @@ export const CustomizerPage: React.FC<CustomizerPageProps> = ({
     }
   };
 
-  const centerSelectedOption = (targetId?: string) => {
-    requestAnimationFrame(() => {
-      if (!colorSliderRef.current) return;
-      const selector = targetId ? `[data-item-id="${targetId}"]` : '[data-selected="true"]';
-      const activeEl = colorSliderRef.current.querySelector<HTMLElement>(selector);
-      if (activeEl) {
-        const container = colorSliderRef.current;
-        const containerRect = container.getBoundingClientRect();
-        const elRect = activeEl.getBoundingClientRect();
-        const offset = elRect.left + elRect.width / 2 - (containerRect.left + containerRect.width / 2);
-        container.scrollBy({
-          left: offset,
-          behavior: 'smooth',
-        });
+  const smoothScrollTo = (
+    targetLeft: number,
+    customDuration?: number,
+    onComplete?: () => void
+  ) => {
+    if (!colorSliderRef.current) return;
+    const container = colorSliderRef.current;
+
+    // Prevent redundant animation restart if already gliding towards this target
+    if (targetScrollLeftRef.current === targetLeft && scrollAnimRef.current !== null) {
+      return;
+    }
+
+    if (scrollAnimRef.current) {
+      cancelAnimationFrame(scrollAnimRef.current);
+      scrollAnimRef.current = null;
+    }
+
+    const startLeft = container.scrollLeft;
+    const distance = targetLeft - startLeft;
+
+    if (Math.abs(distance) < 1) {
+      container.scrollLeft = targetLeft;
+      targetScrollLeftRef.current = null;
+      onComplete?.();
+      return;
+    }
+
+    targetScrollLeftRef.current = targetLeft;
+
+    // Dynamic duration: snappy for 1-step, graceful for wide jumps / wrap-around
+    const absDist = Math.abs(distance);
+    const duration =
+      customDuration ??
+      Math.min(300, Math.max(190, Math.round(190 + absDist * 0.16)));
+    const startTime = performance.now();
+
+    const step = (currentTime: number) => {
+      const elapsed = currentTime - startTime;
+      const progress = Math.min(elapsed / duration, 1);
+
+      // Silky smooth S-curve (easeInOutCubic): zero initial shock, gentle landing
+      const ease =
+        progress < 0.5
+          ? 4 * progress * progress * progress
+          : 1 - Math.pow(-2 * progress + 2, 3) / 2;
+
+      container.scrollLeft = startLeft + distance * ease;
+
+      if (progress < 1) {
+        scrollAnimRef.current = requestAnimationFrame(step);
+      } else {
+        container.scrollLeft = targetLeft;
+        scrollAnimRef.current = null;
+        targetScrollLeftRef.current = null;
+        onComplete?.();
       }
-    });
+    };
+
+    scrollAnimRef.current = requestAnimationFrame(step);
+  };
+
+  const centerColorTrackIndex = (
+    trackIdx: number,
+    immediate = false,
+    onComplete?: () => void
+  ) => {
+    if (!colorSliderRef.current) return;
+    const container = colorSliderRef.current;
+    const activeEl = container.querySelector<HTMLElement>(`[data-track-index="${trackIdx}"]`);
+    if (activeEl) {
+      const elCenter = activeEl.offsetLeft + activeEl.offsetWidth / 2;
+      const containerCenter = container.clientWidth / 2;
+      const rawTargetLeft = elCenter - containerCenter;
+      const maxScroll = Math.max(0, container.scrollWidth - container.clientWidth);
+      const targetLeft = Math.max(0, Math.min(maxScroll, Math.round(rawTargetLeft)));
+
+      if (immediate) {
+        if (scrollAnimRef.current) {
+          cancelAnimationFrame(scrollAnimRef.current);
+          scrollAnimRef.current = null;
+        }
+        targetScrollLeftRef.current = null;
+        container.scrollLeft = targetLeft;
+        onComplete?.();
+      } else {
+        smoothScrollTo(targetLeft, undefined, onComplete);
+      }
+    }
+  };
+
+  const normalizeColorLoop = () => {
+    if (!colorSliderRef.current || activeTab !== 'color') return;
+    const container = colorSliderRef.current;
+    const N = colorOptions.length;
+    if (N === 0) return;
+
+    const currentTrackIdx = activeColorTrackIndexRef.current;
+    const minCenter = 2 * N;
+    const maxCenter = 3 * N - 1;
+
+    // If within center Set 2, no normalization needed
+    if (currentTrackIdx >= minCenter && currentTrackIdx <= maxCenter) {
+      return;
+    }
+
+    const colorIdx = ((currentTrackIdx % N) + N) % N;
+    const normalizedTrackIdx = 2 * N + colorIdx;
+
+    const currentEl = container.querySelector<HTMLElement>(`[data-track-index="${currentTrackIdx}"]`);
+    const normalizedEl = container.querySelector<HTMLElement>(`[data-track-index="${normalizedTrackIdx}"]`);
+
+    if (currentEl && normalizedEl) {
+      const offsetDiff = currentEl.offsetLeft - normalizedEl.offsetLeft;
+
+      // Instantaneous silent teleportation without any transition flash
+      container.setAttribute('data-no-transition', 'true');
+      container.scrollLeft -= offsetDiff;
+      activeColorTrackIndexRef.current = normalizedTrackIdx;
+      setColorTrackIndex(normalizedTrackIdx);
+
+      requestAnimationFrame(() => {
+        container.removeAttribute('data-no-transition');
+      });
+    }
+  };
+
+  const centerSelectedOption = (targetId?: string, immediate = false) => {
+    if (!colorSliderRef.current) return;
+    const container = colorSliderRef.current;
+    const selector = targetId ? `[data-item-id="${targetId}"]` : '[data-selected="true"]';
+    const activeEl = container.querySelector<HTMLElement>(selector);
+    if (activeEl) {
+      const elCenter = activeEl.offsetLeft + activeEl.offsetWidth / 2;
+      const containerCenter = container.clientWidth / 2;
+      const rawTargetLeft = elCenter - containerCenter;
+      const maxScroll = Math.max(0, container.scrollWidth - container.clientWidth);
+      const targetLeft = Math.max(0, Math.min(maxScroll, Math.round(rawTargetLeft)));
+
+      if (immediate) {
+        if (scrollAnimRef.current) {
+          cancelAnimationFrame(scrollAnimRef.current);
+          scrollAnimRef.current = null;
+        }
+        targetScrollLeftRef.current = null;
+        container.scrollLeft = targetLeft;
+      } else {
+        smoothScrollTo(targetLeft);
+      }
+    }
   };
 
   const toggleAccessory = (id: string) => {
+    activeTargetIdsRef.current.accessories = id;
     setFocusedAccessoryId(id);
     setSelectedAccessories((prev) => {
       return prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id];
@@ -327,32 +572,51 @@ export const CustomizerPage: React.FC<CustomizerPageProps> = ({
 
   const handlePrevOption = () => {
     if (activeTab === 'enclosure') {
-      const idx = enclosureOptions.findIndex((e) => e.id === selectedEnclosure.id);
-      const prev = enclosureOptions[(idx - 1 + enclosureOptions.length) % enclosureOptions.length];
+      const currentId = activeTargetIdsRef.current.enclosure;
+      const idx = enclosureOptions.findIndex((e) => e.id === currentId);
+      const prevIdx = (idx - 1 + enclosureOptions.length) % enclosureOptions.length;
+      const prev = enclosureOptions[prevIdx];
+      activeTargetIdsRef.current.enclosure = prev.id;
       setSelectedEnclosure(prev);
       sendEnclosureMessage(prev.id, prev.name);
       centerSelectedOption(prev.id);
     } else if (activeTab === 'color') {
-      const idx = colorOptions.findIndex((c) => c.id === selectedColor.id);
-      const prev = colorOptions[(idx - 1 + colorOptions.length) % colorOptions.length];
+      const currentTrackIdx = activeColorTrackIndexRef.current;
+      const prevTrackIdx = currentTrackIdx - 1;
+      activeColorTrackIndexRef.current = prevTrackIdx;
+      setColorTrackIndex(prevTrackIdx);
+
+      const N = colorOptions.length;
+      const colorIdx = ((prevTrackIdx % N) + N) % N;
+      const prev = colorOptions[colorIdx];
+      activeTargetIdsRef.current.color = prev.id;
       setSelectedColor(prev);
       sendColorMessage(prev.id, 'metallic', prev.name);
-      centerSelectedOption(prev.id);
+      centerColorTrackIndex(prevTrackIdx, false, normalizeColorLoop);
     } else if (activeTab === 'seats') {
-      const idx = seatOptions.findIndex((s) => s.id === selectedSeats.id);
-      const prev = seatOptions[(idx - 1 + seatOptions.length) % seatOptions.length];
+      const currentId = activeTargetIdsRef.current.seats;
+      const idx = seatOptions.findIndex((s) => s.id === currentId);
+      const prevIdx = (idx - 1 + seatOptions.length) % seatOptions.length;
+      const prev = seatOptions[prevIdx];
+      activeTargetIdsRef.current.seats = prev.id;
       setSelectedSeats(prev);
       sendInteriorMessage(prev.id, prev.name);
       centerSelectedOption(prev.id);
     } else if (activeTab === 'wheels') {
-      const idx = wheelOptions.findIndex((w) => w.id === selectedWheel.id);
-      const prev = wheelOptions[(idx - 1 + wheelOptions.length) % wheelOptions.length];
+      const currentId = activeTargetIdsRef.current.wheels;
+      const idx = wheelOptions.findIndex((w) => w.id === currentId);
+      const prevIdx = (idx - 1 + wheelOptions.length) % wheelOptions.length;
+      const prev = wheelOptions[prevIdx];
+      activeTargetIdsRef.current.wheels = prev.id;
       setSelectedWheel(prev);
       sendRimMessage(prev.id, prev.name);
       centerSelectedOption(prev.id);
     } else if (activeTab === 'accessories') {
-      const idx = ACCESSORY_OPTIONS.findIndex((a) => a.id === focusedAccessoryId);
-      const prev = ACCESSORY_OPTIONS[(idx - 1 + ACCESSORY_OPTIONS.length) % ACCESSORY_OPTIONS.length];
+      const currentId = activeTargetIdsRef.current.accessories;
+      const idx = ACCESSORY_OPTIONS.findIndex((a) => a.id === currentId);
+      const prevIdx = (idx - 1 + ACCESSORY_OPTIONS.length) % ACCESSORY_OPTIONS.length;
+      const prev = ACCESSORY_OPTIONS[prevIdx];
+      activeTargetIdsRef.current.accessories = prev.id;
       setFocusedAccessoryId(prev.id);
       centerSelectedOption(prev.id);
     }
@@ -360,35 +624,63 @@ export const CustomizerPage: React.FC<CustomizerPageProps> = ({
 
   const handleNextOption = () => {
     if (activeTab === 'enclosure') {
-      const idx = enclosureOptions.findIndex((e) => e.id === selectedEnclosure.id);
-      const next = enclosureOptions[(idx + 1) % enclosureOptions.length];
+      const currentId = activeTargetIdsRef.current.enclosure;
+      const idx = enclosureOptions.findIndex((e) => e.id === currentId);
+      const nextIdx = (idx + 1) % enclosureOptions.length;
+      const next = enclosureOptions[nextIdx];
+      activeTargetIdsRef.current.enclosure = next.id;
       setSelectedEnclosure(next);
       sendEnclosureMessage(next.id, next.name);
       centerSelectedOption(next.id);
     } else if (activeTab === 'color') {
-      const idx = colorOptions.findIndex((c) => c.id === selectedColor.id);
-      const next = colorOptions[(idx + 1) % colorOptions.length];
+      const currentTrackIdx = activeColorTrackIndexRef.current;
+      const nextTrackIdx = currentTrackIdx + 1;
+      activeColorTrackIndexRef.current = nextTrackIdx;
+      setColorTrackIndex(nextTrackIdx);
+
+      const N = colorOptions.length;
+      const colorIdx = ((nextTrackIdx % N) + N) % N;
+      const next = colorOptions[colorIdx];
+      activeTargetIdsRef.current.color = next.id;
       setSelectedColor(next);
       sendColorMessage(next.id, 'metallic', next.name);
-      centerSelectedOption(next.id);
+      centerColorTrackIndex(nextTrackIdx, false, normalizeColorLoop);
     } else if (activeTab === 'seats') {
-      const idx = seatOptions.findIndex((s) => s.id === selectedSeats.id);
-      const next = seatOptions[(idx + 1) % seatOptions.length];
+      const currentId = activeTargetIdsRef.current.seats;
+      const idx = seatOptions.findIndex((s) => s.id === currentId);
+      const nextIdx = (idx + 1) % seatOptions.length;
+      const next = seatOptions[nextIdx];
+      activeTargetIdsRef.current.seats = next.id;
       setSelectedSeats(next);
       sendInteriorMessage(next.id, next.name);
       centerSelectedOption(next.id);
     } else if (activeTab === 'wheels') {
-      const idx = wheelOptions.findIndex((w) => w.id === selectedWheel.id);
-      const next = wheelOptions[(idx + 1) % wheelOptions.length];
+      const currentId = activeTargetIdsRef.current.wheels;
+      const idx = wheelOptions.findIndex((w) => w.id === currentId);
+      const nextIdx = (idx + 1) % wheelOptions.length;
+      const next = wheelOptions[nextIdx];
+      activeTargetIdsRef.current.wheels = next.id;
       setSelectedWheel(next);
       sendRimMessage(next.id, next.name);
       centerSelectedOption(next.id);
     } else if (activeTab === 'accessories') {
-      const idx = ACCESSORY_OPTIONS.findIndex((a) => a.id === focusedAccessoryId);
-      const next = ACCESSORY_OPTIONS[(idx + 1) % ACCESSORY_OPTIONS.length];
+      const currentId = activeTargetIdsRef.current.accessories;
+      const idx = ACCESSORY_OPTIONS.findIndex((a) => a.id === currentId);
+      const nextIdx = (idx + 1) % ACCESSORY_OPTIONS.length;
+      const next = ACCESSORY_OPTIONS[nextIdx];
+      activeTargetIdsRef.current.accessories = next.id;
       setFocusedAccessoryId(next.id);
       centerSelectedOption(next.id);
     }
+  };
+
+  const handleColorSwatchClick = (trackIndex: number, color: ColorOption) => {
+    activeColorTrackIndexRef.current = trackIndex;
+    setColorTrackIndex(trackIndex);
+    activeTargetIdsRef.current.color = color.id;
+    setSelectedColor(color);
+    sendColorMessage(color.id, 'metallic', color.name);
+    centerColorTrackIndex(trackIndex, false, normalizeColorLoop);
   };
 
   const totalPrice =
@@ -427,6 +719,11 @@ export const CustomizerPage: React.FC<CustomizerPageProps> = ({
       onRemove: () => {
         const def = colorOptions[0];
         setSelectedColor(def);
+        activeTargetIdsRef.current.color = def.id;
+        const newTrack = 2 * colorOptions.length;
+        activeColorTrackIndexRef.current = newTrack;
+        setColorTrackIndex(newTrack);
+        centerColorTrackIndex(newTrack, true);
         sendColorMessage(def.id, 'metallic', def.name);
         showToast(`Color reset to ${def.name}`);
       },
@@ -490,7 +787,7 @@ export const CustomizerPage: React.FC<CustomizerPageProps> = ({
                 alt={`${brand.name} Studio View`}
                 className="w-full h-full object-contain md:object-cover select-none pointer-events-none transition-all duration-300"
                 style={{
-                  filter: selectedColor.cartTintFilter || 'none',
+                  filter: `${selectedColor.cartTintFilter || 'none'} ${isStudioLightingOn ? 'brightness(1)' : 'brightness(0.7)'}`,
                 }}
               />
             ) : (
@@ -521,88 +818,65 @@ export const CustomizerPage: React.FC<CustomizerPageProps> = ({
       </div>
 
       {/* Sub-Header: Back to Carts + Add to Cart */}
-      <div className="absolute top-3 w-full h-[52px] flex items-center justify-between px-4 sm:px-6 z-30 pointer-events-auto">
+      <div className="absolute top-3 w-full h-[52px] flex items-center justify-between px-3 sm:px-6 z-30 pointer-events-auto">
         <div className="flex items-center gap-3">
           <button
             type="button"
             onClick={onBack}
-            className="group inline-flex items-center gap-2 text-sm  text-[#111418] hover:text-[#D1453E] transition-colors cursor-pointer"
+            className="group inline-flex items-center gap-2 text-sm text-white transition-colors cursor-pointer"
             id="btn-back-to-carts"
           >
-            <ArrowLeft className="w-4 h-4 text-[#D1453E] transition-transform duration-200 group-hover:-translate-x-1" strokeWidth={2.5} />
-            <span className="tracking-tight text-[15px]">Back to Carts</span>
+            <ArrowLeft className="w-5 h-5 sm:w-4 sm:h-4 text-white transition-transform duration-200 group-hover:-translate-x-1" strokeWidth={2.5} />
+            <span className="hidden sm:inline tracking-tight text-[15px]">Back to Carts</span>
           </button>
         </div>
 
         <button
           type="button"
           onClick={() => setIsCartDrawerOpen(true)}
-          className="inline-flex items-center gap-2 bg-[#D2453E] hover:bg-[#b73028] text-white px-5 py-2 text-sm tracking-wide transition-all duration-200 hover:shadow-md active:scale-98 cursor-pointer"
+          className="inline-flex items-center gap-1.5 sm:gap-2 bg-[#D1453E] hover:bg-[#b73028] text-white px-3 sm:px-5 py-1.5 sm:py-2 text-xs sm:text-sm tracking-wide transition-all duration-200 hover:shadow-md active:scale-98 cursor-pointer"
           id="btn-add-to-cart"
         >
-          <img className='h-[20px]' src={CartIcon} alt="" />
+          <img className='h-4 sm:h-[20px]' src={CartIcon} alt="" />
           <span>Add to Cart</span>
         </button>
       </div>
 
-      {/* Floating Bottom Section (Environment Toggle directly on top of Customization Card) */}
-      <div className="absolute bottom-4 sm:bottom-7 left-0 right-0 w-full px-4 sm:px-6 z-30 pointer-events-none flex flex-col items-start gap-2.5">
-        {/* Environment Toggle (Studio / Golf Course) - Animated Segmented Slider */}
-        <div
-          id="tour-env-toggle"
-          className="pointer-events-auto select-none"
-        >
-          <div
-            className="relative flex items-center bg-[#1B1D20] shadow-[0_8px_30px_rgba(0,0,0,0.25)] h-[29px] sm:h-[38px] min-w-[280px] sm:min-w-[310px] overflow-hidden"
-            role="group"
-            aria-label="Toggle Environment"
+      {/* Sun / Studio Lighting Toggle Button (Visible only when Studio is selected) */}
+      {/* {selectedOption === 'studio' && (
+        <div className="absolute top-[64px] left-3 sm:left-6 z-30 pointer-events-auto transition-opacity duration-300">
+          <button
+            type="button"
+            id="btn-studio-lighting"
+            onClick={handleToggleLighting}
+            title={isStudioLightingOn ? 'Studio Lighting Enabled' : 'Studio Lighting Disabled'}
+            aria-label="Toggle Studio Lighting"
+            className={`w-[34px] h-[34px] sm:w-[38px] sm:h-[38px] flex items-center justify-center bg-[#1E2024] border transition-all duration-200 cursor-pointer shadow-lg active:scale-95 ${
+              isStudioLightingOn
+                ? 'border-[#383b45] text-white hover:border-[#D1453E]'
+                : 'border-[#2d3038] text-[#7a8190] hover:text-white'
+            }`}
           >
-            {/* Sliding Solid Red Active Background Indicator */}
-            <div
-              className={`absolute top-0 bottom-0 left-0 w-1/2 bg-[#D2453E] transition-transform duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] pointer-events-none ${selectedOption === 'environment' ? 'translate-x-full' : 'translate-x-0'
-                }`}
+            <Sun
+              className={`w-4 h-4 sm:w-[18px] sm:h-[18px] transition-all duration-200 ${
+                isStudioLightingOn
+                  ? 'text-white drop-shadow-[0_0_6px_rgba(255,255,255,0.6)]'
+                  : 'text-gray-400'
+              }`}
             />
-
-            {/* Studio Option Button */}
-            <button
-              type="button"
-              onClick={() => handleEnvToggle(false)}
-              aria-pressed={selectedOption === 'studio'}
-              className={`group relative z-10 w-1/2 h-full flex items-center justify-center gap-1.5 sm:gap-2 px-2.5 sm:px-3 cursor-pointer select-none transition-colors duration-200 active:scale-[0.98] ${selectedOption === 'studio' ? 'text-white' : 'text-[#8b919d]'}`}
-            >
-              <img
-                src={StudioWhite}
-                alt="Studio"
-                className="w-4 h-4 sm:w-[18px] sm:h-[18px] object-contain shrink-0 transition-opacity duration-200"
-              />
-              <span className="text-xs uppercase sm:text-sm md:text-[12px] tracking-wide whitespace-nowrap">
-                Studio
-              </span>
-            </button>
-
-            {/* Golf Course / Environment Option Button */}
-            <button
-              type="button"
-              onClick={() => handleEnvToggle(true)}
-              aria-pressed={selectedOption === 'environment'}
-              className={`group relative z-10 w-1/2 h-full flex items-center justify-center gap-1.5 sm:gap-2 px-2.5 sm:px-3 cursor-pointer select-none transition-colors duration-200 active:scale-[0.98] ${selectedOption === 'environment' ? 'text-white' : 'text-[#8b919d]'}`}
-            >
-              <img
-                src={EnvWhite}
-                alt="Golf Course"
-                className="w-4 h-4 sm:w-[18px] sm:h-[18px] object-contain shrink-0 transition-opacity duration-200"
-              />
-              <span className="text-xs uppercase sm:text-sm md:text-[12px] tracking-wide whitespace-nowrap">
-                Golf Course
-              </span>
-            </button>
-          </div>
+          </button>
         </div>
+      )} */}
 
-        {/* Floating Customizer Bar */}
-        <div className="w-full px-4 sm:px-6  pointer-events-auto bg-[#1B1D20] backdrop-blur-md border border-[#262832] shadow-[0_16px_50px_rgba(0,0,0,0.65)] flex flex-col overflow-hidden">
+      {/* Floating Bottom Section (Environment Toggle directly on top of Customization Card) */}
+      <div className="absolute bottom-0 md:bottom-7 left-0 right-0 w-full px-0 md:px-6 z-30 pointer-events-none flex flex-col items-center md:items-start gap-1.5 md:gap-2.5">
+        {/* Environment Toggle (Studio / Golf Course) - Animated Segmented Slider */}
+
+
+        {/* Desktop Floating Customizer Bar (hidden on mobile, visible on md+) */}
+        <div className="hidden md:flex w-full px-4 sm:px-6 pointer-events-auto bg-[#2D2C2C] backdrop-blur-md border border-[#777777]  flex-col overflow-hidden">
           {/* Top Tabs Bar */}
-          <div className="shrink-0 border-b border-[#424348] px-2 flex items-center relative overflow-hidden h-[38px]">
+          <div className="shrink-0 border-b border-[#777777] px-2 flex items-center justify-between relative overflow-hidden h-[38px]">
             <div ref={tabsRef} className="relative flex items-center gap-1 sm:gap-2">
               {/* Animated Sliding Red Parallelogram Indicator */}
               <div
@@ -641,6 +915,67 @@ export const CustomizerPage: React.FC<CustomizerPageProps> = ({
                 );
               })}
             </div>
+            <div
+              id="tour-env-toggle"
+              className="pointer-events-auto select-none self-center md:self-end mb-1 md:mb-0"
+            >
+              <div
+                className="relative flex items-center h-[29px] sm:h-[38px] min-w-[280px] sm:min-w-[310px] overflow-hidden"
+                role="group"
+                aria-label="Toggle Environment"
+              >
+                {/* Sliding Solid Red Parallelogram Active Background Indicator */}
+                <div
+                  className={`absolute top-0 bottom-0 left-0 w-1/2 bg-[#D1453E] shadow-[0_4px_20px_rgba(209,69,62,0.65)] transition-transform duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] pointer-events-none ${selectedOption === 'environment' ? 'translate-x-full' : 'translate-x-0'
+                    }`}
+                  style={{
+                    clipPath: 'polygon(12px 0%, 100% 0%, calc(100% - 12px) 100%, 0% 100%)',
+                  }}
+                />
+
+                {/* Studio Option Button */}
+                <button
+                  type="button"
+                  onClick={() => handleEnvToggle(false)}
+                  aria-pressed={selectedOption === 'studio'}
+                  className={`group relative z-10 w-1/2 h-full flex items-center justify-center gap-1.5 sm:gap-2 px-2.5 sm:px-3 cursor-pointer select-none transition-colors duration-200 active:scale-[0.98] ${selectedOption === 'studio' ? 'text-white' : 'text-[#8b919d] hover:text-white'
+                    }`}
+                >
+                  <img
+                    src={StudioWhite}
+                    alt="Studio"
+                    className={`w-4 h-4 sm:w-[18px] sm:h-[18px] object-contain shrink-0 transition-all duration-200 ${selectedOption === 'studio'
+                        ? 'brightness-100 opacity-100 filter drop-shadow-[0_1px_3px_rgba(0,0,0,0.4)]'
+                        : 'opacity-65 hover:opacity-100 brightness-90'
+                      }`}
+                  />
+                  <span className="text-xs uppercase sm:text-sm md:text-[12px] tracking-wide whitespace-nowrap">
+                    Studio
+                  </span>
+                </button>
+
+                {/* Golf Course / Environment Option Button */}
+                <button
+                  type="button"
+                  onClick={() => handleEnvToggle(true)}
+                  aria-pressed={selectedOption === 'environment'}
+                  className={`group relative z-10 w-1/2 h-full flex items-center justify-center gap-1.5 sm:gap-2 px-2.5 sm:px-3 cursor-pointer select-none transition-colors duration-200 active:scale-[0.98] ${selectedOption === 'environment' ? 'text-white' : 'text-[#8b919d] hover:text-white'
+                    }`}
+                >
+                  <img
+                    src={EnvWhite}
+                    alt="Golf Course"
+                    className={`w-4 h-4 sm:w-[18px] sm:h-[18px] object-contain shrink-0 transition-all duration-200 ${selectedOption === 'environment'
+                        ? 'brightness-100 opacity-100 filter drop-shadow-[0_1px_3px_rgba(0,0,0,0.4)]'
+                        : 'opacity-65 hover:opacity-100 brightness-90'
+                      }`}
+                  />
+                  <span className="text-xs uppercase sm:text-sm md:text-[12px] tracking-wide whitespace-nowrap">
+                    Golf Course
+                  </span>
+                </button>
+              </div>
+            </div>
           </div>
 
           {/* Bottom Options & Slider Drawer */}
@@ -660,9 +995,15 @@ export const CustomizerPage: React.FC<CustomizerPageProps> = ({
               {/* Square Box Options Track covering full width */}
               <div
                 ref={colorSliderRef}
-                className="flex-1 w-full flex items-center overflow-x-auto no-scrollbar scroll-smooth px-8 sm:px-16 pt-3 pb-8"
+                className="flex-1 w-full flex items-center overflow-x-auto no-scrollbar pt-3 pb-8"
               >
-                <div className="flex items-center justify-center w-full min-w-max gap-4 sm:gap-2 md:gap-3 mx-auto px-8 sm:px-5">
+                <div
+                  className="relative flex items-center min-w-max gap-3 sm:gap-4"
+                  style={{
+                    paddingLeft: 'max(32px, calc(50% - 37px))',
+                    paddingRight: 'max(32px, calc(50% - 37px))',
+                  }}
+                >
                   {/* 1. ENCLOSURE TAB */}
                   {activeTab === 'enclosure' &&
                     enclosureOptions.map((enc, index) => {
@@ -674,22 +1015,23 @@ export const CustomizerPage: React.FC<CustomizerPageProps> = ({
                           key={enc.id}
                           data-item-id={enc.id}
                           data-selected={isSelected ? 'true' : 'false'}
-                          className="relative z-10 flex flex-col items-center shrink-0 origin-center transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)]"
+                          className="relative z-10 flex flex-col items-center shrink-0 origin-center transition-[transform,opacity] duration-200 ease-out will-change-transform"
                           style={{
-                            transform: isSelected ? 'scale(1.08)' : `scale(${Math.max(0.55, 1 - distance * 0.12).toFixed(3)})`,
-                            opacity: isSelected ? 1 : Math.max(0.35, 1 - distance * 0.16),
+                            transform: `scale(${getCarouselScale(distance, isSelected)})`,
+                            opacity: getCarouselOpacity(distance, isSelected),
                             zIndex: isSelected ? 30 : Math.max(1, 20 - distance),
                           }}
                         >
                           <button
                             type="button"
                             onClick={() => {
+                              activeTargetIdsRef.current.enclosure = enc.id;
                               setSelectedEnclosure(enc);
                               sendEnclosureMessage(enc.id, enc.name);
                               centerSelectedOption(enc.id);
                             }}
                             aria-label={`Select ${enc.name}`}
-                            className={`w-[52px] h-[52px] sm:w-[74px] sm:h-[74px] cursor-pointer transition-all duration-300 relative bg-[#1c1e24] flex items-center justify-center overflow-hidden ${isSelected
+                            className={`w-[52px] h-[52px] sm:w-[74px] sm:h-[74px] cursor-pointer transition-[border-color,box-shadow,ring-color] duration-150 relative bg-[#1c1e24] flex items-center justify-center overflow-hidden ${isSelected
                               ? 'border-[1px] border-[#fff] ring-2 ring-[#D1453E] ring-offset-2 ring-offset-[#1B1D20] shadow-[0_0_14px_rgba(209,69,62,0.6)]'
                               : 'border-[1px] border-[#fff]/40 hover:border-white/80'
                               }`}
@@ -720,42 +1062,38 @@ export const CustomizerPage: React.FC<CustomizerPageProps> = ({
 
                   {/* 2. COLOR TAB */}
                   {activeTab === 'color' &&
-                    colorOptions.map((color, index) => {
-                      const selectedIndex = colorOptions.findIndex((c) => c.id === selectedColor.id);
-                      const distance = Math.abs(index - selectedIndex);
-                      const isSelected = selectedColor.id === color.id;
+                    loopedColorItems.map((item) => {
+                      const distance = Math.abs(item.trackIndex - colorTrackIndex);
+                      const isSelected = item.trackIndex === colorTrackIndex;
                       return (
                         <div
-                          key={color.id}
-                          data-item-id={color.id}
+                          key={item.uniqueKey}
+                          data-track-index={item.trackIndex}
+                          data-item-id={item.color.id}
                           data-selected={isSelected ? 'true' : 'false'}
-                          className="relative z-10 flex flex-col items-center shrink-0 origin-center transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)]"
+                          className="relative z-10 flex flex-col items-center shrink-0 origin-center transition-[transform,opacity] duration-200 ease-out will-change-transform"
                           style={{
-                            transform: isSelected ? 'scale(1.08)' : `scale(${Math.max(0.85, 1 - distance * 0.12).toFixed(3)})`,
-                            opacity: isSelected ? 1 : Math.max(0.35, 1 - distance * 0.16),
+                            transform: `scale(${getCarouselScale(distance, isSelected)})`,
+                            opacity: getCarouselOpacity(distance, isSelected),
                             zIndex: isSelected ? 30 : Math.max(1, 20 - distance),
                           }}
                         >
                           <button
                             type="button"
-                            onClick={() => {
-                              setSelectedColor(color);
-                              sendColorMessage(color.id, 'metallic', color.name);
-                              centerSelectedOption(color.id);
-                            }}
-                            aria-label={`Select ${color.name}`}
-                            className={`w-[52px] h-[52px] sm:w-[74px] sm:h-[74px] cursor-pointer transition-all duration-300 relative ${isSelected
+                            onClick={() => handleColorSwatchClick(item.trackIndex, item.color)}
+                            aria-label={`Select ${item.color.name}`}
+                            className={`w-[52px] h-[52px] sm:w-[74px] sm:h-[74px] cursor-pointer transition-[border-color,box-shadow,ring-color] duration-150 relative ${isSelected
                               ? 'border-[1px] border-[#fff] ring-2 ring-[#D1453E] ring-offset-2 ring-offset-[#1B1D20] shadow-[0_0_14px_rgba(209,69,62,0.6)]'
                               : 'border-[1px] border-[#fff]/50 hover:border-white/80'
                               }`}
-                            style={{ backgroundColor: color.hex }}
+                            style={{ backgroundColor: item.color.hex }}
                           />
                           <div
                             className={`absolute -bottom-7 left-1/2 -translate-x-1/2 z-30 pointer-events-none whitespace-nowrap text-center transition-opacity duration-200 ${isSelected ? 'opacity-100' : 'opacity-0 select-none'
                               }`}
                           >
-                            <span className="text-white text-xs sm:text-[11px] tracking-wide drop-shadow-[0_2px_4px_rgba(0,0,0,0.9)]">
-                              {color.name}
+                            <span className="text-white text-xs sm:text-[11px] font-semibold tracking-wide drop-shadow-[0_2px_4px_rgba(0,0,0,0.9)]">
+                              {item.color.name}
                             </span>
                           </div>
                         </div>
@@ -773,22 +1111,23 @@ export const CustomizerPage: React.FC<CustomizerPageProps> = ({
                           key={seat.id}
                           data-item-id={seat.id}
                           data-selected={isSelected ? 'true' : 'false'}
-                          className="relative z-10 flex flex-col items-center shrink-0 origin-center transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)]"
+                          className="relative z-10 flex flex-col items-center shrink-0 origin-center transition-[transform,opacity] duration-200 ease-out will-change-transform"
                           style={{
-                            transform: isSelected ? 'scale(1.08)' : `scale(${Math.max(0.55, 1 - distance * 0.12).toFixed(3)})`,
-                            opacity: isSelected ? 1 : Math.max(0.35, 1 - distance * 0.16),
+                            transform: `scale(${getCarouselScale(distance, isSelected)})`,
+                            opacity: getCarouselOpacity(distance, isSelected),
                             zIndex: isSelected ? 30 : Math.max(1, 20 - distance),
                           }}
                         >
                           <button
                             type="button"
                             onClick={() => {
+                              activeTargetIdsRef.current.seats = seat.id;
                               setSelectedSeats(seat);
                               sendInteriorMessage(seat.id, seat.name);
                               centerSelectedOption(seat.id);
                             }}
                             aria-label={`Select ${seat.name}`}
-                            className={`w-[52px] h-[52px] sm:w-[74px] sm:h-[74px] cursor-pointer transition-all duration-300 relative flex items-center justify-center overflow-hidden ${isSelected
+                            className={`w-[52px] h-[52px] sm:w-[74px] sm:h-[74px] cursor-pointer transition-[border-color,box-shadow,ring-color] duration-150 relative flex items-center justify-center overflow-hidden ${isSelected
                               ? 'border-[1px] border-[#fff] ring-2 ring-[#D1453E] ring-offset-2 ring-offset-[#1B1D20] shadow-[0_0_14px_rgba(209,69,62,0.6)]'
                               : 'border-[1px] border-[#fff]/40 hover:border-white/80'
                               }`}
@@ -833,22 +1172,23 @@ export const CustomizerPage: React.FC<CustomizerPageProps> = ({
                           key={wh.id}
                           data-item-id={wh.id}
                           data-selected={isSelected ? 'true' : 'false'}
-                          className="relative z-10 flex flex-col items-center shrink-0 origin-center transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)]"
+                          className="relative z-10 flex flex-col items-center shrink-0 origin-center transition-[transform,opacity] duration-200 ease-out will-change-transform"
                           style={{
-                            transform: isSelected ? 'scale(1.08)' : `scale(${Math.max(0.55, 1 - distance * 0.12).toFixed(3)})`,
-                            opacity: isSelected ? 1 : Math.max(0.35, 1 - distance * 0.16),
+                            transform: `scale(${getCarouselScale(distance, isSelected)})`,
+                            opacity: getCarouselOpacity(distance, isSelected),
                             zIndex: isSelected ? 30 : Math.max(1, 20 - distance),
                           }}
                         >
                           <button
                             type="button"
                             onClick={() => {
+                              activeTargetIdsRef.current.wheels = wh.id;
                               setSelectedWheel(wh);
                               sendRimMessage(wh.id, wh.name);
                               centerSelectedOption(wh.id);
                             }}
                             aria-label={`Select ${wh.name}`}
-                            className={`w-[52px] h-[52px] sm:w-[74px] sm:h-[74px] cursor-pointer transition-all duration-300 relative bg-[#181a1f] flex items-center justify-center overflow-hidden ${isSelected
+                            className={`w-[52px] h-[52px] sm:w-[74px] sm:h-[74px] cursor-pointer transition-[border-color,box-shadow,ring-color] duration-150 relative bg-[#181a1f] flex items-center justify-center overflow-hidden ${isSelected
                               ? 'border-[1px] border-[#fff] ring-2 ring-[#D1453E] ring-offset-2 ring-offset-[#1B1D20] shadow-[0_0_14px_rgba(209,69,62,0.6)]'
                               : 'border-[1px] border-[#fff]/40 hover:border-white/80'
                               }`}
@@ -897,10 +1237,10 @@ export const CustomizerPage: React.FC<CustomizerPageProps> = ({
                           key={acc.id}
                           data-item-id={acc.id}
                           data-selected={isSelected ? 'true' : 'false'}
-                          className="relative z-10 flex flex-col items-center shrink-0 origin-center transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)]"
+                          className="relative z-10 flex flex-col items-center shrink-0 origin-center transition-[transform,opacity] duration-200 ease-out will-change-transform"
                           style={{
-                            transform: isSelected ? 'scale(1.08)' : `scale(${Math.max(0.55, 1 - distance * 0.12).toFixed(3)})`,
-                            opacity: isSelected ? 1 : Math.max(0.35, 1 - distance * 0.16),
+                            transform: `scale(${getCarouselScale(distance, isSelected)})`,
+                            opacity: getCarouselOpacity(distance, isSelected),
                             zIndex: isSelected ? 30 : Math.max(1, 20 - distance),
                           }}
                         >
@@ -911,7 +1251,7 @@ export const CustomizerPage: React.FC<CustomizerPageProps> = ({
                               centerSelectedOption(acc.id);
                             }}
                             aria-label={`Toggle ${acc.name}`}
-                            className={`w-[52px] h-[52px] sm:w-[74px] sm:h-[74px] cursor-pointer transition-all duration-300 relative bg-[#1c1e24] flex items-center justify-center overflow-hidden ${isSelected
+                            className={`w-[52px] h-[52px] sm:w-[74px] sm:h-[74px] cursor-pointer transition-[border-color,box-shadow,ring-color] duration-150 relative bg-[#1c1e24] flex items-center justify-center overflow-hidden ${isSelected
                               ? 'border-[1px] border-[#fff] ring-2 ring-[#D1453E] ring-offset-2 ring-offset-[#1B1D20] shadow-[0_0_14px_rgba(209,69,62,0.6)]'
                               : 'border-[1px] border-[#fff]/40 hover:border-white/80'
                               }`}
@@ -978,6 +1318,355 @@ export const CustomizerPage: React.FC<CustomizerPageProps> = ({
             </div>
           </div>
         </div>
+
+        {/* Mobile Dedicated Customizer Bar (visible on mobile, hidden on md+) - Exact match to reference screenshot */}
+        <div className="flex md:hidden flex-col w-full bg-[#1B1D20] border-t border-[#262832] shadow-[0_-8px_30px_rgba(0,0,0,0.6)] pointer-events-auto overflow-hidden">
+          {/* 1. Mobile 5-Tab Bar */}
+          <div className="grid grid-cols-5 w-full bg-[#16171b] border-b border-[#2e313b]">
+            {tabsList.map((tab) => {
+              const isActive = activeTab === tab.id;
+              const tabLabel = tab.id === 'accessories' ? 'Accs' : tab.label;
+              return (
+                <button
+                  key={tab.id}
+                  type="button"
+                  onClick={() => handleSelectTab(tab.id)}
+                  disabled={tab.disabled}
+                  className={`relative flex flex-col items-center justify-center py-2 px-1 text-[10px] font-semibold transition-all cursor-pointer ${isActive
+                    ? 'bg-[#D1453E] text-white shadow-md'
+                    : 'bg-transparent text-[#8b919d] hover:text-white'
+                    }`}
+                  style={
+                    isActive
+                      ? {
+                        clipPath: 'polygon(8px 0%, 100% 0%, calc(100% - 8px) 100%, 0% 100%)',
+                      }
+                      : undefined
+                  }
+                >
+                  <img
+                    src={tab.iconSrc}
+                    alt={tabLabel}
+                    className={`w-4 h-4 object-contain mb-1 transition-all ${isActive ? 'brightness-100 opacity-100' : 'opacity-65 brightness-90'
+                      }`}
+                  />
+                  <span className="tracking-wide leading-none">{tabLabel}</span>
+                </button>
+              );
+            })}
+          </div>
+
+          {/* 2. Sub-Category / Style Filter Toggle (Active on Enclosure tab) */}
+          {activeTab === 'enclosure' && (
+            <div className="flex items-center justify-center pt-2 pb-1">
+              <div className="inline-flex bg-[#14161a] border border-[#353842] p-0.5 rounded-none">
+                <button
+                  type="button"
+                  onClick={() => setEnclosureSubTab('style')}
+                  className={`px-4 py-1 text-[11px] uppercase font-bold tracking-wider transition-all cursor-pointer ${enclosureSubTab === 'style'
+                    ? 'bg-[#D1453E] text-white shadow-sm'
+                    : 'bg-transparent text-gray-400 hover:text-white'
+                    }`}
+                >
+                  Style
+                </button>
+                <button
+                  type="button"
+                  onClick={() => handleSelectTab('color')}
+                  className={`px-4 py-1 text-[11px] uppercase font-bold tracking-wider transition-all cursor-pointer ${enclosureSubTab === 'color'
+                    ? 'bg-[#D1453E] text-white'
+                    : 'bg-white text-[#1B1D20] hover:bg-gray-100'
+                    }`}
+                >
+                  Color
+                </button>
+              </div>
+            </div>
+          )}
+
+          {/* 3. Option Selection Cards */}
+          <div className="px-3 py-2 w-full">
+            {/* ENCLOSURE TAB: 3 Cards matching screenshot */}
+            {activeTab === 'enclosure' && (
+              <div className="grid grid-cols-3 gap-2 w-full">
+                {enclosureOptions.slice(0, 3).map((enc) => {
+                  const isSelected = selectedEnclosure.id === enc.id;
+                  const shortName =
+                    enc.id === 'standard'
+                      ? '3 Sided'
+                      : enc.id === 'all-weather'
+                        ? 'Over the Top'
+                        : 'Cab System';
+                  return (
+                    <button
+                      key={enc.id}
+                      type="button"
+                      onClick={() => {
+                        setSelectedEnclosure(enc);
+                        sendEnclosureMessage(enc.id, enc.name);
+                      }}
+                      className={`relative flex flex-col items-center justify-between p-2 min-h-[96px] bg-[#212328] transition-all cursor-pointer ${isSelected
+                        ? 'border border-[#D1453E] shadow-[0_0_12px_rgba(209,69,62,0.45)]'
+                        : 'border border-[#383b45] hover:border-gray-500'
+                        }`}
+                    >
+                      {/* Checkbox indicator in top-right */}
+                      <div
+                        className={`absolute top-1.5 right-1.5 w-3.5 h-3.5 flex items-center justify-center transition-colors ${isSelected
+                          ? 'bg-[#D1453E] border border-[#D1453E] text-white'
+                          : 'border border-gray-500/70 bg-transparent'
+                          }`}
+                      >
+                        {isSelected && <Check className="w-2.5 h-2.5 stroke-[3]" />}
+                      </div>
+
+                      {/* Enclosure Cart Thumbnail */}
+                      <div className="w-full h-11 flex items-center justify-center my-1 overflow-hidden">
+                        <img
+                          src={cartEnclosureImg}
+                          alt={enc.name}
+                          className="h-full w-auto object-contain drop-shadow"
+                        />
+                      </div>
+
+                      {/* Label at bottom */}
+                      <span className="text-[11px] text-white font-medium text-center truncate w-full tracking-tight">
+                        {shortName}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+            )}
+
+            {/* COLOR TAB: Horizontal Scroll Swatches */}
+            {activeTab === 'color' && (
+              <div className="flex items-center gap-2 overflow-x-auto no-scrollbar py-1 px-1">
+                {colorOptions.map((color) => {
+                  const isSelected = selectedColor.id === color.id;
+                  return (
+                    <button
+                      key={color.id}
+                      type="button"
+                      onClick={() => {
+                        setSelectedColor(color);
+                        activeTargetIdsRef.current.color = color.id;
+                        const idx = colorOptions.findIndex((c) => c.id === color.id);
+                        if (idx >= 0) {
+                          const newTrack = 2 * colorOptions.length + idx;
+                          activeColorTrackIndexRef.current = newTrack;
+                          setColorTrackIndex(newTrack);
+                        }
+                        sendColorMessage(color.id, 'metallic', color.name);
+                      }}
+                      className={`relative flex flex-col items-center justify-between p-1.5 min-w-[70px] max-w-[75px] shrink-0 min-h-[85px] bg-[#212328] transition-all cursor-pointer ${isSelected
+                        ? 'border border-[#D1453E] shadow-[0_0_12px_rgba(209,69,62,0.45)]'
+                        : 'border border-[#383b45] hover:border-gray-500'
+                        }`}
+                    >
+                      {/* Checkbox indicator */}
+                      <div
+                        className={`absolute top-1 right-1 w-3 h-3 flex items-center justify-center ${isSelected
+                          ? 'bg-[#D1453E] border border-[#D1453E] text-white'
+                          : 'border border-gray-500/70 bg-transparent'
+                          }`}
+                      >
+                        {isSelected && <Check className="w-2 h-2 stroke-[3]" />}
+                      </div>
+
+                      {/* Color Swatch */}
+                      <div
+                        className="w-8 h-8 rounded-xs my-1 shadow-inner border border-white/25"
+                        style={{ backgroundColor: color.hex }}
+                      />
+
+                      {/* Label */}
+                      <span className="text-[10px] text-white font-medium text-center truncate w-full">
+                        {color.name}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+            )}
+
+            {/* SEATS TAB: 4 Seat Cards */}
+            {activeTab === 'seats' && (
+              <div className="grid grid-cols-4 gap-1.5 w-full">
+                {seatOptions.map((seat) => {
+                  const isSelected = selectedSeats.id === seat.id;
+                  return (
+                    <button
+                      key={seat.id}
+                      type="button"
+                      onClick={() => {
+                        setSelectedSeats(seat);
+                        sendInteriorMessage(seat.id, seat.name);
+                      }}
+                      className={`relative flex flex-col items-center justify-between p-1.5 min-h-[92px] bg-[#212328] transition-all cursor-pointer ${isSelected
+                        ? 'border border-[#D1453E] shadow-[0_0_12px_rgba(209,69,62,0.45)]'
+                        : 'border border-[#383b45] hover:border-gray-500'
+                        }`}
+                    >
+                      {/* Checkbox indicator */}
+                      <div
+                        className={`absolute top-1 right-1 w-3 h-3 flex items-center justify-center ${isSelected
+                          ? 'bg-[#D1453E] border border-[#D1453E] text-white'
+                          : 'border border-gray-500/70 bg-transparent'
+                          }`}
+                      >
+                        {isSelected && <Check className="w-2 h-2 stroke-[3]" />}
+                      </div>
+
+                      {/* Seat Swatch */}
+                      <div
+                        className="w-8 h-8 rounded-xs my-1 shadow-inner border border-white/25 flex items-center justify-center"
+                        style={{
+                          background:
+                            seat.id === 'crimson-black'
+                              ? 'linear-gradient(135deg, #731f24 50%, #1c1c1e 50%)'
+                              : seat.swatchHex,
+                        }}
+                      >
+                        <img
+                          src={tab03Img}
+                          alt=""
+                          className="w-4 h-4 opacity-40 filter brightness-150 drop-shadow"
+                        />
+                      </div>
+
+                      {/* Label & Price */}
+                      <div className="w-full text-center">
+                        <span className="text-[9.5px] text-white font-medium block truncate leading-tight">
+                          {seat.displayName || seat.colorName}
+                        </span>
+                        <span className="text-[9px] text-[#D1453E] font-bold block">
+                          {seat.price > 0 ? `+$${seat.price}` : 'Free'}
+                        </span>
+                      </div>
+                    </button>
+                  );
+                })}
+              </div>
+            )}
+
+            {/* WHEELS TAB: 4 Wheel Cards */}
+            {activeTab === 'wheels' && (
+              <div className="grid grid-cols-4 gap-1.5 w-full">
+                {wheelOptions.map((wh) => {
+                  const isSelected = selectedWheel.id === wh.id;
+                  return (
+                    <button
+                      key={wh.id}
+                      type="button"
+                      onClick={() => {
+                        setSelectedWheel(wh);
+                        sendRimMessage(wh.id, wh.name);
+                      }}
+                      className={`relative flex flex-col items-center justify-between p-1.5 min-h-[92px] bg-[#212328] transition-all cursor-pointer ${isSelected
+                        ? 'border border-[#D1453E] shadow-[0_0_12px_rgba(209,69,62,0.45)]'
+                        : 'border border-[#383b45] hover:border-gray-500'
+                        }`}
+                    >
+                      {/* Size Badge */}
+                      <span className="absolute top-1 left-1 text-[8px] font-bold px-1 rounded-xs bg-black/85 text-white/90 leading-tight">
+                        {wh.size}
+                      </span>
+
+                      {/* Checkbox indicator */}
+                      <div
+                        className={`absolute top-1 right-1 w-3 h-3 flex items-center justify-center ${isSelected
+                          ? 'bg-[#D1453E] border border-[#D1453E] text-white'
+                          : 'border border-gray-500/70 bg-transparent'
+                          }`}
+                      >
+                        {isSelected && <Check className="w-2 h-2 stroke-[3]" />}
+                      </div>
+
+                      {/* Wheel Circle */}
+                      <div
+                        className="w-8 h-8 rounded-full my-1 shadow-inner border border-white/30 flex items-center justify-center"
+                        style={{ backgroundColor: wh.swatchHex }}
+                      >
+                        <img
+                          src={tab04Img}
+                          alt=""
+                          className="w-4 h-4 object-contain filter invert opacity-90"
+                        />
+                      </div>
+
+                      {/* Label & Price */}
+                      <div className="w-full text-center">
+                        <span className="text-[9.5px] text-white font-medium block truncate leading-tight">
+                          {wh.displayName || wh.name}
+                        </span>
+                        <span className="text-[9px] text-[#D1453E] font-bold block">
+                          {wh.price > 0 ? `+$${wh.price}` : 'Free'}
+                        </span>
+                      </div>
+                    </button>
+                  );
+                })}
+              </div>
+            )}
+
+            {/* ACCESSORIES TAB: Horizontal Scroll Cards */}
+            {activeTab === 'accessories' && (
+              <div className="flex items-center gap-2 overflow-x-auto no-scrollbar py-1 px-1">
+                {ACCESSORY_OPTIONS.map((acc) => {
+                  const isChecked = selectedAccessories.includes(acc.id);
+                  const AccIcon = acc.icon;
+                  return (
+                    <button
+                      key={acc.id}
+                      type="button"
+                      onClick={() => toggleAccessory(acc.id)}
+                      className={`relative flex flex-col items-center justify-between p-1.5 min-w-[76px] max-w-[80px] shrink-0 min-h-[92px] bg-[#212328] transition-all cursor-pointer ${isChecked
+                        ? 'border border-[#D1453E] shadow-[0_0_12px_rgba(209,69,62,0.45)]'
+                        : 'border border-[#383b45] hover:border-gray-500'
+                        }`}
+                    >
+                      {/* Checkbox indicator */}
+                      <div
+                        className={`absolute top-1 right-1 w-3 h-3 flex items-center justify-center ${isChecked
+                          ? 'bg-[#D1453E] border border-[#D1453E] text-white'
+                          : 'border border-gray-500/70 bg-transparent'
+                          }`}
+                      >
+                        {isChecked && <Check className="w-2 h-2 stroke-[3]" />}
+                      </div>
+
+                      {/* Acc Icon */}
+                      <AccIcon className="w-6 h-6 text-white my-1" />
+
+                      {/* Label & Price */}
+                      <div className="w-full text-center">
+                        <span className="text-[9.5px] text-white font-medium block truncate">
+                          {acc.name}
+                        </span>
+                        <span className="text-[9px] text-[#D1453E] font-bold block">
+                          +${acc.price}
+                        </span>
+                      </div>
+                    </button>
+                  );
+                })}
+              </div>
+            )}
+          </div>
+
+          {/* 4. Full-Width Next Button */}
+          <div className="px-3 pb-2.5 pt-1">
+            <button
+              type="button"
+              onClick={handleNextTab}
+              className="w-full bg-[#D1453E] hover:bg-[#b8312a] text-white py-2.5 px-4 font-bold text-sm tracking-wide flex items-center justify-center gap-2 rounded-none transition-all active:scale-[0.99] cursor-pointer shadow-md group"
+            >
+              <span>{activeTab === 'accessories' ? 'Review Build' : 'Next'}</span>
+              <ArrowRight className="w-4 h-4 stroke-[2.5] transition-transform duration-200 group-hover:translate-x-1" />
+            </button>
+          </div>
+        </div>
       </div>
 
       {/* Visualizer Source Settings Modal */}
@@ -1009,18 +1698,6 @@ export const CustomizerPage: React.FC<CustomizerPageProps> = ({
           showToast('Cart cleared!');
         }}
       />
-
-      {/* Floating Status Toast */}
-      {toastMessage && (
-        <div
-          className="fixed bottom-28 right-6 bg-[#181a1e] text-white py-2.5 px-4 rounded-sm text-xs sm:text-sm font-medium flex items-center gap-2.5 shadow-2xl z-50 border-l-4 border-[#D1453E]"
-          role="status"
-          aria-live="polite"
-        >
-          <Check className="w-4 h-4 text-[#D1453E] shrink-0" strokeWidth={2.5} />
-          <span>{toastMessage}</span>
-        </div>
-      )}
     </div>
   );
 };

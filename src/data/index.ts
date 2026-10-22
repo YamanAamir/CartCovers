@@ -83,11 +83,11 @@ export const MODEL_CONFIGS: Record<string, ModelConfig> = {
 };
 
 export function getModelConfig(brandIdOrParam?: string | null): ModelConfig {
-  if (!brandIdOrParam) return MODEL_CONFIGS['club-car'];
+  if (!brandIdOrParam) return MODEL_CONFIGS['club-car'] || (clubcarData as ModelConfig);
   const cleaned = brandIdOrParam.toLowerCase().trim().replace(/\s+/g, '-');
   if (cleaned.includes('yamaha')) return MODEL_CONFIGS.yamaha;
-  if (cleaned.includes('ezgo') || cleaned.includes('ez-go')) return MODEL_CONFIGS.ezgo;
-  return MODEL_CONFIGS['club-car'] || clubcarData;
+  if (cleaned.includes('ezgo')) return MODEL_CONFIGS.ezgo;
+  return MODEL_CONFIGS['club-car'] || MODEL_CONFIGS['clubcar'] || (clubcarData as ModelConfig);
 }
 
 export { yamahaData, ezgoData, clubcarData };

@@ -68,3 +68,8 @@ textarea {
   -ms-overflow-style: none;
   scrollbar-width: none;
 }
+
+/* Instantaneous teleportation without transition flash */
+[data-no-transition="true"] * {
+  transition: none !important;
+}

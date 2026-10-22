@@ -23,7 +23,7 @@ export interface BrandOption {
 export const BRAND_OPTIONS: BrandOption[] = [
   {
     id: 'club-car',
-    name: 'Club Car',
+    name: 'ClubCar',
     logo: clubCarLogo,
     cartImage: cart01,
     altText: 'Club Car Golf Cart in Gloss Black',
@@ -147,24 +147,24 @@ export const BrandSelector: React.FC<BrandSelectorProps> = ({
     >
       {/* Mobile / Tablet View (< lg) */}
       <div
-        className="flex lg:hidden w-full h-full max-w-[500px] mx-auto flex-col items-center justify-between py-1 select-none"
+        className="flex lg:hidden w-full h-full max-w-[500px] mx-auto flex-col items-center gap-5 justify-between py-1 select-none"
         onTouchStart={handleTouchStart}
         onTouchMove={handleTouchMove}
         onTouchEnd={handleTouchEnd}
       >
         {/* Mobile Hero Section */}
         <section className="relative z-2 text-center shrink-0 w-full pt-1">
-          <div className="flex flex-col items-center mb-1">
+          <div className="flex flex-col items-center mb-1 justify-center">
             <span className="font-['Kdam_Thmor_Pro',sans-serif] text-[11px] sm:text-[12px] font-medium text-[#D1453E] tracking-[2.5px] uppercase">
               START YOUR BUILD
             </span>
             <div className="w-[30px] h-[2px] bg-[#D1453E] mt-1 rounded-full" aria-hidden="true" />
           </div>
 
-          <h1 className="font-['Kdam_Thmor_Pro',sans-serif] text-2xl sm:text-[28px] font-semibold text-[#111418] tracking-tight my-1 leading-tight">
+          <h1 className="font-['Kdam_Thmor_Pro',sans-serif] text-3xl sm:text-[38px] text-[#111418] tracking-tight my-1 leading-tight">
             Choose your cart brand
           </h1>
-          <p className="font-['Kdam_Thmor_Pro',sans-serif] text-xs text-[#4b525d] m-0 font-normal tracking-wide px-4">
+          <p className="font-['Kdam_Thmor_Pro',sans-serif] text-xs text-[#4b525d] mt-3 font-normal tracking-wide px-4 max-w-[300px] mx-auto">
             Select your brand to find the right enclosure for your cart.
           </p>
         </section>
@@ -227,26 +227,26 @@ export const BrandSelector: React.FC<BrandSelectorProps> = ({
       </div>
 
       {/* Desktop View (>= lg) */}
-      <div className="hidden lg:flex w-full max-w-[1520px] mx-auto flex-1 flex-col items-center justify-around">
+      <div className="hidden lg:flex w-full max-w-[1920px] mx-auto flex-1 flex-col items-center justify-around">
         {/* Hero Section */}
         <section className="relative z-2 text-center shrink-0 max-w-[900px] mt-0.5">
           <div className="flex flex-col items-center mb-1">
-            <span className="font-['Kdam_Thmor_Pro',sans-serif] text-[11px] sm:text-[13px] font-medium text-[#D1453E] tracking-[3px] uppercase">
+            <span className="font-['Kdam_Thmor_Pro',sans-serif] text-[11px] sm:text-[15px] font-medium text-[#DC4B40] tracking-[3px] uppercase">
               START YOUR BUILD
             </span>
-            <div className="w-[32px] h-[2px] bg-[#D1453E] mt-1 rounded-full" aria-hidden="true" />
+            <div className="w-[42px] h-[2px] bg-[#DC4B40]/80 mt-2 rounded-full" aria-hidden="true" />
           </div>
 
-          <h1 className="font-['Kdam_Thmor_Pro',sans-serif] text-2xl sm:text-3xl md:text-[38px] lg:text-[42px] text-[#111418] tracking-tight my-0.5 leading-tight">
+          <h1 className="font-['Kdam_Thmor_Pro',sans-serif] text-2xl sm:text-3xl md:text-[38px] lg:text-[3.3rem] text-[#111418] tracking-tight my-0.5 leading-tight">
             Choose your cart brand
           </h1>
-          <p className="font-['Kdam_Thmor_Pro',sans-serif] text-xs sm:text-sm md:text-[14px] text-[#4b525d] m-0 font-normal tracking-wide">
+          <p className="font-['Kdam_Thmor_Pro',sans-serif] text-xs sm:text-sm md:text-[14px] text-[#4b525d] m-0 mt-2 font-normal tracking-wide">
             Select your brand to find the right enclosure for your cart.
           </p>
         </section>
 
         {/* 3 Brand Columns */}
-        <section className="relative z-2 w-full h-[510px] sm:h-[530px] md:h-[545px] lg:h-[555px] flex flex-col mb-1 sm:mb-2" aria-label="Golf Cart Brands">
+        <section className="relative z-2 w-full h-[510px] sm:h-[530px] md:h-[545px] lg:h-[60vh] flex flex-col mb-1 sm:mb-2" aria-label="Golf Cart Brands">
           <div className="relative grid grid-cols-1 md:grid-cols-3 h-full bg-transparent w-full">
             {/* Fading Grid Borders Overlay */}
             <div

@@ -72,6 +72,14 @@
       "cartTintFilter": "brightness(0.95) contrast(1.1)"
     },
     {
+      "id": "EZGO_Black",
+      "name": "Black",
+      "hex": "#0D0E11",
+      "price": 0,
+      "finish": "gloss",
+      "cartTintFilter": "none"
+    },
+    {
       "id": "EZGO_MatteGreen",
       "name": "Matte Green",
       "hex": "#384B3A",
@@ -118,14 +126,6 @@
       "price": 0,
       "finish": "gloss",
       "cartTintFilter": "brightness(1.25) contrast(0.9)"
-    },
-    {
-      "id": "EZGO_Black",
-      "name": "Black",
-      "hex": "#0D0E11",
-      "price": 0,
-      "finish": "gloss",
-      "cartTintFilter": "none"
     }
   ],
   "enclosures": [

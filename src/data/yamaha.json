@@ -16,14 +16,6 @@
   },
   "colors": [
     {
-      "id": "Yamaha_PearlWhite",
-      "name": "Pearl White",
-      "hex": "#F0F2F5",
-      "price": 0,
-      "finish": "pearl",
-      "cartTintFilter": "brightness(1.18) contrast(0.95)"
-    },
-    {
       "id": "Yamaha_Moonstone",
       "name": "Moonstone",
       "hex": "#949DA4",
@@ -46,6 +38,14 @@
       "price": 150,
       "finish": "metallic",
       "cartTintFilter": "brightness(0.9) contrast(1.1)"
+    },
+    {
+      "id": "Yamaha_PearlWhite",
+      "name": "Pearl White",
+      "hex": "#F0F2F5",
+      "price": 0,
+      "finish": "pearl",
+      "cartTintFilter": "brightness(1.18) contrast(0.95)"
     },
     {
       "id": "Yamaha_LeafGreen",

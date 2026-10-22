@@ -58,31 +58,77 @@ export function emitUIInteraction(descriptor: Record<string, unknown> | string):
   }
 }
 
-// ---------------------------------------------------------------------------
-// ---------------------------------------------------------------------------
+let activeStartupTimer: ReturnType<typeof setTimeout> | null = null;
+let activeSubTimers: ReturnType<typeof setTimeout>[] = [];
+let lastScheduledCart: string | null = null;
+
 export function sendStartupSequence(
   cartName: string,
   initialColorId?: string,
-  deviceOverride?: 'Desktop' | 'Mobile'
-): void {
+  deviceOverride?: 'Desktop' | 'Mobile',
+  delayMs = 15000
+): () => void {
+  // If already pending for this cartName, don't restart or cancel it (avoids React StrictMode cancellation)
+  if (lastScheduledCart === cartName && activeStartupTimer !== null) {
+    return () => {};
+  }
+  lastScheduledCart = cartName;
+
+  // Clear any previous brand timers if brand actually changed
+  if (activeStartupTimer) {
+    clearTimeout(activeStartupTimer);
+    activeStartupTimer = null;
+  }
+  activeSubTimers.forEach((t) => clearTimeout(t));
+  activeSubTimers = [];
+
   const isMobile =
     typeof window !== 'undefined' &&
     (window.innerWidth <= 768 || /Mobi|Android|iPhone|iPad/i.test(navigator.userAgent));
   const device = deviceOverride || (isMobile ? 'Mobile' : 'Desktop');
 
-  // 1. Startup map postMessage
-  emitUIInteraction({ cart: 'Startup' });
+  console.log(`[StreamPixel] Waiting ${delayMs / 1000}s delay before sending startup post messages...`);
 
-  // 2. Desktop ya Mobile postMessage
-  emitUIInteraction({ device });
+  activeStartupTimer = setTimeout(() => {
+    activeStartupTimer = null;
 
-  // 3. Selected cart ka name postMessage
-  emitUIInteraction({ cart: cartName });
+    // 1. Startup postMessage
+    emitUIInteraction({ cart: 'Startup' });
 
-  // 4. Initial selected color postMessage if provided
-  if (initialColorId) {
-    emitUIInteraction({ cart: initialColorId });
-  }
+    // 2. Desktop ya Mobile postMessage (using cart key)
+    activeSubTimers.push(
+      setTimeout(() => {
+        emitUIInteraction({ cart: device });
+      }, 100)
+    );
+
+    // 3. Studio environment postMessage
+    activeSubTimers.push(
+      setTimeout(() => {
+        emitUIInteraction({ cart: 'Studio' });
+      }, 200)
+    );
+
+    // 4. Selected cart ka name postMessage
+    activeSubTimers.push(
+      setTimeout(() => {
+        emitUIInteraction({ cart: cartName });
+      }, 300)
+    );
+
+    // 5. Initial selected color postMessage if provided
+    if (initialColorId) {
+      activeSubTimers.push(
+        setTimeout(() => {
+          emitUIInteraction({ cart: initialColorId });
+        }, 400)
+      );
+    }
+  }, delayMs);
+
+  return () => {
+    // Intentionally kept safe so StrictMode doesn't kill in-flight startup delay
+  };
 }
 
 export function sendStartupMessage(): void {
@@ -93,7 +139,7 @@ export function sendDeviceMessage(device?: 'Desktop' | 'Mobile'): void {
   const isMobile =
     typeof window !== 'undefined' &&
     (window.innerWidth <= 768 || /Mobi|Android|iPhone|iPad/i.test(navigator.userAgent));
-  emitUIInteraction({ device: device || (isMobile ? 'Mobile' : 'Desktop') });
+  emitUIInteraction({ cart: device || (isMobile ? 'Mobile' : 'Desktop') });
 }
 
 export function sendCartMessage(cartName: string): void {
@@ -101,44 +147,24 @@ export function sendCartMessage(cartName: string): void {
 }
 
 export function sendColorMessage(colorId: string, _finish?: string, _colorName?: string): void {
-  // Post message format: { cart: "ClubCar_DarkGreen" }
+  // Post message format: { cart: value }
   emitUIInteraction({ cart: colorId });
 }
 
-export function sendRimMessage(rimId: string, rimName?: string): void {
-  emitUIInteraction({
-    cart: rimId,
-    type: 'Rim',
-    rim: rimId,
-    wheels: rimId,
-    name: rimName || rimId,
-  });
+export function sendRimMessage(rimId: string, _rimName?: string): void {
+  emitUIInteraction({ cart: rimId });
 }
 
-export function sendInteriorMessage(interiorId: string, interiorName?: string): void {
-  emitUIInteraction({
-    cart: interiorId,
-    type: 'Interior',
-    interior: interiorId,
-    seats: interiorId,
-    name: interiorName || interiorId,
-  });
+export function sendInteriorMessage(interiorId: string, _interiorName?: string): void {
+  emitUIInteraction({ cart: interiorId });
 }
 
-export function sendEnclosureMessage(enclosureId: string, name?: string): void {
-  emitUIInteraction({
-    cart: enclosureId,
-    type: 'Enclosure',
-    enclosure: enclosureId,
-    name: name || enclosureId,
-  });
+export function sendEnclosureMessage(enclosureId: string, _name?: string): void {
+  emitUIInteraction({ cart: enclosureId });
 }
 
 export function sendAccessoryMessage(accessories: string[]): void {
-  emitUIInteraction({
-    type: 'Accessories',
-    accessories,
-  });
+  emitUIInteraction({ cart: accessories.join(',') });
 }
 
 export function sendMapMessage(mapId: string): void {
@@ -146,30 +172,17 @@ export function sendMapMessage(mapId: string): void {
 }
 
 export function sendTabCineMessage(cineId: string): void {
-  emitUIInteraction({
-    type: 'Cine',
-    cine: cineId,
-    camera: cineId,
-  });
+  emitUIInteraction({ cart: cineId });
 }
 
 export function sendCamMessage(camMode: string): void {
-  emitUIInteraction({
-    type: 'Camera',
-    mode: camMode,
-  });
+  emitUIInteraction({ cart: camMode });
 }
 
 export function sendMuteAudioMessage(): void {
-  emitUIInteraction({
-    type: 'Audio',
-    action: 'mute',
-  });
+  emitUIInteraction({ cart: 'mute' });
 }
 
 export function sendUnmuteAudioMessage(): void {
-  emitUIInteraction({
-    type: 'Audio',
-    action: 'unmute',
-  });
+  emitUIInteraction({ cart: 'unmute' });
 }

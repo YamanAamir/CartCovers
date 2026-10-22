@@ -1,7 +1,7 @@
 {
   "brand": {
     "id": "club-car",
-    "name": "Club Car",
+    "name": "ClubCar",
     "modelName": "Onward 4-Passenger / Tempo",
     "tagline": "Club Car Onward Special Edition",
     "basePrice": 11150,
@@ -40,14 +40,6 @@
       "cartTintFilter": "brightness(1.15) contrast(0.98)"
     },
     {
-      "id": "ClubCar_Cashmere",
-      "name": "Cashmere",
-      "hex": "#D3C7B3",
-      "price": 150,
-      "finish": "metallic",
-      "cartTintFilter": "sepia(0.4) brightness(1.1) contrast(0.95)"
-    },
-    {
       "id": "ClubCar_Sangria",
       "name": "Burgundy",
       "hex": "#581F21",
@@ -62,6 +54,14 @@
       "price": 0,
       "finish": "metallic",
       "cartTintFilter": "hue-rotate(115deg) saturate(1.1) brightness(0.9)"
+    },
+    {
+      "id": "ClubCar_Beige",
+      "name": "Beige",
+      "hex": "#D3C7B3",
+      "price": 150,
+      "finish": "metallic",
+      "cartTintFilter": "sepia(0.4) brightness(1.1) contrast(0.95)"
     },
     {
       "id": "ClubCar_MetallicSapphire",
@@ -235,7 +235,7 @@
     }
   ],
   "defaults": {
-    "colorId": "ClubCar_Black",
+    "colorId": "ClubCar_Beige",
     "enclosureId": "standard",
     "seatId": "camel-tan",
     "wheelId": "machined-black",
