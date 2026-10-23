@@ -100,7 +100,7 @@ export const BrandSelector: React.FC<BrandSelectorProps> = ({
     if (onSelectBrand) {
       onSelectBrand(brand);
     }
-    navigate(`/customize/${brand.id}`, { state: { showExperienceLoading: true } });
+    navigate(`/product/${brand.id}`, { state: { showExperienceLoading: true } });
   };
 
   const handleTouchStart = (e: React.TouchEvent) => {

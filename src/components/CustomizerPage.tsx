@@ -315,8 +315,27 @@ export const CustomizerPage: React.FC<CustomizerPageProps> = ({
 
   // Carousel ref
   const colorSliderRef = useRef<HTMLDivElement>(null);
+  const mobileSliderRef = useRef<HTMLDivElement>(null);
   const scrollAnimRef = useRef<number | null>(null);
   const targetScrollLeftRef = useRef<number | null>(null);
+
+  // Touch swipe ref for mobile sliders
+  const touchStartXRef = useRef<number | null>(null);
+
+  const handleTouchStart = (e: React.TouchEvent) => {
+    touchStartXRef.current = e.touches[0].clientX;
+  };
+
+  const handleTouchEnd = (e: React.TouchEvent) => {
+    if (touchStartXRef.current === null) return;
+    const deltaX = e.changedTouches[0].clientX - touchStartXRef.current;
+    touchStartXRef.current = null;
+    if (deltaX > 40) {
+      handlePrevOption();
+    } else if (deltaX < -40) {
+      handleNextOption();
+    }
+  };
 
   // Tabs sliding indicator ref & state
   const tabsRef = useRef<HTMLDivElement>(null);
@@ -386,6 +405,13 @@ export const CustomizerPage: React.FC<CustomizerPageProps> = ({
       }
     } else {
       centerSelectedOption();
+    }
+
+    if (mobileSliderRef.current) {
+      const activeEl = mobileSliderRef.current.querySelector<HTMLElement>('[data-active="true"]');
+      if (activeEl) {
+        activeEl.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
+      }
     }
   }, [
     activeTab,
@@ -1114,7 +1140,6 @@ export const CustomizerPage: React.FC<CustomizerPageProps> = ({
                 role="group"
                 aria-label="Toggle Environment"
               >
-                {/* Sliding Solid Red Parallelogram Active Background Indicator */}
                 <div
                   className={`absolute top-0 bottom-0 left-0 w-1/2 bg-[#D1453E] shadow-[0_4px_20px_rgba(209,69,62,0.65)] transition-transform duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] pointer-events-none ${selectedOption === 'environment' ? 'translate-x-full' : 'translate-x-0'
                     }`}
@@ -1123,7 +1148,6 @@ export const CustomizerPage: React.FC<CustomizerPageProps> = ({
                   }}
                 />
 
-                {/* Studio Option Button */}
                 <button
                   type="button"
                   onClick={() => handleEnvToggle(false)}
@@ -1144,7 +1168,6 @@ export const CustomizerPage: React.FC<CustomizerPageProps> = ({
                   </span>
                 </button>
 
-                {/* Golf Course / Environment Option Button */}
                 <button
                   type="button"
                   onClick={() => handleEnvToggle(true)}
@@ -1590,13 +1613,87 @@ export const CustomizerPage: React.FC<CustomizerPageProps> = ({
           </div>
         </div>
 
+        {/* Mobile Environment Toggle (Studio / Golf Course) - Exact design as desktop, positioned centered above mobile bar */}
+        <div className="flex md:hidden pointer-events-auto mb-2.5 z-30 select-none shadow-xl">
+          <div
+            className="relative flex items-center h-[34px] w-[270px] overflow-hidden bg-[#222428] border border-[#555865]/60 shadow-lg"
+            role="group"
+            aria-label="Toggle Environment Mobile"
+          >
+            {/* Sliding Solid Red Parallelogram Active Background Indicator */}
+            <div
+              className={`absolute top-0 bottom-0 left-0 w-1/2 bg-[#D1453E] shadow-[0_4px_16px_rgba(209,69,62,0.6)] transition-transform duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] pointer-events-none ${
+                selectedOption === 'environment' ? 'translate-x-full' : 'translate-x-0'
+              }`}
+              style={{
+                clipPath: 'polygon(12px 0%, 100% 0%, calc(100% - 12px) 100%, 0% 100%)',
+              }}
+            />
+
+            {/* Studio Option Button */}
+            <button
+              type="button"
+              onClick={() => handleEnvToggle(false)}
+              aria-pressed={selectedOption === 'studio'}
+              className={`group relative z-10 w-1/2 h-full flex items-center justify-center gap-1.5 px-3 cursor-pointer select-none transition-colors duration-200 active:scale-[0.98] ${
+                selectedOption === 'studio' ? 'text-white' : 'text-[#8b919d] hover:text-white'
+              }`}
+            >
+              <img
+                src={StudioWhite}
+                alt="Studio"
+                className={`w-3.5 h-3.5 object-contain shrink-0 transition-all duration-200 ${
+                  selectedOption === 'studio'
+                    ? 'brightness-100 opacity-100 filter drop-shadow-[0_1px_3px_rgba(0,0,0,0.4)]'
+                    : 'opacity-65 brightness-90'
+                }`}
+              />
+              <span className="text-xs uppercase font-medium tracking-wide whitespace-nowrap">
+                Studio
+              </span>
+            </button>
+
+            {/* Golf Course Option Button */}
+            <button
+              type="button"
+              onClick={() => handleEnvToggle(true)}
+              aria-pressed={selectedOption === 'environment'}
+              className={`group relative z-10 w-1/2 h-full flex items-center justify-center gap-1.5 px-3 cursor-pointer select-none transition-colors duration-200 active:scale-[0.98] ${
+                selectedOption === 'environment' ? 'text-white' : 'text-[#8b919d] hover:text-white'
+              }`}
+            >
+              <img
+                src={EnvWhite}
+                alt="Golf Course"
+                className={`w-3.5 h-3.5 object-contain shrink-0 transition-all duration-200 ${
+                  selectedOption === 'environment'
+                    ? 'brightness-100 opacity-100 filter drop-shadow-[0_1px_3px_rgba(0,0,0,0.4)]'
+                    : 'opacity-65 brightness-90'
+                }`}
+              />
+              <span className="text-xs uppercase font-medium tracking-wide whitespace-nowrap">
+                Golf Course
+              </span>
+            </button>
+          </div>
+        </div>
+
         {/* Mobile Dedicated Customizer Bar (visible on mobile, hidden on md+) - Exact match to reference screenshot */}
         <div className="flex md:hidden flex-col w-full bg-[#1B1D20] border-t border-[#262832] shadow-[0_-8px_30px_rgba(0,0,0,0.6)] pointer-events-auto overflow-hidden">
           {/* 1. Mobile Tab Bar - overflow-x-auto */}
-          <div className="flex items-center overflow-x-auto no-scrollbar w-full bg-[#16171b] border-b border-[#2e313b]">
+          <div className="flex items-center overflow-x-auto no-scrollbar w-full bg-[#16171b] border-b border-[#2e313b] px-1 py-0.5">
             {tabsList.map((tab) => {
               const isActive = activeTab === tab.id;
-              const tabLabel = tab.id === 'accessories' ? 'Accs' : tab.label;
+              const tabLabel =
+                tab.id === 'cartColor'
+                  ? 'Color'
+                  : tab.id === 'enclosure'
+                    ? 'Enclosure'
+                    : tab.id === 'enclosureColors'
+                      ? 'Enclo Color'
+                      : tab.id === 'accessories'
+                        ? 'Accs'
+                        : tab.label;
               return (
                 <button
                   key={tab.id}
@@ -1606,29 +1703,31 @@ export const CustomizerPage: React.FC<CustomizerPageProps> = ({
                     if (tab.disabled) return;
                     handleSelectTab(tab.id);
                   }}
-                  className={`relative shrink-0 flex flex-col items-center justify-center py-2 px-3 min-w-[76px] text-[10px] font-semibold transition-all whitespace-nowrap ${tab.disabled
-                    ? 'opacity-40 cursor-not-allowed text-[#6c727f] bg-transparent'
-                    : isActive
-                      ? 'bg-[#D1453E] text-white shadow-md cursor-pointer'
-                      : 'bg-transparent text-[#8b919d] hover:text-white cursor-pointer'
-                    }`}
+                  className={`relative shrink-0 flex flex-col items-center justify-center py-1.5 px-3 min-w-[74px] text-[10px] font-semibold transition-all whitespace-nowrap ${
+                    tab.disabled
+                      ? 'opacity-35 cursor-not-allowed text-[#6c727f] bg-transparent'
+                      : isActive
+                        ? 'bg-[#D1453E] text-white shadow-md cursor-pointer'
+                        : 'bg-transparent text-[#8b919d] hover:text-white cursor-pointer'
+                  }`}
                   style={
                     isActive
                       ? {
-                        clipPath: 'polygon(8px 0%, 100% 0%, calc(100% - 8px) 100%, 0% 100%)',
-                      }
+                          clipPath: 'polygon(8px 0%, 100% 0%, calc(100% - 8px) 100%, 0% 100%)',
+                        }
                       : undefined
                   }
                 >
                   <img
                     src={tab.iconSrc}
                     alt={tabLabel}
-                    className={`w-4 h-4 object-contain mb-1 transition-all ${tab.disabled
-                      ? 'opacity-40 grayscale'
-                      : isActive
-                        ? 'brightness-100 opacity-100'
-                        : 'opacity-65 brightness-90'
-                      }`}
+                    className={`w-4 h-4 object-contain mb-1 transition-all ${
+                      tab.disabled
+                        ? 'opacity-35 grayscale'
+                        : isActive
+                          ? 'brightness-100 opacity-100'
+                          : 'opacity-65 brightness-90'
+                    }`}
                   />
                   <span className="tracking-wide leading-none">{tabLabel}</span>
                 </button>
@@ -1636,358 +1735,314 @@ export const CustomizerPage: React.FC<CustomizerPageProps> = ({
             })}
           </div>
 
-          {/* 2. Sub-Category / Style Filter Toggle (Active on Enclosure tab) */}
-          {/* {activeTab === 'enclosure' && (
-            <div className="flex items-center justify-center pt-2 pb-1">
-              <div className="inline-flex bg-[#14161a] border border-[#353842] p-0.5 rounded-none">
-                <button
-                  type="button"
-                  onClick={() => setEnclosureSubTab('style')}
-                  className={`px-4 py-1 text-[11px] uppercase font-bold tracking-wider transition-all cursor-pointer ${enclosureSubTab === 'style'
-                    ? 'bg-[#D1453E] text-white shadow-sm'
-                    : 'bg-transparent text-gray-400 hover:text-white'
-                    }`}
+          {/* 2. Middle Options Slider with Left & Right Arrows (Exact match to reference screenshot) */}
+          <div className="w-full px-3 py-2 flex flex-col">
+            <div className="flex items-center justify-between w-full gap-2">
+              {/* Left Arrow Button */}
+              <button
+                type="button"
+                onClick={handlePrevOption}
+                aria-label="Previous option"
+                className="w-10 h-10 sm:w-11 sm:h-11 shrink-0 bg-[#1E2024] border border-[#353842] flex items-center justify-center cursor-pointer active:scale-95 transition-all shadow-md z-20"
+              >
+                <div className="w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-[#8E9099]/30 hover:bg-[#8E9099]/50 text-white flex items-center justify-center">
+                  <ChevronLeft className="w-4 h-4 stroke-[2.5]" />
+                </div>
+              </button>
+
+              {/* A. CART COLOR TAB: Swatches Row with centered active highlight */}
+              {(activeTab === 'cartColor' || activeTab === 'color') && (
+                <div className="flex flex-col flex-1 min-w-0">
+                  <div
+                    ref={mobileSliderRef}
+                    onTouchStart={handleTouchStart}
+                    onTouchEnd={handleTouchEnd}
+                    className="flex items-center gap-3 flex-1 overflow-x-auto no-scrollbar py-1 px-1 justify-center"
+                  >
+                    {colorOptions.map((color) => {
+                      const isSelected = selectedColor.id === color.id;
+                      return (
+                        <button
+                          key={color.id}
+                          data-active={isSelected ? 'true' : 'false'}
+                          type="button"
+                          onClick={() => {
+                            const idx = colorOptions.findIndex((c) => c.id === color.id);
+                            if (idx >= 0) {
+                              const newTrack = 2 * colorOptions.length + idx;
+                              handleColorSwatchClick(newTrack, color);
+                            }
+                          }}
+                          aria-label={`Select ${color.name}`}
+                          className={`shrink-0 cursor-pointer transition-all duration-200 ${
+                            isSelected
+                              ? 'w-14 h-14 sm:w-16 sm:h-16 border-2 border-[#D1453E] ring-2 ring-[#D1453E]/50 ring-offset-2 ring-offset-[#1B1D20] shadow-[0_0_12px_rgba(209,69,62,0.5)] z-10 scale-105'
+                              : 'w-12 h-12 sm:w-14 sm:h-14 border border-[#444751] hover:border-white/70 opacity-80'
+                          }`}
+                          style={{ backgroundColor: color.hex }}
+                        />
+                      );
+                    })}
+                  </div>
+                  <div className="w-full text-center mt-1">
+                    <span className="text-white text-xs sm:text-sm font-semibold tracking-wide drop-shadow-[0_1px_2px_rgba(0,0,0,0.8)]">
+                      {selectedColor.name}
+                    </span>
+                  </div>
+                </div>
+              )}
+
+              {/* B. ENCLOSURE TAB: Exactly ONE Card on screen at a time - exact desktop skewed design */}
+              {activeTab === 'enclosure' && (
+                <div
+                  onTouchStart={handleTouchStart}
+                  onTouchEnd={handleTouchEnd}
+                  className="flex items-center justify-center flex-1 overflow-hidden py-1 px-1"
                 >
-                  Style
-                </button>
-                <button
-                  type="button"
-                  onClick={() => handleSelectTab('enclosureColors')}
-                  className={`px-4 py-1 text-[11px] uppercase font-bold tracking-wider transition-all cursor-pointer ${enclosureSubTab === 'color'
-                    ? 'bg-[#D1453E] text-white'
-                    : 'bg-white text-[#1B1D20] hover:bg-gray-100'
-                    }`}
-                >
-                  Color
-                </button>
-              </div>
+                  <div
+                    key={selectedEnclosure.id}
+                    className="relative h-[84px] w-[240px] sm:w-[260px] flex overflow-visible rounded-[2px] border-t border-l border-r border-[#D1453E] bg-[#D1453E] shadow-lg transition-all duration-200"
+                    style={{ transform: 'skewX(-20deg)' }}
+                  >
+                    {/* Left Image Section (~45% width) with overflow-hidden */}
+                    <div
+                      className="w-[45%] relative -top-2 -left-2 h-[calc(85%+14px)] bg-[#D5D7DC] z-20 flex items-center justify-center border-r border-r-[#26282E] overflow-hidden"
+                    >
+                      <div className="w-full h-full flex items-center justify-center p-1 overflow-hidden">
+                        <img
+                          src={ENCLOSURE_IMAGE_MAP[selectedEnclosure.imageKey || ''] || cartEnclosureImg}
+                          alt={selectedEnclosure.name}
+                          className="w-full h-full object-contain mix-blend-multiply transition-transform duration-200"
+                          style={{ transform: 'skewX(20deg) scale(0.92)' }}
+                        />
+                      </div>
+                    </div>
+
+                    {/* Right Text Section (~55% width) */}
+                    <div
+                      className="w-[55%] h-full flex flex-col justify-between py-2 px-2"
+                      style={{ transform: 'skewX(-3deg)' }}
+                    >
+                      <div className="flex flex-col justify-between h-full w-full">
+                        <span
+                          className="text-[9px] uppercase font-['Kdam_Thmor_Pro'] tracking-wider leading-none mb-0.5 text-white/80 truncate"
+                          style={{ transform: 'skewX(15deg)' }}
+                        >
+                          {selectedEnclosure.brandTag || brand.name.toUpperCase()}
+                        </span>
+                        <span
+                          style={{ transform: 'skewX(15deg)' }}
+                          className="text-[11px] sm:text-[12px] font-['Kdam_Thmor_Pro'] text-white leading-tight line-clamp-2"
+                        >
+                          {selectedEnclosure.name}
+                        </span>
+                        <span
+                          style={{ transform: 'skewX(15deg)' }}
+                          className="text-[12px] sm:text-[13px] font-['Kdam_Thmor_Pro'] text-white leading-none mt-auto pt-1 font-bold"
+                        >
+                          ${selectedEnclosure.price.toFixed(2)}
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              )}
+
+              {/* C. ENCLOSURE COLORS TAB: Swatches Row with centered active highlight */}
+              {activeTab === 'enclosureColors' && (
+                <div className="flex flex-col flex-1 min-w-0">
+                  <div
+                    ref={mobileSliderRef}
+                    onTouchStart={handleTouchStart}
+                    onTouchEnd={handleTouchEnd}
+                    className="flex items-center gap-3 flex-1 overflow-x-auto no-scrollbar py-1 px-1 justify-center"
+                  >
+                    {enclosureColorOptions.map((color) => {
+                      const isSelected = selectedEnclosureColor.id === color.id;
+                      return (
+                        <button
+                          key={color.id}
+                          data-active={isSelected ? 'true' : 'false'}
+                          type="button"
+                          onClick={() => {
+                            const idx = enclosureColorOptions.findIndex((c) => c.id === color.id);
+                            if (idx >= 0) {
+                              const newTrack = 2 * enclosureColorOptions.length + idx;
+                              handleEnclosureColorSwatchClick(newTrack, color);
+                            }
+                          }}
+                          aria-label={`Select ${color.name}`}
+                          className={`shrink-0 cursor-pointer transition-all duration-200 ${
+                            isSelected
+                              ? 'w-14 h-14 sm:w-16 sm:h-16 border-2 border-[#D1453E] ring-2 ring-[#D1453E]/50 ring-offset-2 ring-offset-[#1B1D20] shadow-[0_0_12px_rgba(209,69,62,0.5)] z-10 scale-105'
+                              : 'w-12 h-12 sm:w-14 sm:h-14 border border-[#444751] hover:border-white/70 opacity-80'
+                          }`}
+                          style={{
+                            background: color.patternCss || color.hex,
+                            backgroundColor: color.hex,
+                          }}
+                        />
+                      );
+                    })}
+                  </div>
+                  <div className="w-full text-center mt-1">
+                    <span className="text-white text-xs sm:text-sm font-semibold tracking-wide drop-shadow-[0_1px_2px_rgba(0,0,0,0.8)]">
+                      {selectedEnclosureColor.name}
+                    </span>
+                  </div>
+                </div>
+              )}
+
+              {/* D. SEATS TAB */}
+              {activeTab === 'seats' && (
+                <div className="flex flex-col flex-1 min-w-0">
+                  <div
+                    ref={mobileSliderRef}
+                    onTouchStart={handleTouchStart}
+                    onTouchEnd={handleTouchEnd}
+                    className="flex items-center gap-2.5 flex-1 overflow-x-auto no-scrollbar py-1 px-1 justify-center"
+                  >
+                    {seatOptions.map((seat) => {
+                      const isSelected = selectedSeats.id === seat.id;
+                      return (
+                        <button
+                          key={seat.id}
+                          data-active={isSelected ? 'true' : 'false'}
+                          type="button"
+                          onClick={() => {
+                            activeTargetIdsRef.current.seats = seat.id;
+                            setSelectedSeats(seat);
+                            sendInteriorMessage(seat.id, seat.name);
+                          }}
+                          className={`relative shrink-0 cursor-pointer flex items-center justify-center transition-all duration-200 ${
+                            isSelected
+                              ? 'w-14 h-14 sm:w-16 sm:h-16 border-2 border-[#D1453E] ring-2 ring-[#D1453E]/50 ring-offset-2 ring-offset-[#1B1D20] shadow-[0_0_12px_rgba(209,69,62,0.5)] z-10 scale-105'
+                              : 'w-12 h-12 sm:w-14 sm:h-14 border border-[#444751] hover:border-white/70 opacity-80'
+                          }`}
+                          style={{
+                            background:
+                              seat.id === 'crimson-black'
+                                ? 'linear-gradient(135deg, #731f24 50%, #1c1c1e 50%)'
+                                : seat.swatchHex,
+                          }}
+                        >
+                          <img src={tab03Img} alt="" className="w-5 h-5 opacity-40 filter brightness-150 drop-shadow" />
+                        </button>
+                      );
+                    })}
+                  </div>
+                  <div className="w-full text-center mt-1">
+                    <span className="text-white text-xs sm:text-sm font-semibold tracking-wide drop-shadow-[0_1px_2px_rgba(0,0,0,0.8)]">
+                      {selectedSeats.displayName || selectedSeats.colorName} {selectedSeats.price > 0 ? `(+$${selectedSeats.price})` : ''}
+                    </span>
+                  </div>
+                </div>
+              )}
+
+              {/* E. WHEELS TAB */}
+              {activeTab === 'wheels' && (
+                <div className="flex flex-col flex-1 min-w-0">
+                  <div
+                    ref={mobileSliderRef}
+                    onTouchStart={handleTouchStart}
+                    onTouchEnd={handleTouchEnd}
+                    className="flex items-center gap-2.5 flex-1 overflow-x-auto no-scrollbar py-1 px-1 justify-center"
+                  >
+                    {wheelOptions.map((wh) => {
+                      const isSelected = selectedWheel.id === wh.id;
+                      return (
+                        <button
+                          key={wh.id}
+                          data-active={isSelected ? 'true' : 'false'}
+                          type="button"
+                          onClick={() => {
+                            activeTargetIdsRef.current.wheels = wh.id;
+                            setSelectedWheel(wh);
+                            sendRimMessage(wh.id, wh.name);
+                          }}
+                          className={`relative shrink-0 cursor-pointer flex items-center justify-center transition-all duration-200 ${
+                            isSelected
+                              ? 'w-14 h-14 sm:w-16 sm:h-16 border-2 border-[#D1453E] ring-2 ring-[#D1453E]/50 ring-offset-2 ring-offset-[#1B1D20] shadow-[0_0_12px_rgba(209,69,62,0.5)] z-10 scale-105'
+                              : 'w-12 h-12 sm:w-14 sm:h-14 border border-[#444751] hover:border-white/70 opacity-80'
+                          }`}
+                          style={{ backgroundColor: wh.swatchHex }}
+                        >
+                          <img src={tab04Img} alt="" className="w-5 h-5 object-contain filter invert opacity-90" />
+                        </button>
+                      );
+                    })}
+                  </div>
+                  <div className="w-full text-center mt-1">
+                    <span className="text-white text-xs sm:text-sm font-semibold tracking-wide drop-shadow-[0_1px_2px_rgba(0,0,0,0.8)]">
+                      {selectedWheel.displayName || selectedWheel.name} {selectedWheel.price > 0 ? `(+$${selectedWheel.price})` : ''}
+                    </span>
+                  </div>
+                </div>
+              )}
+
+              {/* F. ACCESSORIES TAB */}
+              {activeTab === 'accessories' && (
+                <div className="flex flex-col flex-1 min-w-0">
+                  <div
+                    ref={mobileSliderRef}
+                    onTouchStart={handleTouchStart}
+                    onTouchEnd={handleTouchEnd}
+                    className="flex items-center gap-2.5 flex-1 overflow-x-auto no-scrollbar py-1 px-1 justify-center"
+                  >
+                    {ACCESSORY_OPTIONS.map((acc) => {
+                      const isChecked = selectedAccessories.includes(acc.id);
+                      const AccIcon = acc.icon;
+                      return (
+                        <button
+                          key={acc.id}
+                          data-active={isChecked ? 'true' : 'false'}
+                          type="button"
+                          onClick={() => toggleAccessory(acc.id)}
+                          className={`relative shrink-0 cursor-pointer flex items-center justify-center bg-[#1c1e24] transition-all duration-200 ${
+                            isChecked
+                              ? 'w-14 h-14 sm:w-16 sm:h-16 border-2 border-[#D1453E] ring-2 ring-[#D1453E]/50 ring-offset-2 ring-offset-[#1B1D20] shadow-[0_0_12px_rgba(209,69,62,0.5)] z-10 scale-105'
+                              : 'w-12 h-12 sm:w-14 sm:h-14 border border-[#444751] hover:border-white/70 opacity-80'
+                          }`}
+                        >
+                          <AccIcon className="w-6 h-6 text-white" />
+                          {isChecked && (
+                            <span className="absolute top-1 left-1 w-3.5 h-3.5 bg-[#D1453E] text-white flex items-center justify-center text-[9px] shadow-sm">
+                              <Check className="w-2.5 h-2.5 stroke-[3]" />
+                            </span>
+                          )}
+                        </button>
+                      );
+                    })}
+                  </div>
+                  <div className="w-full text-center mt-1">
+                    {(() => {
+                      const focusedAcc = ACCESSORY_OPTIONS.find((a) => a.id === focusedAccessoryId) || ACCESSORY_OPTIONS[0];
+                      return (
+                        <span className="text-white text-xs sm:text-sm font-semibold tracking-wide drop-shadow-[0_1px_2px_rgba(0,0,0,0.8)]">
+                          {focusedAcc.name} (+${focusedAcc.price})
+                        </span>
+                      );
+                    })()}
+                  </div>
+                </div>
+              )}
+
+              {/* Right Arrow Button */}
+              <button
+                type="button"
+                onClick={handleNextOption}
+                aria-label="Next option"
+                className="w-10 h-10 sm:w-11 sm:h-11 shrink-0 bg-[#1E2024] border border-[#353842] flex items-center justify-center cursor-pointer active:scale-95 transition-all shadow-md z-20"
+              >
+                <div className="w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-[#8E9099]/30 hover:bg-[#8E9099]/50 text-white flex items-center justify-center">
+                  <ChevronRight className="w-4 h-4 stroke-[2.5]" />
+                </div>
+              </button>
             </div>
-          )} */}
-
-          {/* 3. Option Selection Cards */}
-          <div className="px-3 py-2 w-full">
-            {/* ENCLOSURE TAB (Mobile): Horizontal Scroll of Cards */}
-            {activeTab === 'enclosure' && (
-              <div className="flex items-center gap-2.5 overflow-x-auto no-scrollbar py-1 px-1">
-                {enclosureOptions.map((enc) => {
-                  const isSelected = selectedEnclosure.id === enc.id;
-                  return (
-                    <button
-                      key={enc.id}
-                      type="button"
-                      onClick={() => {
-                        setSelectedEnclosure(enc);
-                        sendEnclosureMessage(enc.id, enc.name);
-                      }}
-                      className={`relative flex flex-col justify-between p-2 min-w-[140px] max-w-[155px] shrink-0 min-h-[105px] transition-all cursor-pointer rounded-[2px] ${isSelected
-                        ? 'bg-[#D1453E] border border-[#D1453E] shadow-[0_0_12px_rgba(209,69,62,0.45)]'
-                        : 'bg-[#25272D] border border-[#444751] hover:border-gray-500'
-                        }`}
-                    >
-                      {/* Enclosure Cart Thumbnail with Light Grey Background */}
-                      <div className="w-full h-12 bg-[#D5D7DC] rounded-[2px] flex items-center justify-center mb-1 overflow-hidden">
-                        <img
-                          src={ENCLOSURE_IMAGE_MAP[enc.imageKey || ''] || cartEnclosureImg}
-                          alt={enc.name}
-                          className="h-full w-full object-contain mix-blend-multiply p-1"
-                        />
-                      </div>
-
-                      {/* Brand Tag */}
-                      <span
-                        className={`text-[8px] font-['Kdam_Thmor_Pro'] uppercase font-bold tracking-wider truncate w-full text-left leading-none ${isSelected ? 'text-white/80' : 'text-[#8E9099]'
-                          }`}
-                      >
-                        {enc.brandTag || brand.name.toUpperCase()}
-                      </span>
-
-                      {/* Label at bottom */}
-                      <span className="text-[11px] font-['Kdam_Thmor_Pro'] font-bold text-white text-left truncate w-full leading-snug">
-                        {enc.name}
-                      </span>
-
-                      {/* Price */}
-                      <span className="text-[11px] font-['Kdam_Thmor_Pro'] font-bold text-white text-left">
-                        ${enc.price.toFixed(2)}
-                      </span>
-                    </button>
-                  );
-                })}
-              </div>
-            )}
-
-            {/* CART COLOR TAB (Mobile): Horizontal Scroll Swatches */}
-            {(activeTab === 'cartColor' || activeTab === 'color') && (
-              <div className="flex items-center gap-2 overflow-x-auto no-scrollbar py-1 px-1">
-                {colorOptions.map((color) => {
-                  const isSelected = selectedColor.id === color.id;
-                  return (
-                    <button
-                      key={color.id}
-                      type="button"
-                      onClick={() => {
-                        setSelectedColor(color);
-                        activeTargetIdsRef.current.color = color.id;
-                        const idx = colorOptions.findIndex((c) => c.id === color.id);
-                        if (idx >= 0) {
-                          const newTrack = 2 * colorOptions.length + idx;
-                          activeColorTrackIndexRef.current = newTrack;
-                          setColorTrackIndex(newTrack);
-                        }
-                        sendColorMessage(color.id, 'metallic', color.name);
-                      }}
-                      className={`relative flex flex-col items-center justify-between p-1.5 min-w-[70px] max-w-[75px] shrink-0 min-h-[85px] bg-[#212328] transition-all cursor-pointer ${isSelected
-                        ? 'border border-[#D1453E] shadow-[0_0_12px_rgba(209,69,62,0.45)]'
-                        : 'border border-[#383b45] hover:border-gray-500'
-                        }`}
-                    >
-                      {/* Checkbox indicator */}
-                      <div
-                        className={`absolute top-1 right-1 w-3 h-3 flex items-center justify-center ${isSelected
-                          ? 'bg-[#D1453E] border border-[#D1453E] text-white'
-                          : 'border border-gray-500/70 bg-transparent'
-                          }`}
-                      >
-                        {isSelected && <Check className="w-2 h-2 stroke-[3]" />}
-                      </div>
-
-                      {/* Color Swatch */}
-                      <div
-                        className="w-8 h-8 rounded-xs my-1 shadow-inner border border-white/25"
-                        style={{ backgroundColor: color.hex }}
-                      />
-
-                      {/* Label */}
-                      <span className="text-[10px] text-white font-medium text-center truncate w-full">
-                        {color.name}
-                      </span>
-                    </button>
-                  );
-                })}
-              </div>
-            )}
-
-            {/* ENCLOSURE COLORS TAB (Mobile): Horizontal Scroll Swatches */}
-            {activeTab === 'enclosureColors' && (
-              <div className="flex items-center gap-2 overflow-x-auto no-scrollbar py-1 px-1">
-                {enclosureColorOptions.map((color) => {
-                  const isSelected = selectedEnclosureColor.id === color.id;
-                  return (
-                    <button
-                      key={`enc-mob-${color.id}`}
-                      type="button"
-                      onClick={() => {
-                        setSelectedEnclosureColor(color);
-                        activeTargetIdsRef.current.enclosureColor = color.id;
-                        const idx = enclosureColorOptions.findIndex((c) => c.id === color.id);
-                        if (idx >= 0) {
-                          const newTrack = 2 * enclosureColorOptions.length + idx;
-                          activeEnclosureColorTrackIndexRef.current = newTrack;
-                          setEnclosureColorTrackIndex(newTrack);
-                        }
-                        sendEnclosureColorMessage(color.id, 'metallic', color.name, brand.name);
-                      }}
-                      className={`relative flex flex-col items-center justify-between p-1.5 min-w-[70px] max-w-[75px] shrink-0 min-h-[85px] bg-[#212328] transition-all cursor-pointer ${isSelected
-                        ? 'border border-[#D1453E] shadow-[0_0_12px_rgba(209,69,62,0.45)]'
-                        : 'border border-[#383b45] hover:border-gray-500'
-                        }`}
-                    >
-                      {/* Checkbox indicator */}
-                      <div
-                        className={`absolute top-1 right-1 w-3 h-3 flex items-center justify-center ${isSelected
-                          ? 'bg-[#D1453E] border border-[#D1453E] text-white'
-                          : 'border border-gray-500/70 bg-transparent'
-                          }`}
-                      >
-                        {isSelected && <Check className="w-2 h-2 stroke-[3]" />}
-                      </div>
-
-                      {/* Color Swatch */}
-                      <div
-                        className="w-8 h-8 rounded-xs my-1 shadow-inner border border-white/25"
-                        style={{
-                          background: color.patternCss || color.hex,
-                          backgroundColor: color.hex,
-                        }}
-                      />
-
-                      {/* Label */}
-                      <span className="text-[10px] text-white font-medium text-center truncate w-full">
-                        {color.name}
-                      </span>
-                    </button>
-                  );
-                })}
-              </div>
-            )}
-
-            {/* SEATS TAB: 4 Seat Cards */}
-            {activeTab === 'seats' && (
-              <div className="grid grid-cols-4 gap-1.5 w-full">
-                {seatOptions.map((seat) => {
-                  const isSelected = selectedSeats.id === seat.id;
-                  return (
-                    <button
-                      key={seat.id}
-                      type="button"
-                      onClick={() => {
-                        setSelectedSeats(seat);
-                        sendInteriorMessage(seat.id, seat.name);
-                      }}
-                      className={`relative flex flex-col items-center justify-between p-1.5 min-h-[92px] bg-[#212328] transition-all cursor-pointer ${isSelected
-                        ? 'border border-[#D1453E] shadow-[0_0_12px_rgba(209,69,62,0.45)]'
-                        : 'border border-[#383b45] hover:border-gray-500'
-                        }`}
-                    >
-                      {/* Checkbox indicator */}
-                      <div
-                        className={`absolute top-1 right-1 w-3 h-3 flex items-center justify-center ${isSelected
-                          ? 'bg-[#D1453E] border border-[#D1453E] text-white'
-                          : 'border border-gray-500/70 bg-transparent'
-                          }`}
-                      >
-                        {isSelected && <Check className="w-2 h-2 stroke-[3]" />}
-                      </div>
-
-                      {/* Seat Swatch */}
-                      <div
-                        className="w-8 h-8 rounded-xs my-1 shadow-inner border border-white/25 flex items-center justify-center"
-                        style={{
-                          background:
-                            seat.id === 'crimson-black'
-                              ? 'linear-gradient(135deg, #731f24 50%, #1c1c1e 50%)'
-                              : seat.swatchHex,
-                        }}
-                      >
-                        <img
-                          src={tab03Img}
-                          alt=""
-                          className="w-4 h-4 opacity-40 filter brightness-150 drop-shadow"
-                        />
-                      </div>
-
-                      {/* Label & Price */}
-                      <div className="w-full text-center">
-                        <span className="text-[9.5px] text-white font-medium block truncate leading-tight">
-                          {seat.displayName || seat.colorName}
-                        </span>
-                        <span className="text-[9px] text-[#D1453E] font-bold block">
-                          {seat.price > 0 ? `+$${seat.price}` : 'Free'}
-                        </span>
-                      </div>
-                    </button>
-                  );
-                })}
-              </div>
-            )}
-
-            {/* WHEELS TAB: 4 Wheel Cards */}
-            {activeTab === 'wheels' && (
-              <div className="grid grid-cols-4 gap-1.5 w-full">
-                {wheelOptions.map((wh) => {
-                  const isSelected = selectedWheel.id === wh.id;
-                  return (
-                    <button
-                      key={wh.id}
-                      type="button"
-                      onClick={() => {
-                        setSelectedWheel(wh);
-                        sendRimMessage(wh.id, wh.name);
-                      }}
-                      className={`relative flex flex-col items-center justify-between p-1.5 min-h-[92px] bg-[#212328] transition-all cursor-pointer ${isSelected
-                        ? 'border border-[#D1453E] shadow-[0_0_12px_rgba(209,69,62,0.45)]'
-                        : 'border border-[#383b45] hover:border-gray-500'
-                        }`}
-                    >
-                      {/* Size Badge */}
-                      <span className="absolute top-1 left-1 text-[8px] font-bold px-1 rounded-xs bg-black/85 text-white/90 leading-tight">
-                        {wh.size}
-                      </span>
-
-                      {/* Checkbox indicator */}
-                      <div
-                        className={`absolute top-1 right-1 w-3 h-3 flex items-center justify-center ${isSelected
-                          ? 'bg-[#D1453E] border border-[#D1453E] text-white'
-                          : 'border border-gray-500/70 bg-transparent'
-                          }`}
-                      >
-                        {isSelected && <Check className="w-2 h-2 stroke-[3]" />}
-                      </div>
-
-                      {/* Wheel Circle */}
-                      <div
-                        className="w-8 h-8 rounded-full my-1 shadow-inner border border-white/30 flex items-center justify-center"
-                        style={{ backgroundColor: wh.swatchHex }}
-                      >
-                        <img
-                          src={tab04Img}
-                          alt=""
-                          className="w-4 h-4 object-contain filter invert opacity-90"
-                        />
-                      </div>
-
-                      {/* Label & Price */}
-                      <div className="w-full text-center">
-                        <span className="text-[9.5px] text-white font-medium block truncate leading-tight">
-                          {wh.displayName || wh.name}
-                        </span>
-                        <span className="text-[9px] text-[#D1453E] font-bold block">
-                          {wh.price > 0 ? `+$${wh.price}` : 'Free'}
-                        </span>
-                      </div>
-                    </button>
-                  );
-                })}
-              </div>
-            )}
-
-            {/* ACCESSORIES TAB: Horizontal Scroll Cards */}
-            {activeTab === 'accessories' && (
-              <div className="flex items-center gap-2 overflow-x-auto no-scrollbar py-1 px-1">
-                {ACCESSORY_OPTIONS.map((acc) => {
-                  const isChecked = selectedAccessories.includes(acc.id);
-                  const AccIcon = acc.icon;
-                  return (
-                    <button
-                      key={acc.id}
-                      type="button"
-                      onClick={() => toggleAccessory(acc.id)}
-                      className={`relative flex flex-col items-center justify-between p-1.5 min-w-[76px] max-w-[80px] shrink-0 min-h-[92px] bg-[#212328] transition-all cursor-pointer ${isChecked
-                        ? 'border border-[#D1453E] shadow-[0_0_12px_rgba(209,69,62,0.45)]'
-                        : 'border border-[#383b45] hover:border-gray-500'
-                        }`}
-                    >
-                      {/* Checkbox indicator */}
-                      <div
-                        className={`absolute top-1 right-1 w-3 h-3 flex items-center justify-center ${isChecked
-                          ? 'bg-[#D1453E] border border-[#D1453E] text-white'
-                          : 'border border-gray-500/70 bg-transparent'
-                          }`}
-                      >
-                        {isChecked && <Check className="w-2 h-2 stroke-[3]" />}
-                      </div>
-
-                      {/* Acc Icon */}
-                      <AccIcon className="w-6 h-6 text-white my-1" />
-
-                      {/* Label & Price */}
-                      <div className="w-full text-center">
-                        <span className="text-[9.5px] text-white font-medium block truncate">
-                          {acc.name}
-                        </span>
-                        <span className="text-[9px] text-[#D1453E] font-bold block">
-                          +${acc.price}
-                        </span>
-                      </div>
-                    </button>
-                  );
-                })}
-              </div>
-            )}
           </div>
 
-          {/* 4. Full-Width Next Button */}
-          <div className="px-3 pb-2.5 pt-1">
+          {/* 3. Full-Width Next Button */}
+          <div className="px-3 pb-3 pt-1">
             <button
               type="button"
               onClick={handleNextTab}

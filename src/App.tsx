@@ -20,7 +20,7 @@ function App() {
 
   const handleSelectBrand = (brand: BrandOption) => {
     showToast(`Loading customizer for ${brand.name}...`);
-    navigate(`/customize/${brand.id}`, { state: { showExperienceLoading: true } });
+    navigate(`/product/${brand.id}`, { state: { showExperienceLoading: true } });
   };
 
   const handleSaveBuild = () => {
@@ -58,7 +58,7 @@ function App() {
 
         {/* Separate Customizer Page using :model or query params */}
         <Route
-          path="/customize"
+          path="/product"
           element={
             <CustomizerPage
               onSaveBuild={handleSaveBuild}
@@ -67,7 +67,7 @@ function App() {
           }
         />
         <Route
-          path="/customize/:model"
+          path="/product/:model"
           element={
             <CustomizerPage
               onSaveBuild={handleSaveBuild}
@@ -79,7 +79,7 @@ function App() {
         {/* Alias routes supporting /customizer and /customizer/:model */}
         <Route
           path="/customizer"
-          element={<Navigate to="/customize/club-car" replace />}
+          element={<Navigate to="/product/club-car" replace />}
         />
         <Route
           path="/customizer/:model"

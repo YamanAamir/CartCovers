@@ -16,7 +16,7 @@ export const LoadingPage: React.FC<LoadingPageProps> = ({
   const model = searchParams.get('model') || defaultModel;
 
   const handleComplete = () => {
-    navigate(onCompleteNavigation || `/customize/${model}`);
+    navigate(onCompleteNavigation || `/product/${model}`);
   };
 
   return (

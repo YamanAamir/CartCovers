@@ -179,12 +179,11 @@ export const LoadingProgressSvg = forwardRef<LoadingProgressSvgHandle, LoadingPr
         // Docked position is at dist ~ (mTotalLen - 50).
         // At clamped=0, cart rests by start marker
         const startDist = 10;
-        const endDist = mTotalLen - 50;
+        const endDist = mTotalLen - 44;
         const carDist = startDist + clamped * (endDist - startDist);
 
-        // Path reveal advances continuously with the cart and smoothly finishes into the badge at 100% without any sudden jump or threshold
-        const revealLead = 14 + clamped * 36;
-        const revealDist = clamped <= 0 ? 0 : Math.min(mTotalLen, carDist + revealLead);
+        // Cart leads the red line: the stroke reveals up to the cart so the cart is always at the front
+        const revealDist = clamped <= 0 ? 0 : carDist;
 
         if (mobileStrokePathRef.current) {
           mobileStrokePathRef.current.style.strokeDashoffset = `${mTotalLen - revealDist}`;
