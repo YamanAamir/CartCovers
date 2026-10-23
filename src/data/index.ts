@@ -2,6 +2,8 @@ import yamahaData from './yamaha.json';
 import ezgoData from './ezgo.json';
 import clubcarData from './clubcar.json';
 
+import enclosuresData from './enclosures.json';
+
 export interface CartColorConfig {
   id: string;
   name: string;
@@ -14,8 +16,10 @@ export interface CartColorConfig {
 export interface CartEnclosureConfig {
   id: string;
   name: string;
+  brandTag?: string;
   sides: string;
   price: number;
+  imageKey?: string;
   description: string;
 }
 
@@ -89,5 +93,7 @@ export function getModelConfig(brandIdOrParam?: string | null): ModelConfig {
   if (cleaned.includes('ezgo')) return MODEL_CONFIGS.ezgo;
   return MODEL_CONFIGS['club-car'] || MODEL_CONFIGS['clubcar'] || (clubcarData as ModelConfig);
 }
+
+export { enclosuresData };
 
 export { yamahaData, ezgoData, clubcarData };

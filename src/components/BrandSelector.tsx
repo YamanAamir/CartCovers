@@ -295,7 +295,7 @@ export const BrandSelector: React.FC<BrandSelectorProps> = ({
                     <img
                       src={brand.cartImage}
                       alt={brand.altText}
-                      className="max-h-[190px] sm:max-h-[230px] md:max-h-[260px] lg:max-h-[290px] w-auto max-w-full object-contain select-none pointer-events-none transition-transform duration-300 group-hover:scale-105"
+                      className="max-h-[190px] sm:max-h-[230px] md:max-h-[260px] lg:max-h-[390px] w-auto max-w-full object-contain select-none pointer-events-none transition-transform duration-300 group-hover:scale-105"
                       loading={index === 0 ? 'eager' : 'lazy'}
                     />
                   </div>

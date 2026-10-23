@@ -175,8 +175,8 @@ export function sendMapMessage(mapId: string): void {
   emitUIInteraction({ cart: mapId });
 }
 
-export function sendTabCineMessage(cineId: string): void {
-  emitUIInteraction({ cart: cineId });
+export function sendTabCineMessage(_cineId: string): void {
+  // Disabled per user request: Cine_ post messages removed
 }
 
 export function sendCamMessage(camMode: string): void {

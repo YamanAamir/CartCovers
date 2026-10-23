@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none" stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+  <!-- Aerodynamic Front Cowl Hood -->
+  <path d="M12 44 L16 26 C17 22 21 20 25 20 L39 20 C43 20 47 22 48 26 L52 44 Z" />
+  <!-- Windshield Base Line -->
+  <path d="M20 24 L44 24" stroke-width="2" />
+  <!-- Dual LED Headlights -->
+  <path d="M16 35 L24 33 L23 38 L15 39 Z" fill="#FFFFFF" stroke="none" />
+  <path d="M48 35 L40 33 L41 38 L49 39 Z" fill="#FFFFFF" stroke="none" />
+  <!-- Sport Front Grille -->
+  <rect x="25" y="38" width="14" height="6" rx="1.5" stroke-width="2" />
+  <line x1="29.5" y1="38" x2="29.5" y2="44" stroke-width="1.5" />
+  <line x1="34.5" y1="38" x2="34.5" y2="44" stroke-width="1.5" />
+  <!-- Wide Fender Flare Spoilers -->
+  <path d="M8 46 L14 43 L15 48 Z" fill="#FFFFFF" stroke="none" />
+  <path d="M56 46 L50 43 L49 48 Z" fill="#FFFFFF" stroke="none" />
+</svg>
