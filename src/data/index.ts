@@ -13,6 +13,48 @@ export interface CartColorConfig {
   cartTintFilter?: string;
 }
 
+export interface EnclosureColorConfig {
+  id: string;
+  name: string;
+  hex: string;
+  price: number;
+  finish?: string;
+  patternCss?: string;
+}
+
+export const DEFAULT_ENCLOSURE_COLORS: EnclosureColorConfig[] = [
+  {
+    id: '_Black',
+    name: 'Black',
+    hex: '#18181A',
+    price: 0,
+    finish: 'canvas',
+  },
+  {
+    id: '_Beige',
+    name: 'Beige',
+    hex: '#D4C4A8',
+    price: 0,
+    finish: 'canvas',
+  },
+  {
+    id: '_pattern1',
+    name: 'Pattern 1',
+    hex: '#374151',
+    price: 50,
+    finish: 'pattern',
+    patternCss: 'repeating-linear-gradient(45deg, #1f2937, #1f2937 6px, #4b5563 6px, #4b5563 12px)',
+  },
+  {
+    id: '_pattern2',
+    name: 'Pattern 2',
+    hex: '#475569',
+    price: 50,
+    finish: 'pattern',
+    patternCss: 'repeating-linear-gradient(-45deg, #334155, #334155 6px, #94a3b8 6px, #94a3b8 12px)',
+  },
+];
+
 export interface CartEnclosureConfig {
   id: string;
   name: string;
@@ -66,6 +108,7 @@ export interface ModelConfig {
   };
   colors: CartColorConfig[];
   enclosures: CartEnclosureConfig[];
+  enclosureColors?: EnclosureColorConfig[];
   seats: CartSeatConfig[];
   wheels: CartWheelConfig[];
   accessories: CartAccessoryConfig[];

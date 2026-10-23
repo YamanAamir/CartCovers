@@ -8,6 +8,8 @@ import ExperienceLoadingScreen from './ExperienceLoadingScreen';
 import {
   getModelConfig,
   type CartColorConfig,
+  type EnclosureColorConfig,
+  DEFAULT_ENCLOSURE_COLORS,
   type CartEnclosureConfig,
   type CartSeatConfig,
   type CartWheelConfig,
@@ -96,6 +98,7 @@ export type TabType =
   | 'color';
 
 export type ColorOption = CartColorConfig;
+export type EnclosureColorOption = EnclosureColorConfig;
 export type EnclosureOption = CartEnclosureConfig;
 export type SeatOption = CartSeatConfig;
 export type WheelOption = CartWheelConfig;
@@ -143,6 +146,7 @@ export const CustomizerPage: React.FC<CustomizerPageProps> = ({
   const brand = propBrand || getBrandByParam(paramValue);
   const modelConfig = getModelConfig(brand.id);
   const colorOptions = modelConfig.colors;
+  const enclosureColorOptions: EnclosureColorOption[] = modelConfig.enclosureColors || DEFAULT_ENCLOSURE_COLORS;
   const enclosureOptions: EnclosureOption[] = (enclosuresData as unknown as EnclosureOption[]) || modelConfig.enclosures;
   const seatOptions = modelConfig.seats;
   const wheelOptions = modelConfig.wheels;
@@ -162,8 +166,8 @@ export const CustomizerPage: React.FC<CustomizerPageProps> = ({
   const [selectedColor, setSelectedColor] = useState<ColorOption>(() => {
     return colorOptions.find((c) => c.id === modelConfig.defaults.colorId) || colorOptions[0];
   });
-  const [selectedEnclosureColor, setSelectedEnclosureColor] = useState<ColorOption>(() => {
-    return colorOptions.find((c) => c.id === modelConfig.defaults.colorId) || colorOptions[0];
+  const [selectedEnclosureColor, setSelectedEnclosureColor] = useState<EnclosureColorOption>(() => {
+    return enclosureColorOptions[0];
   });
   const [selectedEnclosure, setSelectedEnclosure] = useState<EnclosureOption>(() => {
     return enclosureOptions[0];
@@ -200,6 +204,29 @@ export const CustomizerPage: React.FC<CustomizerPageProps> = ({
     return items;
   }, [colorOptions]);
 
+  // Looped items for infinite enclosure color continuous carousel (5 clone sets, Set 2 is central)
+  const loopedEnclosureColorItems = useMemo(() => {
+    const REPEATS = 5;
+    const items: {
+      uniqueKey: string;
+      trackIndex: number;
+      colorIndex: number;
+      color: EnclosureColorOption;
+    }[] = [];
+    const N = enclosureColorOptions.length;
+    for (let r = 0; r < REPEATS; r++) {
+      enclosureColorOptions.forEach((col, idx) => {
+        items.push({
+          uniqueKey: `enc-${col.id}-set-${r}-${idx}`,
+          trackIndex: r * N + idx,
+          colorIndex: idx,
+          color: col,
+        });
+      });
+    }
+    return items;
+  }, [enclosureColorOptions]);
+
   const [colorTrackIndex, setColorTrackIndex] = useState<number>(() => {
     const defIdx = colorOptions.findIndex((c) => c.id === modelConfig.defaults.colorId);
     const validIdx = defIdx >= 0 ? defIdx : 0;
@@ -209,9 +236,7 @@ export const CustomizerPage: React.FC<CustomizerPageProps> = ({
   const activeColorTrackIndexRef = useRef<number>(colorTrackIndex);
 
   const [enclosureColorTrackIndex, setEnclosureColorTrackIndex] = useState<number>(() => {
-    const defIdx = colorOptions.findIndex((c) => c.id === modelConfig.defaults.colorId);
-    const validIdx = defIdx >= 0 ? defIdx : 0;
-    return 2 * colorOptions.length + validIdx;
+    return 2 * enclosureColorOptions.length;
   });
 
   const activeEnclosureColorTrackIndexRef = useRef<number>(enclosureColorTrackIndex);
@@ -220,7 +245,7 @@ export const CustomizerPage: React.FC<CustomizerPageProps> = ({
   const activeTargetIdsRef = useRef({
     enclosure: enclosureOptions[0]?.id || modelConfig.defaults.enclosureId,
     color: modelConfig.defaults.colorId,
-    enclosureColor: modelConfig.defaults.colorId,
+    enclosureColor: DEFAULT_ENCLOSURE_COLORS[0].id,
     seats: modelConfig.defaults.seatId,
     wheels: modelConfig.defaults.wheelId,
     accessories: modelConfig.defaults.accessoryIds[0] || 'rear-seat',
@@ -231,13 +256,15 @@ export const CustomizerPage: React.FC<CustomizerPageProps> = ({
     const defColor = config.colors.find((c) => c.id === config.defaults.colorId) || config.colors[0];
     const defEnclosure =
       enclosureOptions.find((e) => e.id === config.defaults.enclosureId) || enclosureOptions[0];
+    const encColors = config.enclosureColors || DEFAULT_ENCLOSURE_COLORS;
+    const defEncColor = encColors[0];
     const defSeats = config.seats.find((s) => s.id === config.defaults.seatId) || config.seats[0];
     const defWheel = config.wheels.find((w) => w.id === config.defaults.wheelId) || config.wheels[0];
 
     activeTargetIdsRef.current = {
       enclosure: defEnclosure.id,
       color: defColor.id,
-      enclosureColor: defColor.id,
+      enclosureColor: defEncColor.id,
       seats: defSeats.id,
       wheels: defWheel.id,
       accessories: config.defaults.accessoryIds[0] || 'rear-seat',
@@ -248,11 +275,13 @@ export const CustomizerPage: React.FC<CustomizerPageProps> = ({
     const initialTrackIdx = 2 * config.colors.length + validIdx;
     activeColorTrackIndexRef.current = initialTrackIdx;
     setColorTrackIndex(initialTrackIdx);
-    activeEnclosureColorTrackIndexRef.current = initialTrackIdx;
-    setEnclosureColorTrackIndex(initialTrackIdx);
+
+    const initialEncTrackIdx = 2 * encColors.length;
+    activeEnclosureColorTrackIndexRef.current = initialEncTrackIdx;
+    setEnclosureColorTrackIndex(initialEncTrackIdx);
 
     setSelectedColor(defColor);
-    setSelectedEnclosureColor(defColor);
+    setSelectedEnclosureColor(defEncColor);
     setSelectedEnclosure(defEnclosure);
     setSelectedSeats(defSeats);
     setSelectedWheel(defWheel);
@@ -441,7 +470,7 @@ export const CustomizerPage: React.FC<CustomizerPageProps> = ({
 
     sendColorMessage(selectedColor.id, 'metallic', selectedColor.name);
     sendEnclosureMessage(selectedEnclosure.id, selectedEnclosure.name);
-    sendEnclosureColorMessage(selectedEnclosureColor.id, 'metallic', selectedEnclosureColor.name);
+    sendEnclosureColorMessage(selectedEnclosureColor.id, 'metallic', selectedEnclosureColor.name, brand.name);
   };
 
   const handleNextTab = () => {
@@ -600,7 +629,7 @@ export const CustomizerPage: React.FC<CustomizerPageProps> = ({
   const normalizeEnclosureColorLoop = () => {
     if (!colorSliderRef.current || activeTab !== 'enclosureColors') return;
     const container = colorSliderRef.current;
-    const N = colorOptions.length;
+    const N = enclosureColorOptions.length;
     if (N === 0) return;
 
     const currentTrackIdx = activeEnclosureColorTrackIndexRef.current;
@@ -697,11 +726,12 @@ export const CustomizerPage: React.FC<CustomizerPageProps> = ({
       activeEnclosureColorTrackIndexRef.current = prevTrackIdx;
       setEnclosureColorTrackIndex(prevTrackIdx);
 
-      const N = colorOptions.length;
+      const N = enclosureColorOptions.length;
       const colorIdx = ((prevTrackIdx % N) + N) % N;
-      const prev = colorOptions[colorIdx];
+      const prev = enclosureColorOptions[colorIdx];
+      activeTargetIdsRef.current.enclosureColor = prev.id;
       setSelectedEnclosureColor(prev);
-      sendEnclosureColorMessage(prev.id, 'metallic', prev.name);
+      sendEnclosureColorMessage(prev.id, 'metallic', prev.name, brand.name);
       centerColorTrackIndex(prevTrackIdx, false, normalizeEnclosureColorLoop);
     } else if (activeTab === 'seats') {
       const currentId = activeTargetIdsRef.current.seats;
@@ -761,11 +791,12 @@ export const CustomizerPage: React.FC<CustomizerPageProps> = ({
       activeEnclosureColorTrackIndexRef.current = nextTrackIdx;
       setEnclosureColorTrackIndex(nextTrackIdx);
 
-      const N = colorOptions.length;
+      const N = enclosureColorOptions.length;
       const colorIdx = ((nextTrackIdx % N) + N) % N;
-      const next = colorOptions[colorIdx];
+      const next = enclosureColorOptions[colorIdx];
+      activeTargetIdsRef.current.enclosureColor = next.id;
       setSelectedEnclosureColor(next);
-      sendEnclosureColorMessage(next.id, 'metallic', next.name);
+      sendEnclosureColorMessage(next.id, 'metallic', next.name, brand.name);
       centerColorTrackIndex(nextTrackIdx, false, normalizeEnclosureColorLoop);
     } else if (activeTab === 'seats') {
       const currentId = activeTargetIdsRef.current.seats;
@@ -805,17 +836,19 @@ export const CustomizerPage: React.FC<CustomizerPageProps> = ({
     centerColorTrackIndex(trackIndex, false, normalizeColorLoop);
   };
 
-  const handleEnclosureColorSwatchClick = (trackIndex: number, color: ColorOption) => {
+  const handleEnclosureColorSwatchClick = (trackIndex: number, color: EnclosureColorOption) => {
     activeEnclosureColorTrackIndexRef.current = trackIndex;
     setEnclosureColorTrackIndex(trackIndex);
+    activeTargetIdsRef.current.enclosureColor = color.id;
     setSelectedEnclosureColor(color);
-    sendEnclosureColorMessage(color.id, 'metallic', color.name);
+    sendEnclosureColorMessage(color.id, 'metallic', color.name, brand.name);
     centerColorTrackIndex(trackIndex, false, normalizeEnclosureColorLoop);
   };
 
   const totalPrice =
     basePrice +
     selectedEnclosure.price +
+    (selectedEnclosureColor.price || 0) +
     selectedSeats.price +
     selectedWheel.price +
     selectedAccessories.reduce((acc, curr) => {
@@ -839,13 +872,14 @@ export const CustomizerPage: React.FC<CustomizerPageProps> = ({
       label: 'Enclosure Color',
       value: selectedEnclosureColor.name,
       onRemove: () => {
-        const def = colorOptions[0];
+        const def = enclosureColorOptions[0];
         setSelectedEnclosureColor(def);
-        const newTrack = 2 * colorOptions.length;
+        activeTargetIdsRef.current.enclosureColor = def.id;
+        const newTrack = 2 * enclosureColorOptions.length;
         activeEnclosureColorTrackIndexRef.current = newTrack;
         setEnclosureColorTrackIndex(newTrack);
         centerColorTrackIndex(newTrack, true);
-        sendEnclosureColorMessage(def.id, 'metallic', def.name);
+        sendEnclosureColorMessage(def.id, 'metallic', def.name, brand.name);
         showToast(`Enclosure color reset to ${def.name}`);
       },
     },
@@ -1024,7 +1058,7 @@ export const CustomizerPage: React.FC<CustomizerPageProps> = ({
           <div className="shrink-0 border-b border-[#777777]/50 flex items-center justify-between relative overflow-hidden h-[38px] gap-2">
             <div
               ref={tabsRef}
-              className="relative flex items-center gap-1 sm:gap-2 overflow-x-auto no-scrollbar flex-1 min-w-0 py-0.5"
+              className="relative flex items-center gap-1 sm:gap-2 overflow-x-auto no-scrollbar flex-1 min-w-0 py-0.5 max-w-[75%] mask-[linear-gradient(to_left,transparent,#fff_50px,#fff_calc(100%-0px),transparent)]"
             >
               {/* Animated Sliding Red Parallelogram Indicator */}
               <div
@@ -1294,7 +1328,7 @@ export const CustomizerPage: React.FC<CustomizerPageProps> = ({
 
                   {/* 3. ENCLOSURE COLORS TAB (Third Tab) */}
                   {activeTab === 'enclosureColors' &&
-                    loopedColorItems.map((item) => {
+                    loopedEnclosureColorItems.map((item) => {
                       const distance = Math.abs(item.trackIndex - enclosureColorTrackIndex);
                       const isSelected = item.trackIndex === enclosureColorTrackIndex;
                       return (
@@ -1318,7 +1352,10 @@ export const CustomizerPage: React.FC<CustomizerPageProps> = ({
                               ? 'border-[1px] border-[#fff] ring-2 ring-[#D1453E] ring-offset-2 ring-offset-[#1B1D20] shadow-[0_0_14px_rgba(209,69,62,0.6)]'
                               : 'border-[1px] border-[#fff]/50 hover:border-white/80'
                               }`}
-                            style={{ backgroundColor: item.color.hex }}
+                            style={{
+                              background: item.color.patternCss || item.color.hex,
+                              backgroundColor: item.color.hex,
+                            }}
                           />
                           <div
                             className={`absolute -bottom-7 left-1/2 -translate-x-1/2 z-30 pointer-events-none whitespace-nowrap text-center transition-opacity duration-200 ${isSelected ? 'opacity-100' : 'opacity-0 select-none'
@@ -1733,7 +1770,7 @@ export const CustomizerPage: React.FC<CustomizerPageProps> = ({
             {/* ENCLOSURE COLORS TAB (Mobile): Horizontal Scroll Swatches */}
             {activeTab === 'enclosureColors' && (
               <div className="flex items-center gap-2 overflow-x-auto no-scrollbar py-1 px-1">
-                {colorOptions.map((color) => {
+                {enclosureColorOptions.map((color) => {
                   const isSelected = selectedEnclosureColor.id === color.id;
                   return (
                     <button
@@ -1741,13 +1778,14 @@ export const CustomizerPage: React.FC<CustomizerPageProps> = ({
                       type="button"
                       onClick={() => {
                         setSelectedEnclosureColor(color);
-                        const idx = colorOptions.findIndex((c) => c.id === color.id);
+                        activeTargetIdsRef.current.enclosureColor = color.id;
+                        const idx = enclosureColorOptions.findIndex((c) => c.id === color.id);
                         if (idx >= 0) {
-                          const newTrack = 2 * colorOptions.length + idx;
+                          const newTrack = 2 * enclosureColorOptions.length + idx;
                           activeEnclosureColorTrackIndexRef.current = newTrack;
                           setEnclosureColorTrackIndex(newTrack);
                         }
-                        sendEnclosureColorMessage(color.id, 'metallic', color.name);
+                        sendEnclosureColorMessage(color.id, 'metallic', color.name, brand.name);
                       }}
                       className={`relative flex flex-col items-center justify-between p-1.5 min-w-[70px] max-w-[75px] shrink-0 min-h-[85px] bg-[#212328] transition-all cursor-pointer ${isSelected
                         ? 'border border-[#D1453E] shadow-[0_0_12px_rgba(209,69,62,0.45)]'
@@ -1767,7 +1805,10 @@ export const CustomizerPage: React.FC<CustomizerPageProps> = ({
                       {/* Color Swatch */}
                       <div
                         className="w-8 h-8 rounded-xs my-1 shadow-inner border border-white/25"
-                        style={{ backgroundColor: color.hex }}
+                        style={{
+                          background: color.patternCss || color.hex,
+                          backgroundColor: color.hex,
+                        }}
                       />
 
                       {/* Label */}

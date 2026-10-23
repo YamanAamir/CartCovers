@@ -163,8 +163,34 @@ export function sendEnclosureMessage(enclosureId: string, _name?: string): void 
   emitUIInteraction({ cart: enclosureId });
 }
 
-export function sendEnclosureColorMessage(colorId: string, _finish?: string, _colorName?: string): void {
-  emitUIInteraction({ cart: colorId });
+export function sendEnclosureColorMessage(
+  colorId: string,
+  _finish?: string,
+  _colorName?: string,
+  cartName?: string
+): void {
+  let brandPrefix = 'Yamaha';
+  const rawCart =
+    cartName ||
+    (_finish && !['metallic', 'gloss', 'matte', 'canvas', 'pattern'].includes(_finish.toLowerCase())
+      ? _finish
+      : undefined);
+
+  if (rawCart) {
+    const lower = rawCart.toLowerCase();
+    if (lower.includes('yamaha')) brandPrefix = 'Yamaha';
+    else if (lower.includes('club')) brandPrefix = 'ClubCar';
+    else if (lower.includes('ezgo') || lower.includes('e-z-go')) brandPrefix = 'EZGO';
+    else brandPrefix = rawCart.replace(/\s+/g, '');
+  }
+
+  let finalId = colorId;
+  if (!colorId.includes('_Enclosure_')) {
+    const cleanSuffix = colorId.startsWith('_') ? colorId.slice(1) : colorId;
+    finalId = `${brandPrefix}_Enclosure_${cleanSuffix}`;
+  }
+
+  emitUIInteraction({ cart: finalId });
 }
 
 export function sendAccessoryMessage(accessories: string[]): void {
