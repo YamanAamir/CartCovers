@@ -142,35 +142,35 @@ export const BrandSelector: React.FC<BrandSelectorProps> = ({
 
   return (
     <main
-      className="relative flex-1 h-[calc(100vh-56px)] max-h-[calc(100vh-56px)] w-full flex flex-col items-center justify-between pt-2 pb-3 sm:pt-3 sm:pb-4 px-0 lg:px-8 box-border bg-cover bg-bottom bg-no-repeat overflow-hidden select-none"
+      className="relative flex-1 min-h-0 h-full w-full flex flex-col items-center justify-between pt-1 sm:pt-2 pb-2 sm:pb-4 px-0 lg:px-8 box-border bg-cover bg-bottom bg-no-repeat overflow-hidden select-none"
       style={{ backgroundImage: `url(${frontPageBg})` }}
     >
       {/* Mobile / Tablet View (< lg) */}
       <div
-        className="flex lg:hidden w-full h-full max-w-[500px] mx-auto flex-col items-center gap-5 justify-between py-1 select-none"
+        className="flex lg:hidden w-full h-full max-w-[500px] mx-auto flex-col items-center justify-between px-3 pt-1 pb-2 sm:pb-3 select-none overflow-y-auto no-scrollbar"
         onTouchStart={handleTouchStart}
         onTouchMove={handleTouchMove}
         onTouchEnd={handleTouchEnd}
       >
         {/* Mobile Hero Section */}
-        <section className="relative z-2 text-center shrink-0 w-full pt-1">
-          <div className="flex flex-col items-center mb-1 justify-center">
-            <span className="font-['Kdam_Thmor_Pro',sans-serif] text-[11px] sm:text-[12px] font-medium text-[#D1453E] tracking-[2.5px] uppercase">
+        <section className="relative z-2 text-center shrink-0 w-full pt-0.5">
+          <div className="flex flex-col items-center mb-0.5 justify-center">
+            <span className="font-['Kdam_Thmor_Pro',sans-serif] text-[10px] sm:text-[11px] font-medium text-[#D1453E] tracking-[2px] uppercase">
               START YOUR BUILD
             </span>
-            <div className="w-[30px] h-[2px] bg-[#D1453E] mt-1 rounded-full" aria-hidden="true" />
+            <div className="w-[28px] h-[2px] bg-[#D1453E] mt-0.5 rounded-full" aria-hidden="true" />
           </div>
 
-          <h1 className="font-['Kdam_Thmor_Pro',sans-serif] text-3xl sm:text-[38px] text-[#111418] tracking-tight my-1 leading-tight">
+          <h1 className="font-['Kdam_Thmor_Pro',sans-serif] text-[26px] sm:text-[32px] text-[#111418] tracking-tight my-0.5 leading-tight">
             Choose your cart brand
           </h1>
-          <p className="font-['Kdam_Thmor_Pro',sans-serif] text-xs text-[#4b525d] mt-3 font-normal tracking-wide px-4 max-w-[300px] mx-auto">
+          <p className="font-['Kdam_Thmor_Pro',sans-serif] text-[11px] sm:text-xs text-[#4b525d] mt-1 font-normal tracking-wide px-4 max-w-[300px] mx-auto">
             Select your brand to find the right enclosure for your cart.
           </p>
         </section>
 
         {/* Mobile Brand Tabs */}
-        <div className="w-full grid grid-cols-3 border-b border-[#c8c8cc] mt-2 sm:mt-3 shrink-0">
+        <div className="w-full grid grid-cols-3 border-b border-[#c8c8cc] mt-1.5 sm:mt-2.5 shrink-0">
           {BRAND_OPTIONS.map((brand) => {
             const isActive = activeMobileBrand.id === brand.id;
             return (
@@ -178,17 +178,17 @@ export const BrandSelector: React.FC<BrandSelectorProps> = ({
                 key={`mobile-tab-${brand.id}`}
                 type="button"
                 id={`mobile-tab-${brand.id}`}
-                className="relative flex items-center justify-center py-2 sm:py-2.5 px-2 cursor-pointer transition-all duration-150 focus:outline-hidden"
+                className="relative flex items-center justify-center py-1.5 sm:py-2.5 px-2 cursor-pointer transition-all duration-150 focus:outline-hidden"
                 onClick={() => setMobileActiveId(brand.id)}
               >
                 <img
                   src={brand.logo}
                   alt={brand.name}
                   className={`object-contain transition-all duration-200 ${brand.id === 'yamaha'
-                      ? 'max-h-[22px] sm:max-h-[26px] max-w-[95px]'
+                      ? 'max-h-[20px] sm:max-h-[26px] max-w-[95px]'
                       : brand.id === 'club-car'
-                        ? 'max-h-[22px] sm:max-h-[26px] max-w-[85px]'
-                        : 'max-h-[20px] sm:max-h-[24px] max-w-[85px]'
+                        ? 'max-h-[20px] sm:max-h-[26px] max-w-[85px]'
+                        : 'max-h-[18px] sm:max-h-[24px] max-w-[85px]'
                     } ${isActive ? 'opacity-100 scale-100' : 'opacity-40 hover:opacity-75 scale-95'}`}
                 />
                 {isActive && (
@@ -201,22 +201,22 @@ export const BrandSelector: React.FC<BrandSelectorProps> = ({
 
         {/* Mobile Cart Showcase Display */}
         <div
-          className="flex-1 w-full min-h-0 flex items-center justify-center py-2 px-3 relative cursor-pointer"
+          className="flex-1 w-full min-h-0 flex items-center justify-center py-1 px-2 relative cursor-pointer"
           onClick={() => handleSelect(activeMobileBrand)}
         >
           <img
             key={activeMobileBrand.id}
             src={activeMobileBrand.cartImage}
             alt={activeMobileBrand.altText}
-            className="w-auto max-w-full max-h-[280px] sm:max-h-[320px] object-contain select-none pointer-events-none drop-shadow-sm transition-all duration-300"
+            className="w-auto max-w-full max-h-full sm:max-h-[300px] object-contain select-none pointer-events-none drop-shadow-sm transition-all duration-300"
           />
         </div>
 
         {/* Mobile Action Button */}
-        <div className="w-full flex justify-center shrink-0 pb-2 sm:pb-3 px-4">
+        <div className="w-full flex justify-center shrink-0 pt-1 pb-1 sm:pb-2 px-3">
           <button
             type="button"
-            className="w-full max-w-[340px] h-12 bg-[#D1453E] hover:bg-[#b73028] active:bg-[#a32720] text-white rounded-[2px] font-['Kdam_Thmor_Pro',sans-serif] text-sm sm:text-base font-medium flex items-center justify-center gap-2.5 cursor-pointer shadow-md transition-all active:scale-98"
+            className="w-full max-w-[340px] h-11 sm:h-12 bg-[#D1453E] hover:bg-[#b73028] active:bg-[#a32720] text-white rounded-[2px] font-['Kdam_Thmor_Pro',sans-serif] text-sm sm:text-base font-medium flex items-center justify-center gap-2.5 cursor-pointer shadow-md transition-all active:scale-98"
             id={`btn-select-mobile-${activeMobileBrand.id}`}
             onClick={() => handleSelect(activeMobileBrand)}
           >
@@ -246,7 +246,7 @@ export const BrandSelector: React.FC<BrandSelectorProps> = ({
         </section>
 
         {/* 3 Brand Columns */}
-        <section className="relative z-2 w-full h-[510px] sm:h-[530px] md:h-[545px] lg:h-[60vh] flex flex-col mb-1 sm:mb-2" aria-label="Golf Cart Brands">
+        <section className="relative z-2 w-full flex-1 min-h-[460px] max-h-[620px] flex flex-col mb-1 sm:mb-2" aria-label="Golf Cart Brands">
           <div className="relative grid grid-cols-1 md:grid-cols-3 h-full bg-transparent w-full">
             {/* Fading Grid Borders Overlay */}
             <div

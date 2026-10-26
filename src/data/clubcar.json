@@ -16,122 +16,91 @@
   },
   "colors": [
     {
-      "id": "ClubCar_Black",
-      "name": "Black",
-      "hex": "#0A0A0C",
+      "id": "ClubCar_MatteBlueOnyx",
+      "name": "Matte Blue Onyx",
+      "hex": "#1E3048",
       "price": 0,
-      "finish": "gloss",
-      "cartTintFilter": "none"
+      "finish": "matte",
+      "cartTintFilter": "hue-rotate(205deg) saturate(1.15) brightness(0.92)"
     },
     {
-      "id": "ClubCar_BrightWhite",
-      "name": "Bright White",
-      "hex": "#F7F8FA",
+      "id": "ClubCar_MatteGlacierWhite",
+      "name": "Matte Glacier White",
+      "hex": "#F4F6F9",
       "price": 0,
-      "finish": "gloss",
+      "finish": "matte",
       "cartTintFilter": "brightness(1.22) contrast(0.95)"
     },
     {
-      "id": "ClubCar_Platinum",
-      "name": "Platinum",
-      "hex": "#B8BCC2",
-      "price": 0,
-      "finish": "metallic",
-      "cartTintFilter": "brightness(1.15) contrast(0.98)"
+      "id": "ClubCar_MatteGraphite",
+      "name": "Matte Graphite",
+      "hex": "#3E4348",
+      "price": 150,
+      "finish": "matte",
+      "cartTintFilter": "brightness(1.02) contrast(1.08)"
     },
     {
-      "id": "ClubCar_Sangria",
-      "name": "Burgundy",
-      "hex": "#581F21",
+      "id": "ClubCar_MetallicBlack",
+      "name": "Metallic Black",
+      "hex": "#121316",
+      "price": 0,
+      "finish": "metallic",
+      "cartTintFilter": "none"
+    },
+    {
+      "id": "ClubCar_MetallicCandyAppleRed",
+      "name": "Metallic Candy Apple Red",
+      "hex": "#A6192E",
       "price": 200,
       "finish": "metallic",
-      "cartTintFilter": "hue-rotate(335deg) saturate(1.3) brightness(0.92)"
+      "cartTintFilter": "hue-rotate(345deg) saturate(1.4) brightness(0.95)"
     },
     {
-      "id": "ClubCar_DarkGreen",
-      "name": "Forest Green",
-      "hex": "#1E2D27",
-      "price": 0,
-      "finish": "metallic",
-      "cartTintFilter": "hue-rotate(115deg) saturate(1.1) brightness(0.9)"
-    },
-    {
-      "id": "ClubCar_Beige",
-      "name": "Beige",
-      "hex": "#D3C7B3",
+      "id": "ClubCar_MetallicCashmere",
+      "name": "Metallic Cashmere",
+      "hex": "#D1C4B2",
       "price": 150,
       "finish": "metallic",
       "cartTintFilter": "sepia(0.4) brightness(1.1) contrast(0.95)"
     },
     {
-      "id": "ClubCar_MetallicSapphire",
-      "name": "Navy Blue",
-      "hex": "#1D2833",
-      "price": 180,
-      "finish": "metallic",
-      "cartTintFilter": "hue-rotate(205deg) saturate(1.15) brightness(0.95)"
-    },
-    {
-      "id": "ClubCar_MetallicGlacier",
-      "name": "Glacier Blue",
-      "hex": "#7D93A6",
-      "price": 180,
-      "finish": "metallic",
-      "cartTintFilter": "hue-rotate(190deg) saturate(0.95)"
-    },
-    {
-      "id": "ClubCar_Gunmetal",
-      "name": "Gunmetal",
-      "hex": "#373A40",
-      "price": 150,
-      "finish": "metallic",
-      "cartTintFilter": "brightness(1.05) contrast(1.1)"
-    },
-    {
-      "id": "ClubCar_Phantom",
-      "name": "Phantom",
-      "hex": "#17191D",
-      "price": 250,
-      "finish": "matte",
-      "cartTintFilter": "brightness(0.92) contrast(1.1)"
-    },
-    {
-      "id": "ClubCar_Bronze",
-      "name": "Bronze",
-      "hex": "#3F3C36",
+      "id": "ClubCar_MetallicGreen",
+      "name": "Metallic Green",
+      "hex": "#1E3F29",
       "price": 200,
       "finish": "metallic",
-      "cartTintFilter": "sepia(0.5) hue-rotate(20deg) brightness(0.95)"
+      "cartTintFilter": "hue-rotate(120deg) saturate(1.2) brightness(0.9)"
+    },
+    {
+      "id": "ClubCar_MetallicMidnightSilver",
+      "name": "Metallic Midnight Silver",
+      "hex": "#586069",
+      "price": 180,
+      "finish": "metallic",
+      "cartTintFilter": "brightness(1.1) contrast(1.02)"
     }
   ],
   "enclosures": [
     {
-      "id": "standard",
-      "name": "4-Passenger Touring Enclosure",
+      "id": "ClubCar_Precedent_Rail_Enclosure",
+      "name": "Club Car Precedent Rail Enclosure",
+      "brandTag": "CLUB CAR",
       "sides": "3 Sided",
-      "price": 899,
-      "description": "Durable weather-resistant marine vinyl with roll-up sides"
-    },
-    {
-      "id": "all-weather",
-      "name": "All-Weather Track Zippered Enclosure",
-      "sides": "4 Sided",
-      "price": 1299,
-      "description": "Heavy-duty 600D marine polyester with optical clear windows"
-    },
-    {
-      "id": "sunbrella",
-      "name": "Sunbrella Marine Canvas Enclosure",
-      "sides": "Full Enclosure",
-      "price": 1599,
-      "description": "Fade-resistant UV protected fabric with custom tight fit"
-    },
-    {
-      "id": "panoramic",
-      "name": "Panoramic Clear Vision Roll-Up",
-      "sides": "Panoramic 360",
-      "price": 1099,
-      "description": "Crystal-clear 360-degree all around enclosure system"
+      "price": 399,
+      "msrp": 399,
+      "imageKey": "clubcar_enclosure",
+      "description": "Side rails attach using factory mounting locations. Plastic rails, no corrosion. Easier to work with vs aluminum. Marine grade fabric and zippers for durability. Jam cleat bungee hooks provide snug and easy install. Side panels roll up into Zipper Storage Valance. Compatible with Club Pro Cabana. Easy Up Door feature allows quick and precise storage of side panels. Patented windshield extrusion system provides a tight seal on the sides of the windshield. Fits Precedent, Onward and Tempo models.",
+      "features": [
+        "Side rails attach using factory mounting locations",
+        "Plastic rails, no corrosion. Easier to work with vs aluminum",
+        "Marine grade fabric and zippers for durability",
+        "Jam cleat bungee hooks provide snug and easy install",
+        "Side panels roll up into Zipper Storage Valance",
+        "Compatible with Club Pro Cabana",
+        "Easy Up Door feature allows quick and precise storage of side panels",
+        "Patented windshield extrusion system provides a tight seal on the sides of the windshield",
+        "Fits Precedent, Onward and Tempo models"
+      ]
     }
   ],
   "seats": [
@@ -235,8 +204,8 @@
     }
   ],
   "defaults": {
-    "colorId": "ClubCar_Beige",
-    "enclosureId": "standard",
+    "colorId": "ClubCar_MatteGlacierWhite",
+    "enclosureId": null,
     "seatId": "camel-tan",
     "wheelId": "machined-black",
     "accessoryIds": ["rear-seat"],

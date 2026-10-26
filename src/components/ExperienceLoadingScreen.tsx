@@ -47,7 +47,7 @@ export const ExperienceLoadingScreen: React.FC<ExperienceLoadingScreenProps> = (
   return (
     <div
       className={`${
-        isOverlay ? 'fixed inset-0 z-[99999]' : 'relative min-h-screen w-full'
+        isOverlay ? 'fixed inset-0 z-[99999]' : 'relative min-h-full h-full w-full'
       } bg-white flex flex-col justify-between overflow-hidden select-none transition-opacity duration-600 ease-out ${
         isFadingOut ? 'opacity-0 pointer-events-none' : 'opacity-100'
       }`}
@@ -68,7 +68,6 @@ export const ExperienceLoadingScreen: React.FC<ExperienceLoadingScreenProps> = (
           )}
         </div>
 
-        {/* Mobile Header matching reference design (white background, red logo, 3D CONFIGURATOR) */}
         <div className="md:hidden w-full h-[52px] bg-white border-b border-[#e5e5e5] px-4 flex items-center justify-between z-50">
           <div className="flex items-center">
             <img
@@ -122,9 +121,6 @@ export const ExperienceLoadingScreen: React.FC<ExperienceLoadingScreenProps> = (
           </p>
         </div>
       </div>
-
-      {/* 3. Solid Black Footer Bar on Desktop only */}
-      <div className="hidden md:block w-full h-3 sm:h-4 bg-[#080808] shrink-0" />
     </div>
   );
 };

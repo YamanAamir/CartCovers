@@ -61,8 +61,11 @@ export interface CartEnclosureConfig {
   brandTag?: string;
   sides: string;
   price: number;
+  msrp?: number;
   imageKey?: string;
   description: string;
+  features?: string[];
+  salesSheetUrl?: string;
 }
 
 export interface CartSeatConfig {
@@ -114,7 +117,7 @@ export interface ModelConfig {
   accessories: CartAccessoryConfig[];
   defaults: {
     colorId: string;
-    enclosureId: string;
+    enclosureId?: string | null;
     seatId: string;
     wheelId: string;
     accessoryIds: string[];
@@ -137,6 +140,17 @@ export function getModelConfig(brandIdOrParam?: string | null): ModelConfig {
   return MODEL_CONFIGS['club-car'] || MODEL_CONFIGS['clubcar'] || (clubcarData as ModelConfig);
 }
 
-export { enclosuresData };
+import clubcarEnclosures from './enclosures/clubcar.json';
+import ezgoEnclosures from './enclosures/ezgo.json';
+import yamahaEnclosures from './enclosures/yamaha.json';
+
+export const enclosuresByBrand: Record<string, CartEnclosureConfig[]> = {
+  clubcar: clubcarEnclosures as CartEnclosureConfig[],
+  'club-car': clubcarEnclosures as CartEnclosureConfig[],
+  ezgo: ezgoEnclosures as CartEnclosureConfig[],
+  yamaha: yamahaEnclosures as CartEnclosureConfig[],
+};
+
+export { enclosuresData, clubcarEnclosures, ezgoEnclosures, yamahaEnclosures };
 
 export { yamahaData, ezgoData, clubcarData };

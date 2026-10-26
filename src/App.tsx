@@ -34,7 +34,7 @@ function App() {
   const isLoadingRoute = location.pathname === '/loading';
 
   return (
-    <div className="flex flex-col h-screen w-screen overflow-hidden bg-[#f6f5f3]">
+    <div className="flex flex-col h-full min-h-0 w-full overflow-hidden bg-[#f6f5f3]">
       {!isLoadingRoute && (
         <Header
           onSaveBuild={handleSaveBuild}

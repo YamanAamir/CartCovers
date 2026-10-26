@@ -130,32 +130,25 @@
   ],
   "enclosures": [
     {
-      "id": "standard",
-      "name": "4-Passenger Touring Enclosure",
+      "id": "3_sided_Enclosure_RXV",
+      "name": "3-Sided Enclosure RXV",
+      "brandTag": "E-Z-GO",
       "sides": "3 Sided",
-      "price": 899,
-      "description": "Durable weather-resistant marine vinyl with roll-up sides"
-    },
-    {
-      "id": "all-weather",
-      "name": "All-Weather Track Zippered Enclosure",
-      "sides": "4 Sided",
-      "price": 1299,
-      "description": "Heavy-duty 600D marine polyester with optical clear windows"
-    },
-    {
-      "id": "sunbrella",
-      "name": "Sunbrella Marine Canvas Enclosure",
-      "sides": "Full Enclosure",
-      "price": 1599,
-      "description": "Fade-resistant UV protected fabric with custom tight fit"
-    },
-    {
-      "id": "panoramic",
-      "name": "Panoramic Clear Vision Roll-Up",
-      "sides": "Panoramic 360",
-      "price": 1099,
-      "description": "Crystal-clear 360-degree all around enclosure system"
+      "price": 399,
+      "msrp": 399,
+      "imageKey": "ezgo_enclosure",
+      "description": "Designed specifically for the E-Z-GO RXV model (2006-Present). Patented extrusion system on front windshield ensures a tight and proper fit. Jam Cleat bungee hooks provide a snug fit to cart bottom. Cover disappears into Storage Boot when rolled up. Clear back panel provides weather protection while allowing access to sweater basket. Perfect companion to our Cabana Bag Cover. Made with Marine grade fabric and zippers for durability. Available in Beige, Black and Forest Green.",
+      "features": [
+        "Designed specifically for the E-Z-GO RXV model (2006-Present)",
+        "Patented extrusion system on front windshield ensures a tight and proper fit",
+        "“Jam Cleat” bungee hooks provide a snug fit to cart bottom",
+        "Cover disappears into “Storage Boot” when rolled up",
+        "Clear back panel provides weather protection while allowing access to sweater basket",
+        "Perfect companion to our Cabana Bag Cover",
+        "Made with Marine grade fabric and zippers for durability",
+        "Available in Beige, Black and Forest Green (Custom colors available, contact us for more info)"
+      ],
+      "salesSheetUrl": "https://clubpro.com/wp-content/uploads/club_pro_3_side_ezgo_rxv_121818.pdf"
     }
   ],
   "seats": [
@@ -260,7 +253,7 @@
   ],
   "defaults": {
     "colorId": "EZGO_Black",
-    "enclosureId": "standard",
+    "enclosureId": null,
     "seatId": "camel-tan",
     "wheelId": "machined-black",
     "accessoryIds": ["rear-seat"],
