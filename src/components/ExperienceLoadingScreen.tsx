@@ -18,7 +18,6 @@ export const ExperienceLoadingScreen: React.FC<ExperienceLoadingScreenProps> = (
   onComplete,
   duration = 16.5,
   isOverlay = true,
-  allowSkip = false,
 }) => {
   const [isFadingOut, setIsFadingOut] = useState(false);
   const [isUnmounted, setIsUnmounted] = useState(false);
@@ -34,38 +33,20 @@ export const ExperienceLoadingScreen: React.FC<ExperienceLoadingScreenProps> = (
     }, 400);
   };
 
-  const handleSkip = () => {
-    setIsFadingOut(true);
-    setTimeout(() => {
-      setIsUnmounted(true);
-      if (onComplete) onComplete();
-    }, 400);
-  };
 
   if (isUnmounted) return null;
 
   return (
     <div
-      className={`${
-        isOverlay ? 'fixed inset-0 z-[99999]' : 'relative min-h-full h-full w-full'
-      } bg-white flex flex-col justify-between overflow-hidden select-none transition-opacity duration-600 ease-out ${
-        isFadingOut ? 'opacity-0 pointer-events-none' : 'opacity-100'
-      }`}
+      className={`${isOverlay ? 'fixed inset-0 z-[99999]' : 'relative min-h-full h-full w-full'
+        } bg-white flex flex-col justify-between overflow-hidden select-none transition-opacity duration-600 ease-out ${isFadingOut ? 'opacity-0 pointer-events-none' : 'opacity-100'
+        }`}
     >
       {/* 1. Top Header */}
       <div className="w-full shrink-0 relative">
         {/* Desktop Header */}
         <div className="hidden md:block relative">
           <Header />
-          {allowSkip && (
-            <button
-              type="button"
-              onClick={handleSkip}
-              className="absolute top-2.5 right-4 z-[60] text-xs font-semibold text-white/90 hover:text-white uppercase tracking-wider px-3 py-1 bg-[#D1453E] hover:bg-[#b83b34] rounded cursor-pointer transition-all shadow-sm"
-            >
-              Skip
-            </button>
-          )}
         </div>
 
         <div className="md:hidden w-full h-[52px] bg-white border-b border-[#e5e5e5] px-4 flex items-center justify-between z-50">
@@ -76,26 +57,16 @@ export const ExperienceLoadingScreen: React.FC<ExperienceLoadingScreenProps> = (
               className="h-6 sm:h-7 w-auto object-contain block"
             />
           </div>
-          {allowSkip ? (
-            <button
-              type="button"
-              onClick={handleSkip}
-              className="text-xs font-semibold text-white uppercase tracking-wider px-3 py-1 bg-[#D1453E] hover:bg-[#b83b34] rounded cursor-pointer transition-all shadow-sm"
-            >
-              Skip
-            </button>
-          ) : (
-            <span className="text-[11px] sm:text-xs font-bold tracking-[0.22em] text-[#6B7280] uppercase select-none font-sans">
-              3D CONFIGURATOR
-            </span>
-          )}
+          <span className="text-[11px] sm:text-xs font-bold tracking-[0.22em] text-[#6B7280] uppercase select-none font-sans">
+            3D CONFIGURATOR
+          </span>
         </div>
       </div>
 
       {/* 2. Central Content Area */}
       <div className="w-full flex-1 flex flex-col items-center justify-center px-4 sm:px-8 md:px-14 max-w-6xl mx-auto py-2 sm:py-3">
         {/* PREPARING YOUR EXPERIENCE */}
-        <p className="text-xs sm:text-sm md:text-[14px] font-bold tracking-[0.25em] sm:tracking-[0.28em] text-[#D1453E] uppercase text-center font-sans mb-1 sm:mb-2 md:mb-3 max-w-[260px] sm:max-w-none leading-relaxed">
+        <p className="text-xs sm:text-sm md:text-[15px] font-bold tracking-[0.25em] sm:tracking-[0.28em] text-[#D1453E] uppercase text-center font-sans mb-1 sm:mb-2 md:mb-3 max-w-[260px] sm:max-w-none leading-relaxed">
           PREPARING YOUR EXPERIENCE
         </p>
 

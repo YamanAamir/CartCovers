@@ -159,22 +159,12 @@ export function sendInteriorMessage(interiorId: string, _interiorName?: string):
   emitUIInteraction({ cart: interiorId });
 }
 
-export function sendEnclosureMessage(enclosureId: string, _name?: string, cartName?: string): void {
-  let finalId = enclosureId;
-  const target = (cartName || _name || enclosureId).toLowerCase();
-  if (target.includes('club') || enclosureId === 'ClubCar_Precedent_Rail_Enclosure') {
-    finalId = 'ClubCar_Precedent_Rail_Enclosure';
-  } else if (target.includes('yamaha') || enclosureId === 'Yamaha_Rail_Enclosure') {
-    finalId = 'Yamaha_Rail_Enclosure';
-  } else if (
-    target.includes('ezgo') ||
-    target.includes('e-z-go') ||
-    target.includes('rxv') ||
-    enclosureId === '3_sided_Enclosure_RXV'
-  ) {
-    finalId = '3_sided_Enclosure_RXV';
+export function sendEnclosureMessage(enclosureId?: string | null, _name?: string, _cartName?: string): void {
+  if (!enclosureId || enclosureId.toLowerCase() === 'none') {
+    emitUIInteraction({ cart: 'None' });
+    return;
   }
-  emitUIInteraction({ cart: finalId });
+  emitUIInteraction({ cart: enclosureId });
 }
 
 export function sendEnclosureColorMessage(

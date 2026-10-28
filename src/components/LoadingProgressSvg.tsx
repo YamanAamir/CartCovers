@@ -168,7 +168,7 @@ export const LoadingProgressSvg = forwardRef<LoadingProgressSvgHandle, LoadingPr
               'transform',
               `translate(${pt.x}, ${pt.y}) rotate(${angleDeg})`
             );
-          } catch {}
+          } catch { }
         }
       }
 
@@ -230,7 +230,7 @@ export const LoadingProgressSvg = forwardRef<LoadingProgressSvgHandle, LoadingPr
               desktopMaskPathRef.current.style.strokeDashoffset = `${len}`;
             }
           }
-        } catch {}
+        } catch { }
       }
 
       // 2. Mobile init
@@ -244,7 +244,7 @@ export const LoadingProgressSvg = forwardRef<LoadingProgressSvgHandle, LoadingPr
               mobileStrokePathRef.current.style.strokeDashoffset = `${mLen}`;
             }
           }
-        } catch {}
+        } catch { }
       }
 
       applyProgress(progressObj.current.value);
@@ -323,7 +323,7 @@ export const LoadingProgressSvg = forwardRef<LoadingProgressSvgHandle, LoadingPr
            ========================================================================= */}
         <div className={activeIsMobile ? 'hidden' : 'hidden md:block w-full max-w-5xl mx-auto'}>
           <svg
-            viewBox="-75 -25 2280 290"
+            viewBox="-185 -135 2510 540"
             className="w-full h-auto overflow-visible select-none drop-shadow-sm"
             fill="none"
             xmlns="http://www.w3.org/2000/svg"
@@ -345,49 +345,178 @@ export const LoadingProgressSvg = forwardRef<LoadingProgressSvgHandle, LoadingPr
                 />
               </mask>
 
-              {/* Golf Cart Vector Symbol for Desktop */}
+              {/* Dotted Stipple Pattern for Desktop Sand Bunkers */}
+              <pattern
+                id="bunker-dots-desktop"
+                width="14"
+                height="14"
+                patternUnits="userSpaceOnUse"
+                patternTransform="rotate(18)"
+              >
+                <circle cx="3.5" cy="3.5" r="1.4" fill="#D5D8DC" />
+                <circle cx="10.5" cy="10.5" r="1.4" fill="#D5D8DC" />
+              </pattern>
+
+              {/* Reusable Top-Down Scalloped Tree Symbol (Desktop) */}
+              <g id="golf-tree-desktop">
+                <path
+                  d="M 0 -36 C 5 -36, 9 -33, 11 -29 C 15 -32, 21 -31, 25 -27 C 29 -23, 30 -17, 27 -13 C 32 -11, 35 -6, 35 0 C 35 6, 32 11, 27 13 C 30 17, 29 23, 25 27 C 21 31, 15 32, 11 29 C 9 33, 5 36, 0 36 C -5 36, -9 33, -11 29 C -15 32, -21 31, -25 27 C -29 23, -30 17, -27 13 C -32 11, -35 6, -35 0 C -35 -6, -32 -11, -27 -13 C -30 -17, -29 -23, -25 -27 C -21 -31, -15 -32, -11 -29 C -9 -33, -5 -36, 0 -36 Z"
+                  fill="#FFFFFF"
+                  stroke="#90949B"
+                  strokeWidth="3"
+                  strokeLinejoin="round"
+                />
+                <circle cx="0" cy="0" r="2.5" fill="#90949B" />
+              </g>
+
+              {/* Reusable Grass Tuft Symbol (Desktop) */}
+              <g id="golf-grass-desktop" stroke="#8C9097" strokeWidth="3" strokeLinecap="round">
+                <line x1="0" y1="2" x2="0" y2="-23" />
+                <line x1="-12" y1="1" x2="-20" y2="-14" />
+                <line x1="12" y1="1" x2="20" y2="-14" />
+              </g>
+
+              {/* Golf Cart Vector Symbol for Desktop (Matches reference screenshot with red bumpers & white roof) */}
               <g id="customizer-golf-cart-desktop">
                 <rect
-                  x="-40"
+                  x="-42"
                   y="-25"
-                  width="80"
+                  width="84"
                   height="50"
                   rx="12"
                   fill="#000000"
-                  opacity="0.25"
+                  opacity="0.2"
                   filter="blur(4px)"
                 />
-                {/* 4 Corner Tires */}
-                <rect x="-38" y="-30" width="20" height="10" rx="4" fill="#111317" stroke="#2a2e37" strokeWidth="1.6" />
-                <rect x="18" y="-30" width="20" height="10" rx="4" fill="#111317" stroke="#2a2e37" strokeWidth="1.6" />
-                <rect x="-38" y="20" width="20" height="10" rx="4" fill="#111317" stroke="#2a2e37" strokeWidth="1.6" />
-                <rect x="18" y="20" width="20" height="10" rx="4" fill="#111317" stroke="#2a2e37" strokeWidth="1.6" />
+                {/* Red Front & Rear Bumpers */}
+                <rect
+                  x="16"
+                  y="-20"
+                  width="24"
+                  height="40"
+                  rx="8"
+                  fill="#D2453E"
+                  stroke="#18181b"
+                  strokeWidth="2.6"
+                />
+                <rect
+                  x="-50"
+                  y="-20"
+                  width="24"
+                  height="40"
+                  rx="8"
+                  fill="#D2453E"
+                  stroke="#18181b"
+                  strokeWidth="2.6"
+                />
+                {/* 4 Corner Black Tires */}
+                <rect x="-32" y="-31" width="20" height="9" rx="4" fill="#111317" />
+                <rect x="12" y="-31" width="20" height="9" rx="4" fill="#111317" />
+                <rect x="-32" y="22" width="20" height="9" rx="4" fill="#111317" />
+                <rect x="12" y="22" width="20" height="9" rx="4" fill="#111317" />
 
-                {/* White Cart Body */}
-                <rect x="-40" y="-23" width="80" height="46" rx="10" fill="#FFFFFF" stroke="#18181b" strokeWidth="3.2" />
-
-                {/* Front Cowl / Hood Line */}
-                <line x1="25" y1="-20" x2="25" y2="20" stroke="#18181b" strokeWidth="2.5" />
-                {/* Front Bumper bar */}
-                <rect x="37" y="-11" width="5" height="22" rx="2" fill="#18181b" />
-
-                {/* Dual LED Headlights */}
-                <rect x="34" y="-18" width="4" height="6" rx="2" fill="#FEF08A" stroke="#EAB308" strokeWidth="0.8" />
-                <rect x="34" y="12" width="4" height="6" rx="2" fill="#FEF08A" stroke="#EAB308" strokeWidth="0.8" />
-
-                {/* Tinted Windshield Glass Bar */}
-                <rect x="7" y="-19" width="9" height="38" rx="3" fill="#94a3b8" stroke="#334155" strokeWidth="1.6" />
-
-                {/* Roof Canopy / Cockpit Area */}
-                <rect x="-25" y="-17" width="27" height="34" rx="4" fill="#f8fafc" stroke="#cbd5e1" strokeWidth="1.6" />
-
-                {/* Seat Divider / Armrest */}
-                <line x1="-24" y1="0" x2="-4" y2="0" stroke="#94a3b8" strokeWidth="2.5" />
-
-                {/* Rear Bag Well */}
-                <rect x="-43" y="-13" width="5" height="26" rx="2" fill="#18181b" />
+                {/* White Center Cart Body / Roof */}
+                <rect
+                  x="-39"
+                  y="-24"
+                  width="68"
+                  height="48"
+                  rx="8"
+                  fill="#FFFFFF"
+                  stroke="#18181b"
+                  strokeWidth="3"
+                />
+                {/* Subtle Inner Roof Frame Line */}
+                <rect
+                  x="-26"
+                  y="-17"
+                  width="52"
+                  height="34"
+                  rx="4"
+                  fill="#FFFFFF"
+                  stroke="#D4D4D8"
+                  strokeWidth="1.5"
+                />
               </g>
             </defs>
+
+            {/* ==================== GOLF COURSE FAIRWAY ENVIRONMENT (DESKTOP) ==================== */}
+            <g id="desktop-golf-environment" pointerEvents="none">
+              {/* Outer Fairway Boundary */}
+              <path
+                d="M -162 120 C -168 -20, -45 -98, 175 -112 C 395 -126, 560 -55, 755 8 C 915 58, 1045 52, 1215 -18 C 1385 -88, 1525 -132, 1735 -120 C 1945 -108, 2285 -25, 2295 145 C 2305 315, 2065 398, 1815 385 C 1565 372, 1355 310, 1085 315 C 815 320, 655 382, 415 368 C 175 354, -156 260, -162 120 Z"
+                fill="#FCFCFD"
+                stroke="#C6C8CC"
+                strokeWidth="3.2"
+              />
+              {/* Inner Parallel Fairway Contour Line */}
+              <path
+                d="M -140 120 C -145 -6, -32 -78, 178 -92 C 388 -106, 552 -36, 748 26 C 912 76, 1048 70, 1220 0 C 1392 -70, 1528 -112, 1732 -100 C 1936 -88, 2262 -10, 2272 145 C 2282 298, 2052 376, 1812 364 C 1572 352, 1355 290, 1085 295 C 815 300, 655 360, 418 346 C 182 332, -135 246, -140 120 Z"
+                fill="none"
+                stroke="#E4E6E9"
+                strokeWidth="2.2"
+              />
+
+              {/* Subtle Topographic Fairway Shading Patches */}
+
+
+              {/* Left Sand Bunker (Kidney Shape with Stipple Dots) */}
+              <path
+                d="M 255 152 C 298 106, 378 122, 428 168 C 472 208, 552 212, 566 264 C 578 308, 520 338, 456 322 C 382 304, 310 264, 265 222 C 230 190, 228 180, 255 152 Z"
+                fill="#F3F4F6"
+              />
+              <path
+                d="M 248 148 C 292 102, 372 118, 422 164 C 466 204, 546 208, 560 260 C 572 304, 514 334, 450 318 C 376 300, 304 260, 259 218 C 224 186, 222 176, 248 148 Z"
+                fill="url(#bunker-dots-desktop)"
+                stroke="#9CA0A8"
+                strokeWidth="2.8"
+              />
+
+              {/* Right Sand Bunker (Kidney Shape with Stipple Dots) */}
+              <path
+                d="M 1492 192 C 1532 150, 1608 164, 1656 204 C 1698 240, 1768 244, 1780 290 C 1790 328, 1736 354, 1678 340 C 1612 324, 1546 290, 1504 252 C 1472 222, 1468 210, 1492 192 Z"
+                fill="#F3F4F6"
+              />
+              <path
+                d="M 1485 188 C 1525 146, 1600 160, 1648 200 C 1692 236, 1760 240, 1772 286 C 1782 324, 1728 350, 1670 336 C 1605 320, 1540 286, 1498 248 C 1466 218, 1462 206, 1485 188 Z"
+                fill="url(#bunker-dots-desktop)"
+                stroke="#9CA0A8"
+                strokeWidth="2.8"
+              />
+
+              {/* Tree Cluster 1: Bottom-Left */}
+              <use href="#golf-tree-desktop" transform="translate(-88, 152) scale(1.15)" />
+              <use href="#golf-tree-desktop" transform="translate(-32, 202) scale(0.92)" />
+              <use href="#golf-tree-desktop" transform="translate(14, 238) scale(0.72)" />
+
+              {/* Tree Cluster 2: Top-Right */}
+              <use href="#golf-tree-desktop" transform="translate(1505, -22) scale(0.86)" />
+              <use href="#golf-tree-desktop" transform="translate(1572, -32) scale(1.2)" />
+              <use href="#golf-tree-desktop" transform="translate(1642, -62) scale(0.96)" />
+              <circle
+                cx="1584"
+                cy="-78"
+                r="9"
+                fill="#FFFFFF"
+                stroke="#90949B"
+                strokeWidth="2.8"
+              />
+
+              {/* Tree Cluster 3: Bottom-Right */}
+              <use href="#golf-tree-desktop" transform="translate(2068, 282) scale(1.1)" />
+              <use href="#golf-tree-desktop" transform="translate(2112, 224) scale(0.9)" />
+              <use href="#golf-tree-desktop" transform="translate(2168, 242) scale(0.98)" />
+
+              {/* Scattered Grass Tufts (8 locations matching reference image) */}
+              <use href="#golf-grass-desktop" transform="translate(232, -32)" />
+              <use href="#golf-grass-desktop" transform="translate(142, 176)" />
+              <use href="#golf-grass-desktop" transform="translate(658, 302)" />
+              <use href="#golf-grass-desktop" transform="translate(835, 96)" />
+              <use href="#golf-grass-desktop" transform="translate(1178, 260)" />
+              <use href="#golf-grass-desktop" transform="translate(1805, -34)" />
+              <use href="#golf-grass-desktop" transform="translate(1862, 268)" />
+              <use href="#golf-grass-desktop" transform="translate(2192, 156)" />
+            </g>
 
             {/* Hidden centerline path */}
             <path
@@ -421,8 +550,8 @@ export const LoadingProgressSvg = forwardRef<LoadingProgressSvgHandle, LoadingPr
               />
               <path
                 d="M112 55.5C112 86.1518 86.9279 111 56 111C25.0721 111 0 86.1518 0 55.5C0 24.8482 25.0721 0 56 0C86.9279 0 112 24.8482 112 55.5Z"
-                stroke="#D2453E"
-                strokeWidth="5.5"
+                stroke="#4B4E54"
+                strokeWidth="4"
                 fill="none"
               />
               <path
@@ -506,59 +635,166 @@ export const LoadingProgressSvg = forwardRef<LoadingProgressSvgHandle, LoadingPr
         </div>
 
         {/* =========================================================================
-            MOBILE SVG TRACK (Vertical S-Curve matching Image 3)
+            MOBILE SVG TRACK (Vertical S-Curve matching Image 2)
            ========================================================================= */}
         <div className={activeIsMobile ? 'block w-full max-w-[340px] xs:max-w-[360px] mx-auto' : 'block md:hidden w-full max-w-[340px] xs:max-w-[360px] mx-auto'}>
           <svg
-            viewBox="0 105 355 365"
+            viewBox="-15 55 405 435"
             className="w-full h-auto overflow-visible select-none"
             fill="none"
             xmlns="http://www.w3.org/2000/svg"
           >
             <defs>
+              {/* Dotted Stipple Pattern for Mobile Sand Bunker */}
+              <pattern
+                id="bunker-dots-mobile"
+                width="6"
+                height="6"
+                patternUnits="userSpaceOnUse"
+                patternTransform="rotate(20)"
+              >
+                <circle cx="1.5" cy="1.5" r="0.65" fill="#D1D5DB" />
+                <circle cx="4.5" cy="4.5" r="0.65" fill="#D1D5DB" />
+              </pattern>
+
+              {/* Reusable Top-Down Scalloped Tree Symbol (Mobile) */}
+              <g id="golf-tree-mobile">
+                <path
+                  d="M 0 -13 C 2 -13, 3.5 -12, 4.2 -10.5 C 5.8 -11.6, 8 -11.2, 9.4 -9.8 C 10.8 -8.4, 11.2 -6.2, 10 -4.8 C 11.8 -4, 13 -2.2, 13 0 C 13 2.2, 11.8 4, 10 4.8 C 11.2 6.2, 10.8 8.4, 9.4 9.8 C 8 11.2, 5.8 11.6, 4.2 10.5 C 3.5 12, 2 13, 0 13 C -2 13, -3.5 12, -4.2 10.5 C -5.8 11.6, -8 11.2, -9.4 9.8 C -10.8 8.4, -11.2 6.2, -10 4.8 C -11.8 4, -13 2.2, -13 0 C -13 -2.2, -11.8 -4, -10 -4.8 C -11.2 -6.2, -10.8 -8.4, -9.4 -9.8 C -8 -11.2, -5.8 -11.6, -4.2 -10.5 C -3.5 -12, -2 -13, 0 -13 Z"
+                  fill="#FFFFFF"
+                  stroke="#8C9097"
+                  strokeWidth="1.2"
+                  strokeLinejoin="round"
+                />
+                <circle cx="0" cy="0" r="1" fill="#8C9097" />
+              </g>
+
+              {/* Reusable Grass Tuft Symbol (Mobile) */}
+              <g id="golf-grass-mobile" stroke="#8C9097" strokeWidth="1.2" strokeLinecap="round">
+                <line x1="0" y1="1" x2="0" y2="-9" />
+                <line x1="-4.5" y1="0.5" x2="-7.5" y2="-5.5" />
+                <line x1="4.5" y1="0.5" x2="7.5" y2="-5.5" />
+              </g>
+
               {/* Golf Cart Vector Symbol for Mobile */}
               <g id="customizer-golf-cart-mobile">
                 <rect
-                  x="-40"
+                  x="-42"
                   y="-25"
-                  width="80"
+                  width="84"
                   height="50"
                   rx="12"
                   fill="#000000"
-                  opacity="0.25"
+                  opacity="0.2"
                   filter="blur(4px)"
                 />
-                {/* 4 Corner Tires */}
-                <rect x="-38" y="-30" width="20" height="10" rx="4" fill="#111317" stroke="#2a2e37" strokeWidth="1.6" />
-                <rect x="18" y="-30" width="20" height="10" rx="4" fill="#111317" stroke="#2a2e37" strokeWidth="1.6" />
-                <rect x="-38" y="20" width="20" height="10" rx="4" fill="#111317" stroke="#2a2e37" strokeWidth="1.6" />
-                <rect x="18" y="20" width="20" height="10" rx="4" fill="#111317" stroke="#2a2e37" strokeWidth="1.6" />
+                {/* Red Front & Rear Bumpers */}
+                <rect
+                  x="22"
+                  y="-20"
+                  width="24"
+                  height="40"
+                  rx="8"
+                  fill="#D2453E"
+                  stroke="#18181b"
+                  strokeWidth="2.6"
+                />
+                <rect
+                  x="-46"
+                  y="-20"
+                  width="24"
+                  height="40"
+                  rx="8"
+                  fill="#D2453E"
+                  stroke="#18181b"
+                  strokeWidth="2.6"
+                />
+                {/* 4 Corner Black Tires */}
+                <rect x="-32" y="-31" width="20" height="9" rx="4" fill="#111317" />
+                <rect x="12" y="-31" width="20" height="9" rx="4" fill="#111317" />
+                <rect x="-32" y="22" width="20" height="9" rx="4" fill="#111317" />
+                <rect x="12" y="22" width="20" height="9" rx="4" fill="#111317" />
 
-                {/* White Cart Body */}
-                <rect x="-40" y="-23" width="80" height="46" rx="10" fill="#FFFFFF" stroke="#18181b" strokeWidth="3.2" />
-
-                {/* Front Cowl / Hood Line */}
-                <line x1="25" y1="-20" x2="25" y2="20" stroke="#18181b" strokeWidth="2.5" />
-                {/* Front Bumper bar */}
-                <rect x="37" y="-11" width="5" height="22" rx="2" fill="#18181b" />
-
-                {/* Dual LED Headlights */}
-                <rect x="34" y="-18" width="4" height="6" rx="2" fill="#FEF08A" stroke="#EAB308" strokeWidth="0.8" />
-                <rect x="34" y="12" width="4" height="6" rx="2" fill="#FEF08A" stroke="#EAB308" strokeWidth="0.8" />
-
-                {/* Tinted Windshield Glass Bar */}
-                <rect x="7" y="-19" width="9" height="38" rx="3" fill="#94a3b8" stroke="#334155" strokeWidth="1.6" />
-
-                {/* Roof Canopy / Cockpit Area */}
-                <rect x="-25" y="-17" width="27" height="34" rx="4" fill="#f8fafc" stroke="#cbd5e1" strokeWidth="1.6" />
-
-                {/* Seat Divider / Armrest */}
-                <line x1="-24" y1="0" x2="-4" y2="0" stroke="#94a3b8" strokeWidth="2.5" />
-
-                {/* Rear Bag Well */}
-                <rect x="-43" y="-13" width="5" height="26" rx="2" fill="#18181b" />
+                {/* White Center Cart Body / Roof */}
+                <rect
+                  x="-34"
+                  y="-24"
+                  width="68"
+                  height="48"
+                  rx="8"
+                  fill="#FFFFFF"
+                  stroke="#18181b"
+                  strokeWidth="3"
+                />
+                <rect
+                  x="-26"
+                  y="-17"
+                  width="52"
+                  height="34"
+                  rx="4"
+                  fill="#FFFFFF"
+                  stroke="#D4D4D8"
+                  strokeWidth="1.5"
+                />
               </g>
             </defs>
+
+            {/* ==================== GOLF COURSE FAIRWAY ENVIRONMENT (MOBILE) ==================== */}
+            <g id="mobile-golf-environment" pointerEvents="none">
+              {/* Outer S-Shaped Fairway Boundary */}
+              <path
+                d="M -6 445 C -10 412, 16 392, 14 362 C 12 325, 16 286, 58 275 C 94 266, 118 292, 128 282 C 138 272, 108 242, 116 205 C 124 168, 175 162, 204 140 C 228 122, 224 85, 268 68 C 312 52, 372 72, 382 128 C 392 184, 342 222, 316 262 C 292 298, 294 345, 252 372 C 210 398, 152 388, 126 420 C 102 450, 92 478, 42 480 C -2 482, -2 478, -6 445 Z"
+                fill="#FCFCFD"
+                stroke="#C6C8CC"
+                strokeWidth="1.5"
+              />
+              {/* Inner Parallel Fairway Contour Line */}
+              <path
+                d="M 1 444 C -2 414, 23 394, 21 362 C 19 328, 24 293, 60 282 C 94 272, 120 300, 134 287 C 146 275, 116 242, 123 206 C 130 174, 180 168, 209 145 C 234 126, 230 91, 270 75 C 310 60, 365 78, 374 128 C 383 178, 335 216, 310 256 C 286 292, 287 338, 248 364 C 208 390, 148 380, 120 414 C 96 444, 86 470, 42 472 C 4 474, 4 470, 1 444 Z"
+                fill="none"
+                stroke="#E4E6E9"
+                strokeWidth="1.1"
+              />
+              {/* Tree Cluster 1: Top-Left of Green */}
+              <use href="#golf-tree-mobile" transform="translate(166, 340) scale(0.95)" />
+              <use href="#golf-tree-mobile" transform="translate(144, 315) scale(1.05)" />
+
+              <path
+                d="M 218 262 C 226 246, 248 250, 256 268 C 264 285, 276 296, 268 312 C 260 328, 240 324, 232 306 C 224 288, 210 278, 218 262 Z"
+                fill="url(#bunker-dots-mobile)"
+                stroke="#90949B"
+                strokeWidth="1.2"
+              />
+
+              {/* Tree Cluster 1: Top-Left of Green */}
+              <use href="#golf-tree-mobile" transform="translate(256, 115) scale(0.95)" />
+              <use href="#golf-tree-mobile" transform="translate(244, 135) scale(1.05)" />
+
+              {/* Tree Cluster 2: Mid-Right above Right Bunker */}
+              <use href="#golf-tree-mobile" transform="translate(258, 232) scale(0.95)" />
+              <use href="#golf-tree-mobile" transform="translate(274, 242) scale(0.95)" />
+
+              {/* Tree Cluster 3: Mid-Left Curve */}
+              <use href="#golf-tree-mobile" transform="translate(50, 304) scale(0.9)" />
+              <use href="#golf-tree-mobile" transform="translate(36, 322) scale(1.0)" />
+              <use href="#golf-tree-mobile" transform="translate(34, 342) scale(0.82)" />
+
+              {/* Tree Cluster 4: Bottom-Left by Start Marker */}
+              <use href="#golf-tree-mobile" transform="translate(95, 438) scale(0.9)" />
+              <use href="#golf-tree-mobile" transform="translate(82, 452) scale(0.98)" />
+
+              {/* Scattered Grass Tufts (10 locations matching mobile reference image) */}
+              <use href="#golf-grass-mobile" transform="translate(332, 84)" />
+              <use href="#golf-grass-mobile" transform="translate(356, 108)" />
+              <use href="#golf-grass-mobile" transform="translate(238, 165)" />
+              <use href="#golf-grass-mobile" transform="translate(342, 186)" />
+              <use href="#golf-grass-mobile" transform="translate(132, 254)" />
+              <use href="#golf-grass-mobile" transform="translate(268, 272)" />
+              <use href="#golf-grass-mobile" transform="translate(258, 336)" />
+              <use href="#golf-grass-mobile" transform="translate(82, 310)" />
+              <use href="#golf-grass-mobile" transform="translate(116, 392)" />
+              <use href="#golf-grass-mobile" transform="translate(28, 415)" />
+            </g>
 
             {/* Hidden centerline path for mobile length and tangent calculations */}
             <path
@@ -605,6 +841,18 @@ export const LoadingProgressSvg = forwardRef<LoadingProgressSvgHandle, LoadingPr
 
             {/* Mobile Finish Badge at top-right (313, 144) */}
             <g transform="translate(313, 144)">
+              {/* Red Golf Pin Flagstick above badge */}
+              {/* <path
+                d="M 0 -27 Q 1 -38 2 -50"
+                fill="none"
+                stroke="#4B5563"
+                strokeWidth="1.3"
+                strokeLinecap="round"
+              />
+              <path
+                d="M 2 -50 C 6 -51, 9 -47, 14 -46 C 9 -43, 6 -41, 1.5 -41 Z"
+                fill="#D2453E"
+              /> */}
               <circle
                 cx="0"
                 cy="0"

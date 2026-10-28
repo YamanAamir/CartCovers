@@ -1,16 +1,16 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none" stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-  <!-- Aerodynamic Front Cowl Hood -->
-  <path d="M12 44 L16 26 C17 22 21 20 25 20 L39 20 C43 20 47 22 48 26 L52 44 Z" />
-  <!-- Windshield Base Line -->
-  <path d="M20 24 L44 24" stroke-width="2" />
-  <!-- Dual LED Headlights -->
-  <path d="M16 35 L24 33 L23 38 L15 39 Z" fill="#FFFFFF" stroke="none" />
-  <path d="M48 35 L40 33 L41 38 L49 39 Z" fill="#FFFFFF" stroke="none" />
-  <!-- Sport Front Grille -->
-  <rect x="25" y="38" width="14" height="6" rx="1.5" stroke-width="2" />
-  <line x1="29.5" y1="38" x2="29.5" y2="44" stroke-width="1.5" />
-  <line x1="34.5" y1="38" x2="34.5" y2="44" stroke-width="1.5" />
-  <!-- Wide Fender Flare Spoilers -->
-  <path d="M8 46 L14 43 L15 48 Z" fill="#FFFFFF" stroke="none" />
-  <path d="M56 46 L50 43 L49 48 Z" fill="#FFFFFF" stroke="none" />
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none" stroke="#FFFFFF" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round">
+  <!-- Car Roof & Windshield -->
+  <path d="M16 30 L20 16 C20.8 14 22.5 13 25 13 H39 C41.5 13 43.2 14 44 16 L48 30" />
+  <!-- Side Mirrors -->
+  <path d="M16 26 H11" />
+  <path d="M48 26 H53" />
+  <!-- Main Front Body & Bumper -->
+  <path d="M13 30 H51 C53.2 30 55 31.8 55 34 V44 C55 45.7 53.7 47 52 47 H12 C10.3 47 9 45.7 9 44 V34 C9 31.8 10.8 30 13 30 Z" />
+  <!-- Left & Right Tires -->
+  <path d="M12 47 V52 C12 53.1 12.9 54 14 54 H18 C19.1 54 20 53.1 20 52 V47" />
+  <path d="M44 47 V52 C44 53.1 44.9 54 46 54 H50 C51.1 54 52 53.1 52 52 V47" />
+  <!-- Headlights & Center Grille -->
+  <path d="M15 37 L21 39" />
+  <path d="M49 37 L43 39" />
+  <line x1="27" y1="39" x2="37" y2="39" />
 </svg>

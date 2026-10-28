@@ -23,21 +23,40 @@ import ezgoEnclosureImg from '../assets/ezgo-enclosure.png';
 import yamahaEnclosureImg from '../assets/yamaha-enclosure.png';
 import enclosuresData from '../data/enclosures.json';
 import golfCourseBg from '../assets/golf-course-bg.jpg';
+import bgGrayImage from '../assets/bgGrayImage.png';
 
 // Tab icon assets matching reference design
-import tab01Img from '../assets/tab01.png';
-import tab02Img from '../assets/tab02.png';
 import tab03Img from '../assets/tab03.png';
 import tab04Img from '../assets/tab04.png';
-import tab05Img from '../assets/tab05.png';
+import tabCartColorImg from '../assets/tab_cart_color.svg';
+import tabEnclosuresImg from '../assets/tab_enclosures.svg';
+import tabSeatsImg from '../assets/tab_seats.svg';
+import tabWheelsImg from '../assets/tab_wheels.svg';
+import tabAudioImg from '../assets/tab_audio.svg';
 import tabEncloColorImg from '../assets/tab_enclo_color.svg';
 import tabLithiumImg from '../assets/tab_lithium.svg';
 import tabLiftKitImg from '../assets/tab_lift_kit.svg';
 import tabAcKitImg from '../assets/tab_ac_kit.svg';
 import tabBodyKitImg from '../assets/tab_body_kit.svg';
+import tabCablesImg from '../assets/tab_cables.svg';
+import tabChargersImg from '../assets/tab_chargers.svg';
 import CartIcon from '../assets/cartIcon.png';
 import EnvWhite from '../assets/EnvWhite.png';
 import StudioWhite from '../assets/StudioWhite.png';
+
+// Category Preview Images
+import cartColorsPreviewImg from '../assets/Cart_Colors.jpg';
+import enclosuresPreviewImg from '../assets/Enclosures.jpg';
+import enclosureColorsPreviewImg from '../assets/Enclosure_Colors.jpg';
+import wheelAndTiresImg from '../assets/wheel_and_tires.webp';
+import seatsImg from '../assets/Seats.webp';
+import audioImg from '../assets/Audio.webp';
+import lithiumBatteriesImg from '../assets/lithium_batteries.webp';
+import liftKitImg from '../assets/Lift_Kit.webp';
+import acKitsImg from '../assets/AC_Kits.webp';
+import bodyKitsImg from '../assets/Body_kits.webp';
+import cablesImg from '../assets/Cables.webp';
+import chargersImg from '../assets/Chargers.webp';
 
 import {
   ArrowLeft,
@@ -45,12 +64,11 @@ import {
   ChevronLeft,
   ChevronRight,
   Check,
-  Plus,
-  Lock,
   Volume2,
   Sparkles,
   Shield,
   Layers,
+  X,
 } from 'lucide-react';
 
 import {
@@ -103,6 +121,8 @@ export type TabType =
   | 'liftKits'
   | 'acKits'
   | 'bodyKits'
+  | 'cables'
+  | 'chargers'
   | 'color';
 
 export type ColorOption = CartColorConfig;
@@ -137,10 +157,10 @@ export const CustomizerPage: React.FC<CustomizerPageProps> = ({
   const navigate = useNavigate();
   const location = useLocation();
 
-  // Show 16-17s loading overlay when redirected from brand selector or if ?loading=true
+  // Show loading overlay on initial load / refresh and when redirected from brand selector (unless ?loading=false)
   const [showExperienceLoading, setShowExperienceLoading] = useState<boolean>(() => {
-    const state = location.state as { showExperienceLoading?: boolean } | null;
-    return state?.showExperienceLoading === true || searchParams.get('loading') === 'true';
+    if (searchParams.get('loading') === 'false') return false;
+    return true;
   });
 
   // Resolve cart brand/model from props or URL route/search parameters
@@ -267,7 +287,9 @@ export const CustomizerPage: React.FC<CustomizerPageProps> = ({
       config.enclosures && config.enclosures.length > 0
         ? (config.enclosures as EnclosureOption[])
         : (enclosuresData as unknown as EnclosureOption[]);
-    const defEnclosure: EnclosureOption | null = null;
+    const defEnclosure: EnclosureOption | null = config.defaults.enclosureId
+      ? (brandEnclosures.find((e) => e.id === config.defaults.enclosureId) || null)
+      : null;
     const encColors = config.enclosureColors || DEFAULT_ENCLOSURE_COLORS;
     const defEncColor = encColors[0];
     const defSeats = config.seats.find((s) => s.id === config.defaults.seatId) || config.seats[0];
@@ -349,28 +371,117 @@ export const CustomizerPage: React.FC<CustomizerPageProps> = ({
     }
   };
 
+  // Desktop Category drawer & Panel 1 state
+  const [isDetailDrawerOpen, setIsDetailDrawerOpen] = useState(false);
+  const [selectedOverlayCategory, setSelectedOverlayCategory] = useState<TabType | null>(null);
+  const [selectedLithiumBattery, setSelectedLithiumBattery] = useState('eco-70v');
+  const [selectedLiftKit, setSelectedLiftKit] = useState('lift-stock');
+  const [selectedAcKit, setSelectedAcKit] = useState('ac-standard');
+  const [selectedBodyKit, setSelectedBodyKit] = useState('body-oem');
+  const [selectedCables, setSelectedCables] = useState('cables-hd');
+  const [selectedCharger, setSelectedCharger] = useState('charger-onboard');
+
+  // Category card hover & sliding indicator tracking for Panel 1 (active only on hover)
+  const [hoveredTabId, setHoveredTabId] = useState<TabType | null>(null);
+  const [cardIndicatorStyle, setCardIndicatorStyle] = useState({ left: 0, width: 0, height: 0, opacity: 0 });
+  const hoverTimeoutRef = useRef<number | null>(null);
+
+  const handleCardMouseEnter = (tabId: TabType) => {
+    if (hoverTimeoutRef.current) {
+      clearTimeout(hoverTimeoutRef.current);
+      hoverTimeoutRef.current = null;
+    }
+    setHoveredTabId(tabId);
+  };
+
+  const handleCardMouseLeave = () => {
+    if (hoverTimeoutRef.current) {
+      clearTimeout(hoverTimeoutRef.current);
+    }
+    hoverTimeoutRef.current = window.setTimeout(() => {
+      setHoveredTabId(null);
+    }, 60);
+  };
+
+  const categorySliderRef = useRef<HTMLDivElement>(null);
+
+  const handlePrevCategoryScroll = () => {
+    if (categorySliderRef.current) {
+      categorySliderRef.current.scrollBy({ left: -260, behavior: 'smooth' });
+    }
+  };
+
+  const handleNextCategoryScroll = () => {
+    if (categorySliderRef.current) {
+      categorySliderRef.current.scrollBy({ left: 260, behavior: 'smooth' });
+    }
+  };
+
   // Tabs sliding indicator ref & state
   const tabsRef = useRef<HTMLDivElement>(null);
   const [tabIndicatorStyle, setTabIndicatorStyle] = useState({ left: 0, width: 0, opacity: 0 });
 
-  const tabsList: { id: TabType; label: string; iconSrc: string; disabled: boolean }[] = [
-    { id: 'cartColor', label: 'Cart Colors', iconSrc: tab02Img, disabled: false },
-    { id: 'enclosure', label: 'Enclosures', iconSrc: tab01Img, disabled: false },
-    { id: 'enclosureColors', label: 'Enclosure Colors', iconSrc: tabEncloColorImg, disabled: false },
-    { id: 'wheels', label: 'Wheels', iconSrc: tab04Img, disabled: true },
-    { id: 'seats', label: 'Seats', iconSrc: tab03Img, disabled: true },
-    { id: 'accessories', label: 'Accessories', iconSrc: tab05Img, disabled: true },
-    { id: 'lithiumBatteries', label: 'Lithium Batteries', iconSrc: tabLithiumImg, disabled: true },
-    { id: 'liftKits', label: 'Lift Kits', iconSrc: tabLiftKitImg, disabled: true },
-    { id: 'acKits', label: 'AC Kits', iconSrc: tabAcKitImg, disabled: true },
-    { id: 'bodyKits', label: 'Body Kits', iconSrc: tabBodyKitImg, disabled: true },
-  ];
+  const tabsList: {
+    id: TabType;
+    label: string;
+    iconSrc: string;
+    previewImg: string;
+    disabled: boolean;
+  }[] = [
+      { id: 'cartColor', label: 'Cart Colors', iconSrc: tabCartColorImg, previewImg: cartColorsPreviewImg, disabled: false },
+      { id: 'enclosure', label: 'Enclosures', iconSrc: tabEnclosuresImg, previewImg: enclosuresPreviewImg, disabled: false },
+      { id: 'enclosureColors', label: 'Enclosure Colors', iconSrc: tabEncloColorImg, previewImg: enclosureColorsPreviewImg, disabled: false },
+      { id: 'wheels', label: 'Wheels & Tires', iconSrc: tabWheelsImg, previewImg: wheelAndTiresImg, disabled: false },
+      { id: 'seats', label: 'Seats', iconSrc: tabSeatsImg, previewImg: seatsImg, disabled: false },
+      { id: 'accessories', label: 'Audio', iconSrc: tabAudioImg, previewImg: audioImg, disabled: false },
+      { id: 'lithiumBatteries', label: 'Lithium Batteries', iconSrc: tabLithiumImg, previewImg: lithiumBatteriesImg, disabled: false },
+      { id: 'liftKits', label: 'Lift Kits', iconSrc: tabLiftKitImg, previewImg: liftKitImg, disabled: false },
+      { id: 'acKits', label: 'AC Kits', iconSrc: tabAcKitImg, previewImg: acKitsImg, disabled: false },
+      { id: 'bodyKits', label: 'Body Kits', iconSrc: tabBodyKitImg, previewImg: bodyKitsImg, disabled: false },
+      { id: 'cables', label: 'Cables', iconSrc: tabCablesImg, previewImg: cablesImg, disabled: false },
+      { id: 'chargers', label: 'Chargers', iconSrc: tabChargersImg, previewImg: chargersImg, disabled: false },
+    ];
   // -------------------------------------------------------------------------
   useEffect(() => {
     sendStartupSequence(brand.name, selectedColor.id, undefined, 15000);
   }, [brand.name]);
 
-  // Update sliding red parallelogram indicator position whenever activeTab changes
+  // Update sliding red indicator for category cards (Panel 1) only when hovered
+  useEffect(() => {
+    const updateCardIndicator = () => {
+      if (!categorySliderRef.current || isDetailDrawerOpen) return;
+      if (!hoveredTabId) {
+        setCardIndicatorStyle((prev) => ({
+          ...prev,
+          opacity: 0,
+        }));
+        return;
+      }
+      const targetBtn = categorySliderRef.current.querySelector<HTMLElement>(`[data-cat-id="${hoveredTabId}"]`);
+      if (targetBtn) {
+        const targetBox = targetBtn.querySelector<HTMLElement>('[data-cat-box="true"]') || targetBtn;
+        setCardIndicatorStyle({
+          left: targetBtn.offsetLeft + targetBox.offsetLeft,
+          width: targetBox.offsetWidth,
+          height: targetBox.offsetHeight,
+          opacity: 1,
+        });
+      }
+    };
+
+    updateCardIndicator();
+    const rafId = requestAnimationFrame(updateCardIndicator);
+    const t1 = setTimeout(updateCardIndicator, 40);
+
+    window.addEventListener('resize', updateCardIndicator);
+    return () => {
+      cancelAnimationFrame(rafId);
+      clearTimeout(t1);
+      window.removeEventListener('resize', updateCardIndicator);
+    };
+  }, [hoveredTabId, isDetailDrawerOpen]);
+
+  // Update sliding red parallelogram indicator position whenever activeTab or drawer visibility changes
   useEffect(() => {
     const updateIndicator = () => {
       if (!tabsRef.current) return;
@@ -403,7 +514,7 @@ export const CustomizerPage: React.FC<CustomizerPageProps> = ({
       clearTimeout(t3);
       window.removeEventListener('resize', updateIndicator);
     };
-  }, [activeTab]);
+  }, [activeTab, isDetailDrawerOpen]);
 
   // Auto-center selected option when tab changes, option changes, or page loads
   useEffect(() => {
@@ -415,11 +526,34 @@ export const CustomizerPage: React.FC<CustomizerPageProps> = ({
       if (scrollAnimRef.current === null) {
         centerColorTrackIndex(activeEnclosureColorTrackIndexRef.current, true);
       }
+    } else if (activeTab === 'enclosure') {
+      if (colorSliderRef.current) {
+        if (scrollAnimRef.current) {
+          cancelAnimationFrame(scrollAnimRef.current);
+          scrollAnimRef.current = null;
+        }
+        targetScrollLeftRef.current = null;
+        if (selectedEnclosure) {
+          centerSelectedOption(selectedEnclosure.id, true);
+        } else {
+          colorSliderRef.current.scrollLeft = 0;
+        }
+      }
+      if (mobileSliderRef.current) {
+        if (selectedEnclosure) {
+          const activeEl = mobileSliderRef.current.querySelector<HTMLElement>('[data-active="true"]');
+          if (activeEl) {
+            activeEl.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
+          }
+        } else {
+          mobileSliderRef.current.scrollLeft = 0;
+        }
+      }
     } else {
       centerSelectedOption();
     }
 
-    if (mobileSliderRef.current) {
+    if (mobileSliderRef.current && activeTab !== 'enclosure') {
       const activeEl = mobileSliderRef.current.querySelector<HTMLElement>('[data-active="true"]');
       if (activeEl) {
         activeEl.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
@@ -427,6 +561,7 @@ export const CustomizerPage: React.FC<CustomizerPageProps> = ({
     }
   }, [
     activeTab,
+    isDetailDrawerOpen,
     selectedColor.id,
     selectedEnclosureColor.id,
     selectedEnclosure?.id,
@@ -448,33 +583,81 @@ export const CustomizerPage: React.FC<CustomizerPageProps> = ({
     };
     window.addEventListener('resize', handleResize);
     return () => window.removeEventListener('resize', handleResize);
-  }, [activeTab]);
+  }, [activeTab, isDetailDrawerOpen]);
 
   useEffect(() => {
+    if (!isDetailDrawerOpen) return;
     if (activeTab === 'cartColor' || activeTab === 'color') {
+      centerColorTrackIndex(activeColorTrackIndexRef.current, true);
       const raf = requestAnimationFrame(() => {
         centerColorTrackIndex(activeColorTrackIndexRef.current, true);
       });
-      const t = setTimeout(() => {
+      const t1 = setTimeout(() => {
         centerColorTrackIndex(activeColorTrackIndexRef.current, true);
-      }, 50);
+      }, 40);
+      const t2 = setTimeout(() => {
+        centerColorTrackIndex(activeColorTrackIndexRef.current, true);
+      }, 120);
+      return () => {
+        cancelAnimationFrame(raf);
+        clearTimeout(t1);
+        clearTimeout(t2);
+      };
+    } else if (activeTab === 'enclosureColors') {
+      centerColorTrackIndex(activeEnclosureColorTrackIndexRef.current, true);
+      const raf = requestAnimationFrame(() => {
+        centerColorTrackIndex(activeEnclosureColorTrackIndexRef.current, true);
+      });
+      const t1 = setTimeout(() => {
+        centerColorTrackIndex(activeEnclosureColorTrackIndexRef.current, true);
+      }, 40);
+      const t2 = setTimeout(() => {
+        centerColorTrackIndex(activeEnclosureColorTrackIndexRef.current, true);
+      }, 120);
+      return () => {
+        cancelAnimationFrame(raf);
+        clearTimeout(t1);
+        clearTimeout(t2);
+      };
+    } else if (activeTab === 'enclosure') {
+      const resetScroll = () => {
+        if (colorSliderRef.current) {
+          if (scrollAnimRef.current) {
+            cancelAnimationFrame(scrollAnimRef.current);
+            scrollAnimRef.current = null;
+          }
+          targetScrollLeftRef.current = null;
+          if (selectedEnclosure) {
+            centerSelectedOption(selectedEnclosure.id, true);
+          } else {
+            colorSliderRef.current.scrollLeft = 0;
+          }
+        }
+        if (mobileSliderRef.current && !selectedEnclosure) {
+          mobileSliderRef.current.scrollLeft = 0;
+        }
+      };
+      resetScroll();
+      const raf = requestAnimationFrame(resetScroll);
+      const t = setTimeout(resetScroll, 50);
       return () => {
         cancelAnimationFrame(raf);
         clearTimeout(t);
       };
-    } else if (activeTab === 'enclosureColors') {
+    } else {
+      centerSelectedOption(undefined, true);
       const raf = requestAnimationFrame(() => {
-        centerColorTrackIndex(activeEnclosureColorTrackIndexRef.current, true);
+        centerSelectedOption(undefined, true);
       });
       const t = setTimeout(() => {
-        centerColorTrackIndex(activeEnclosureColorTrackIndexRef.current, true);
+        centerSelectedOption(undefined, true);
       }, 50);
       return () => {
         cancelAnimationFrame(raf);
         clearTimeout(t);
       };
     }
-  }, [activeTab]);
+  }, [activeTab, isDetailDrawerOpen]);
 
   const getCarouselScale = (distance: number, isSelected: boolean) => {
     if (isSelected) return '1.14';
@@ -498,6 +681,21 @@ export const CustomizerPage: React.FC<CustomizerPageProps> = ({
 
   const handleSelectTab = (tabId: TabType) => {
     setActiveTab(tabId);
+    if (tabId === 'enclosure') {
+      if (colorSliderRef.current) {
+        if (scrollAnimRef.current) {
+          cancelAnimationFrame(scrollAnimRef.current);
+          scrollAnimRef.current = null;
+        }
+        targetScrollLeftRef.current = null;
+        if (!selectedEnclosure) {
+          colorSliderRef.current.scrollLeft = 0;
+        }
+      }
+      if (mobileSliderRef.current && !selectedEnclosure) {
+        mobileSliderRef.current.scrollLeft = 0;
+      }
+    }
   };
 
   const handleEnvToggle = (isEnvironment: boolean) => {
@@ -505,38 +703,35 @@ export const CustomizerPage: React.FC<CustomizerPageProps> = ({
     setSelectedOption(newEnv);
     try { sessionStorage.setItem('bean_env', newEnv); } catch { }
     sendMapMessage(isEnvironment ? 'GolfCourse' : 'Studio');
-
-    sendColorMessage(selectedColor.id, 'metallic', selectedColor.name);
-    if (selectedEnclosure) {
-      sendEnclosureMessage(selectedEnclosure.id, selectedEnclosure.name);
-      sendEnclosureColorMessage(selectedEnclosureColor.id, 'metallic', selectedEnclosureColor.name, brand.name);
-    }
   };
 
   const handleNextTab = () => {
-    // 1. Save all selected items to localStorage
-    const savedBuild = {
-      brand: brand.name,
-      sides: selectedEnclosure ? (selectedEnclosure.sides || selectedEnclosure.name) : 'None',
-      enclosure: selectedEnclosure ? selectedEnclosure.name : 'None',
-      enclosureId: selectedEnclosure ? selectedEnclosure.id : null,
-      enclosureColor: selectedEnclosure ? selectedEnclosureColor.name : 'None',
-      enclosureColorId: selectedEnclosure ? selectedEnclosureColor.id : null,
-      roof: selectedOption === 'studio' ? 'Studio' : 'Golf Course',
-      color: selectedColor.name,
-      colorId: selectedColor.id,
-      seats: selectedSeats.displayName || selectedSeats.name,
-      wheels: selectedWheel.displayName || selectedWheel.name,
-      totalPrice,
-      quantity: 1,
-      timestamp: Date.now(),
-    };
-    try {
-      localStorage.setItem('cart_build', JSON.stringify(savedBuild));
-    } catch { }
+    const currentIndex = tabsList.findIndex((t) => t.id === activeTab);
+    if (currentIndex < tabsList.length - 1) {
+      handleSelectTab(tabsList[currentIndex + 1].id);
+    } else {
+      const savedBuild = {
+        brand: brand.name,
+        sides: selectedEnclosure ? (selectedEnclosure.sides || selectedEnclosure.name) : 'None',
+        enclosure: selectedEnclosure ? selectedEnclosure.name : 'None',
+        enclosureId: selectedEnclosure ? selectedEnclosure.id : null,
+        enclosureColor: selectedEnclosure ? selectedEnclosureColor.name : 'None',
+        enclosureColorId: selectedEnclosure ? selectedEnclosureColor.id : null,
+        roof: selectedOption === 'studio' ? 'Studio' : 'Golf Course',
+        color: selectedColor.name,
+        colorId: selectedColor.id,
+        seats: selectedSeats.displayName || selectedSeats.name,
+        wheels: selectedWheel.displayName || selectedWheel.name,
+        totalPrice,
+        quantity: 1,
+        timestamp: Date.now(),
+      };
+      try {
+        localStorage.setItem('cart_build', JSON.stringify(savedBuild));
+      } catch { }
 
-    // 2. Open checkout / cart drawer directly
-    setIsCartDrawerOpen(true);
+      setIsCartDrawerOpen(true);
+    }
   };
 
   const smoothScrollTo = (
@@ -547,7 +742,6 @@ export const CustomizerPage: React.FC<CustomizerPageProps> = ({
     if (!colorSliderRef.current) return;
     const container = colorSliderRef.current;
 
-    // Prevent redundant animation restart if already gliding towards this target
     if (targetScrollLeftRef.current === targetLeft && scrollAnimRef.current !== null) {
       return;
     }
@@ -569,7 +763,6 @@ export const CustomizerPage: React.FC<CustomizerPageProps> = ({
 
     targetScrollLeftRef.current = targetLeft;
 
-    // Dynamic duration: snappy for 1-step, graceful for wide jumps / wrap-around
     const absDist = Math.abs(distance);
     const duration =
       customDuration ??
@@ -580,7 +773,6 @@ export const CustomizerPage: React.FC<CustomizerPageProps> = ({
       const elapsed = currentTime - startTime;
       const progress = Math.min(elapsed / duration, 1);
 
-      // Silky smooth S-curve (easeInOutCubic): zero initial shock, gentle landing
       const ease =
         progress < 0.5
           ? 4 * progress * progress * progress
@@ -640,7 +832,6 @@ export const CustomizerPage: React.FC<CustomizerPageProps> = ({
     const minCenter = 2 * N;
     const maxCenter = 3 * N - 1;
 
-    // If within center Set 2, no normalization needed
     if (currentTrackIdx >= minCenter && currentTrackIdx <= maxCenter) {
       return;
     }
@@ -654,7 +845,6 @@ export const CustomizerPage: React.FC<CustomizerPageProps> = ({
     if (currentEl && normalizedEl) {
       const offsetDiff = currentEl.offsetLeft - normalizedEl.offsetLeft;
 
-      // Instantaneous silent teleportation without any transition flash
       container.setAttribute('data-no-transition', 'true');
       container.scrollLeft -= offsetDiff;
       activeColorTrackIndexRef.current = normalizedTrackIdx;
@@ -703,9 +893,20 @@ export const CustomizerPage: React.FC<CustomizerPageProps> = ({
   const centerSelectedOption = (targetId?: string, immediate = false) => {
     if (!colorSliderRef.current) return;
     const container = colorSliderRef.current;
-    if (activeTab === 'enclosure' && container.scrollWidth <= container.clientWidth + 10) {
-      container.scrollLeft = 0;
-      return;
+    if (activeTab === 'enclosure') {
+      if (!selectedEnclosure && !targetId) {
+        if (scrollAnimRef.current) {
+          cancelAnimationFrame(scrollAnimRef.current);
+          scrollAnimRef.current = null;
+        }
+        targetScrollLeftRef.current = null;
+        container.scrollLeft = 0;
+        return;
+      }
+      if (container.scrollWidth <= container.clientWidth + 10) {
+        container.scrollLeft = 0;
+        return;
+      }
     }
     const selector = targetId ? `[data-item-id="${targetId}"]` : '[data-selected="true"]';
     const activeEl = container.querySelector<HTMLElement>(selector);
@@ -726,6 +927,13 @@ export const CustomizerPage: React.FC<CustomizerPageProps> = ({
       } else {
         smoothScrollTo(targetLeft);
       }
+    } else if (activeTab === 'enclosure') {
+      if (scrollAnimRef.current) {
+        cancelAnimationFrame(scrollAnimRef.current);
+        scrollAnimRef.current = null;
+      }
+      targetScrollLeftRef.current = null;
+      container.scrollLeft = 0;
     }
   };
 
@@ -739,10 +947,10 @@ export const CustomizerPage: React.FC<CustomizerPageProps> = ({
 
   const handlePrevOption = () => {
     if (activeTab === 'enclosure') {
-      if (!selectedEnclosure || enclosureOptions.length <= 1) return;
+      if (enclosureOptions.length <= 1 && selectedEnclosure) return;
       const currentId = activeTargetIdsRef.current.enclosure;
       const idx = enclosureOptions.findIndex((e) => e.id === currentId);
-      const prevIdx = idx >= 0 ? (idx - 1 + enclosureOptions.length) % enclosureOptions.length : 0;
+      const prevIdx = idx > 0 ? idx - 1 : (idx === 0 ? enclosureOptions.length - 1 : enclosureOptions.length - 1);
       const prev = enclosureOptions[prevIdx];
       activeTargetIdsRef.current.enclosure = prev.id;
       setSelectedEnclosure(prev);
@@ -806,7 +1014,7 @@ export const CustomizerPage: React.FC<CustomizerPageProps> = ({
 
   const handleNextOption = () => {
     if (activeTab === 'enclosure') {
-      if (!selectedEnclosure || enclosureOptions.length <= 1) return;
+      if (enclosureOptions.length <= 1 && selectedEnclosure) return;
       const currentId = activeTargetIdsRef.current.enclosure;
       const idx = enclosureOptions.findIndex((e) => e.id === currentId);
       const nextIdx = idx >= 0 ? (idx + 1) % enclosureOptions.length : 0;
@@ -910,9 +1118,7 @@ export const CustomizerPage: React.FC<CustomizerPageProps> = ({
       label: 'Sides',
       value: selectedEnclosure ? (selectedEnclosure.sides || selectedEnclosure.name) : 'None',
       onRemove: () => {
-        if (selectedEnclosure) {
-          sendEnclosureMessage(selectedEnclosure.id, selectedEnclosure.name);
-        }
+        sendEnclosureMessage('None');
         setSelectedEnclosure(null);
         activeTargetIdsRef.current.enclosure = '';
         showToast('Enclosure removed');
@@ -1048,7 +1254,7 @@ export const CustomizerPage: React.FC<CustomizerPageProps> = ({
       </div>
 
       {/* Sub-Header: Back to Carts + Add to Cart */}
-      <div className="absolute top-3 w-full h-[52px] flex items-center justify-between px-3 sm:px-6 z-30 pointer-events-auto">
+      <div className="absolute top-2 sm:top-4 w-full h-[44px] sm:h-[52px] flex items-center justify-between px-3 sm:px-6 z-30 pointer-events-auto">
         <div className="flex items-center gap-3">
           <button
             type="button"
@@ -1061,14 +1267,28 @@ export const CustomizerPage: React.FC<CustomizerPageProps> = ({
           </button>
         </div>
 
+        {/* Top-Right: Cart Calculated Price & View Your Cart Widget */}
         <button
           type="button"
-          onClick={() => setIsCartDrawerOpen(true)}
-          className="inline-flex items-center gap-1.5 sm:gap-2 bg-[#D1453E] hover:bg-[#b73028] text-white px-3 sm:px-5 py-1.5 sm:py-2 text-xs sm:text-sm tracking-wide transition-all duration-200 hover:shadow-md active:scale-98 cursor-pointer"
-          id="btn-add-to-cart"
+          id="btn-view-cart"
+          onClick={() => setIsCartDrawerOpen((prev) => !prev)}
+          title={isCartDrawerOpen ? 'Close cart' : 'View your cart'}
+          className="group inline-flex items-center justify-center px-2 sm:px-3 gap-2 sm:gap-4 py-1 sm:py-2 pointer-events-auto select-none bg-[#b73028] rounded-sm cursor-pointer"
         >
-          <img className='h-4 sm:h-[20px]' src={CartIcon} alt="" />
-          <span>Add to Cart</span>
+          <img
+            className="h-5 sm:h-7 w-auto object-contain shrink-0"
+            src={CartIcon}
+            alt="Cart"
+          />
+          <div
+            id="cart-calculated-price"
+            className="text-white flex flex-col items-end justify-center text-xs sm:text-base leading-tight font-['Kdam_Thmor_Pro']"
+          >
+            ${totalPrice.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+            <span className="text-[8.5px] sm:text-[9px] mt-0.5 sm:mt-1 underline uppercase font-['Kdam_Thmor_Pro'] text-white tracking-wide whitespace-nowrap leading-none">
+              view your cart
+            </span>
+          </div>
         </button>
       </div>
 
@@ -1098,587 +1318,1299 @@ export const CustomizerPage: React.FC<CustomizerPageProps> = ({
         </div>
       )} */}
 
-      {/* Floating Bottom Section (Environment Toggle directly on top of Customization Card) */}
-      <div className="absolute bottom-0 md:bottom-7 left-0 right-0 w-full px-0 md:px-6 z-30 pointer-events-none flex flex-col items-center md:items-start gap-1.5 md:gap-2.5">
-        {/* Environment Toggle (Studio / Golf Course) - Animated Segmented Slider */}
-
-
-        {/* Desktop Floating Customizer Bar (hidden on mobile, visible on md+) */}
-        <div className="hidden md:flex w-full px-4 sm:px-6 pointer-events-auto bg-[#2D2C2C] backdrop-blur-md border border-[#777777]/50 flex-col overflow-hidden">
-          {/* Top Tabs Bar - with overflow-x-auto */}
-          <div className="shrink-0 border-b border-[#777777]/50 flex items-center justify-between relative overflow-hidden h-[38px] gap-2">
-            <div
-              ref={tabsRef}
-              className="relative flex items-center gap-1 sm:gap-2 overflow-x-auto no-scrollbar flex-1 min-w-0 py-0.5 max-w-[75%] mask-[linear-gradient(to_left,transparent,#fff_50px,#fff_calc(100%-0px),transparent)]"
+      {/* FULL-AREA CATEGORY SELECTION OVERLAY ON IFRAME (Shown after loading / refresh when !isDetailDrawerOpen) */}
+      {!isDetailDrawerOpen && (
+        <div
+          id="category-selection-overlay"
+          className="absolute inset-0 z-40 flex flex-col justify-between bg-[#18191d] bg-cover bg-center bg-no-repeat px-3.5 sm:px-8 lg:px-12 py-3.5 sm:py-6 pointer-events-auto select-none overflow-hidden transition-opacity duration-300"
+          style={{
+            backgroundImage: `url(${bgGrayImage})`,
+          }}
+        >
+          {/* Top Section: Back to Brands + Centered Heading */}
+          <div className="relative w-full flex flex-col items-center pt-0.5 sm:pt-2 shrink-0">
+            <button
+              type="button"
+              onClick={onBack}
+              aria-label="Back to Brands"
+              className="absolute left-0 sm:left-2 top-1 sm:top-2 group inline-flex items-center gap-2 text-xs sm:text-sm md:text-base lg:text-[17px] text-white/90 hover:text-white transition-colors cursor-pointer font-['Kdam_Thmor_Pro']"
             >
-              {/* Animated Sliding Red Parallelogram Indicator */}
-              <div
-                className="absolute top-0 bottom-0 bg-[#D1453E] shadow-[0_4px_20px_rgba(209,69,62,0.65)] transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] pointer-events-none"
-                style={{
-                  left: `${tabIndicatorStyle.left}px`,
-                  width: `${tabIndicatorStyle.width}px`,
-                  opacity: tabIndicatorStyle.opacity,
-                  clipPath: 'polygon(12px 0%, 100% 0%, calc(100% - 12px) 100%, 0% 100%)',
-                }}
+              <ArrowLeft
+                className="w-5 h-5 sm:w-5 sm:h-5 text-[#D1453E] transition-transform duration-200 group-hover:-translate-x-1"
+                strokeWidth={2.2}
               />
+              <span className="hidden sm:inline tracking-wide">Back to Brands</span>
+            </button>
 
+            <div className="flex flex-col items-center text-center mt-4 sm:mt-3">
+              <span className="text-[#D1453E] text-[10px] sm:text-xs md:text-sm lg:text-[15px] font-['Kdam_Thmor_Pro'] uppercase tracking-[0.28em]">
+                EXPLORE YOUR OPTIONS
+              </span>
+              <div className="w-8 sm:w-10 h-[2px] bg-[#D1453E] mt-1 sm:mt-1.5 mb-1.5 sm:mb-2.5" />
+              <h1 className="text-white text-[26px] sm:text-4xl md:text-5xl lg:text-[52px] font-['Kdam_Thmor_Pro'] tracking-tight leading-none">
+                Choose your Category
+              </h1>
+              <p className="text-[#9ca3af] text-[11px] sm:text-sm md:text-[15px] lg:text-base mt-1.5 sm:mt-3 max-w-[270px] sm:max-w-xl tracking-wide">
+                Select a category to customize your golf cart and make it uniquely yours.
+              </p>
+            </div>
+          </div>
+
+          {/* MOBILE VIEW: 2-Column Vertical Scrollable Grid (Matches mobile reference screenshot) */}
+          <div className="flex-1 w-full overflow-y-auto no-scrollbar mt-3.5 pb-2 md:hidden">
+            <div className="grid grid-cols-2 gap-3">
               {tabsList.map((tab) => {
-                const isActive = activeTab === tab.id;
+                const isHighlighted = selectedOverlayCategory === tab.id;
                 return (
                   <button
-                    key={tab.id}
-                    data-tab-id={tab.id}
+                    key={`mob-cat-${tab.id}`}
                     type="button"
-                    disabled={tab.disabled}
                     onClick={() => {
                       if (tab.disabled) return;
-                      handleSelectTab(tab.id);
+                      if (selectedOverlayCategory === tab.id) {
+                        handleSelectTab(tab.id);
+                        setIsDetailDrawerOpen(true);
+                      } else {
+                        setSelectedOverlayCategory(tab.id);
+                        handleSelectTab(tab.id);
+                      }
                     }}
-                    className={`relative z-10 shrink-0 inline-flex items-center justify-center gap-2 px-3 sm:px-4 h-[38px] text-xs sm:text-[13px] tracking-wider uppercase transition-colors duration-200 whitespace-nowrap ${tab.disabled
-                      ? 'opacity-40 cursor-not-allowed text-[#777777]'
-                      : isActive
-                        ? 'text-white cursor-pointer'
-                        : 'text-[#8b919d] hover:text-white cursor-pointer'
-                      }`}
+                    className={`group relative w-full cursor-pointer select-none transition-transform duration-200 active:scale-[0.98] ${
+                      tab.disabled ? 'opacity-40 cursor-not-allowed' : ''
+                    }`}
                   >
-                    <img
-                      src={tab.iconSrc}
-                      alt={tab.label}
-                      className={`h-4 sm:h-[18px] w-auto max-w-[22px] object-contain transition-all duration-200 ${tab.disabled
-                        ? 'opacity-40 grayscale'
-                        : isActive
-                          ? 'brightness-100 opacity-100 filter drop-shadow-[0_1px_3px_rgba(0,0,0,0.4)]'
-                          : 'opacity-65 hover:opacity-100 brightness-90'
-                        }`}
-                    />
-                    <span>{tab.label}</span>
+                    {/* Chamfered Border Outer Wrapper */}
+                    <div
+                      className={`w-full h-[170px] sm:h-[200px] p-[1.5px] transition-colors duration-200 ${
+                        isHighlighted
+                          ? 'bg-[#D1453E] shadow-[0_6px_20px_rgba(209,69,62,0.35)]'
+                          : 'bg-[#646464]'
+                      }`}
+                      style={{
+                        clipPath:
+                          'polygon(14px 0, 100% 0, 100% calc(100% - 14px), calc(100% - 14px) 100%, 0 100%, 0 14px)',
+                      }}
+                    >
+                      {/* Inner Chamfered Card Content */}
+                      <div
+                        className="w-full h-full flex flex-col overflow-hidden bg-[#18191c]"
+                        style={{
+                          clipPath:
+                            'polygon(13px 0, 100% 0, 100% calc(100% - 13px), calc(100% - 13px) 100%, 0 100%, 0 13px)',
+                        }}
+                      >
+                        {/* Top Preview Image (68% height) */}
+                        <div className="h-[68%] w-full overflow-hidden bg-[#121316] relative">
+                          <img
+                            src={tab.previewImg || tab.iconSrc}
+                            alt={tab.label}
+                            className="w-full h-full object-cover object-center select-none pointer-events-none"
+                          />
+                        </div>
+
+                        {/* Bottom Horizontal Footer Row (32% height): [Icon] [Label] [Arrow] */}
+                        <div
+                          className={`h-[32%] w-full px-2.5 py-1.5 flex items-center justify-between gap-2 transition-colors duration-200 ${
+                            isHighlighted ? 'bg-[#D1453E]' : 'bg-[#222327]'
+                          }`}
+                        >
+                          <img
+                            src={tab.iconSrc}
+                            alt=""
+                            className="w-6 h-6 object-contain shrink-0 brightness-100"
+                          />
+                          <span className="flex-1 text-white text-[11px] sm:text-xs font-['Kdam_Thmor_Pro'] leading-tight text-left line-clamp-2">
+                            {tab.label}
+                          </span>
+                          <ArrowRight
+                            className={`w-4 h-4 shrink-0 transition-transform duration-200 ${
+                              isHighlighted ? 'text-white' : 'text-[#D1453E]'
+                            }`}
+                            strokeWidth={2.2}
+                          />
+                        </div>
+                      </div>
+                    </div>
                   </button>
                 );
               })}
             </div>
-            <div
-              id="tour-env-toggle"
-              className="pointer-events-auto select-none self-center md:self-end mb-1 md:mb-0 shrink-0"
+          </div>
+
+          {/* DESKTOP VIEW: Middle Section Horizontal Category Cards Carousel */}
+          <div className="relative hidden md:flex w-full items-center justify-between gap-2 sm:gap-4 my-auto py-2">
+            {/* Scroll Left Button */}
+            <button
+              type="button"
+              onClick={handlePrevCategoryScroll}
+              aria-label="Scroll categories left"
+              className=" absolute -left-10 w-8 h-8 sm:w-9 sm:h-9 bg-transparent text-white/80 hover:text-white flex items-center justify-center shrink-0 cursor-pointer transition-all active:scale-90 z-20"
             >
+              <ChevronLeft className="w-5 h-5 sm:w-6 sm:h-6 stroke-[2.5]" />
+            </button>
+
+            {/* Cards Track */}
+            <div
+              ref={categorySliderRef}
+              onMouseLeave={() => {
+                if (hoverTimeoutRef.current) clearTimeout(hoverTimeoutRef.current);
+                setHoveredTabId(null);
+              }}
+              className="flex-1 overflow-x-auto no-scrollbar scroll-smooth flex items-center gap-3.5 sm:gap-4 lg:gap-5 py-2 px-1"
+            >
+              {tabsList.map((tab) => {
+                const isHighlighted = selectedOverlayCategory === tab.id;
+                return (
+                  <button
+                    key={tab.id}
+                    id={`cat-card-${tab.id}`}
+                    data-cat-id={tab.id}
+                    type="button"
+                    onMouseEnter={() => handleCardMouseEnter(tab.id)}
+                    onMouseLeave={handleCardMouseLeave}
+                    onClick={() => {
+                      if (tab.disabled) return;
+                      setSelectedOverlayCategory(tab.id);
+                      handleSelectTab(tab.id);
+                    }}
+                    className={`group relative shrink-0 cursor-pointer select-none transition-transform duration-300 hover:-translate-y-1 ${tab.disabled ? 'opacity-40 cursor-not-allowed' : ''
+                      }`}
+                  >
+                    {/* Chamfered Border Outer Wrapper (Top-Left & Bottom-Right Chamfer) */}
+                    <div
+                      data-cat-box="true"
+                      className={`w-[165px] sm:w-[190px] lg:w-[245px] h-[250px] sm:h-[305px] lg:h-[435px] p-[1.5px] transition-colors duration-200 ${isHighlighted
+                        ? 'bg-[#D1453E] shadow-[0_10px_28px_rgba(209,69,62,0.3)]'
+                        : 'bg-[#646464] group-hover:bg-[#6b7080]'
+                        }`}
+                      style={{
+                        clipPath:
+                          'polygon(25px 0, 100% 0, 100% calc(100% - 25px), calc(100% - 25px) 100%, 0 100%, 0 25px)',
+                      }}
+                    >
+                      {/* Inner Chamfered Card Content */}
+                      <div
+                        className="w-full h-full flex flex-col overflow-hidden bg-[#18191c]"
+                        style={{
+                          clipPath:
+                            'polygon(25px 0, 100% 0, 100% calc(100% - 25px), calc(100% - 25px) 100%, 0 100%, 0 25px)',
+                        }}
+                      >
+                        {/* Top Preview Image (72% height) */}
+                        <div className="h-[72%] w-full overflow-hidden bg-[#121316] relative">
+                          <img
+                            src={tab.previewImg || tab.iconSrc}
+                            alt={tab.label}
+                            className="w-full h-full object-cover object-center select-none pointer-events-none transition-transform duration-500 group-hover:scale-105"
+                          />
+                        </div>
+
+                        {/* Bottom Footer Area (28% height) */}
+                        <div
+                          className={`h-[28%] w-full px-3.5 py-2.5 sm:px-4 sm:py-3.5 flex flex-col justify-between transition-colors duration-200 ${isHighlighted ? 'bg-[#D1453E]' : 'bg-[#222327]'
+                            }`}
+                        >
+                          <img
+                            src={tab.iconSrc}
+                            alt=""
+                            className="w-6 h-6 sm:w-7 sm:h-7 md:w-8 md:h-8 lg:w-9 lg:h-9 object-contain object-left shrink-0 brightness-100"
+                          />
+                          <div className="flex items-end justify-between gap-2 w-full mt-auto mb-2">
+                            <span className="text-white text-sm sm:text-base md:text-lg lg:text-xl font-['Kdam_Thmor_Pro'] leading-tight text-left line-clamp-2">
+                              {tab.label}
+                            </span>
+                            <ArrowRight
+                              className={`w-4 h-4 sm:w-5 sm:h-5 lg:w-6 lg:h-6 shrink-0 transition-transform duration-200 group-hover:translate-x-1 ${isHighlighted ? 'text-white' : 'text-[#D1453E]'
+                                }`}
+                              strokeWidth={2.2}
+                            />
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </button>
+                );
+              })}
+            </div>
+
+            {/* Scroll Right Button */}
+            <button
+              type="button"
+              onClick={handleNextCategoryScroll}
+              aria-label="Scroll categories right"
+              className="absolute -right-10 w-8 h-8 sm:w-9 sm:h-9 bg-transparent text-white/80 hover:text-white flex items-center justify-center shrink-0 cursor-pointer transition-all active:scale-90 z-20"
+            >
+              <ChevronRight className="w-5 h-5 sm:w-6 sm:h-6 stroke-[2.5]" />
+            </button>
+          </div>
+
+          {/* Bottom-Right Section: Skewed Next Button */}
+          <div className="w-full flex items-center justify-end shrink-0 pt-2 md:pt-0">
+            <button
+              type="button"
+              disabled={!selectedOverlayCategory}
+              onClick={() => {
+                if (!selectedOverlayCategory) return;
+                handleSelectTab(selectedOverlayCategory);
+                setIsDetailDrawerOpen(true);
+              }}
+              className={`group relative inline-flex items-center justify-center gap-3 text-white px-8 sm:px-14 py-2 sm:py-3 text-sm sm:text-base md:text-lg lg:text-xl font-['Kdam_Thmor_Pro'] tracking-wider transition-all duration-200 shadow-lg ${
+                selectedOverlayCategory
+                  ? 'bg-[#D1453E] hover:bg-[#b8312a] cursor-pointer active:scale-95'
+                  : 'bg-[#D1453E]/45 cursor-not-allowed opacity-60'
+              }`}
+              style={{
+                clipPath:
+                  'polygon(12px 0, 100% 0, 100% calc(100% - 12px), calc(100% - 12px) 100%, 0 100%, 0 12px)',
+              }}
+            >
+              <span>Next</span>
+              <ArrowRight
+                className="w-4 h-4 sm:w-5 sm:h-5 transition-transform duration-200 group-hover:translate-x-1"
+                strokeWidth={2.5}
+              />
+            </button>
+          </div>
+        </div>
+      )}
+
+      <div className="absolute bottom-0 md:bottom-7 left-0 right-0 w-full px-0 md:px-6 z-30 pointer-events-none flex flex-col items-center md:items-start gap-1.5 md:gap-2.5">
+        {/* DESKTOP PANEL 2: Detailed Options Drawer (Shown when isDetailDrawerOpen is true) */}
+        {isDetailDrawerOpen && (
+          <div className="hidden md:flex w-full px-4 sm:px-6 pointer-events-auto bg-[#2D2C2C] backdrop-blur-md flex-col overflow-hidden transition-all duration-300">
+            <div className="shrink-0 border-b border-[#777777]/50 flex items-center justify-between relative overflow-hidden h-[38px] gap-2">
               <div
-                className="relative flex items-center h-[29px] sm:h-[38px] min-w-[280px] sm:min-w-[310px] overflow-hidden"
-                role="group"
-                aria-label="Toggle Environment"
+                ref={tabsRef}
+                className="relative flex items-center gap-1 sm:gap-2 overflow-x-auto no-scrollbar flex-1 min-w-0 py-0.5 max-w-[70%] lg:max-w-[75%] mask-[linear-gradient(to_left,transparent,#fff_50px,#fff_calc(100%-0px),transparent)]"
               >
                 <div
-                  className={`absolute top-0 bottom-0 left-0 w-1/2 bg-[#D1453E] shadow-[0_4px_20px_rgba(209,69,62,0.65)] transition-transform duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] pointer-events-none ${selectedOption === 'environment' ? 'translate-x-full' : 'translate-x-0'
-                    }`}
+                  className="absolute top-0 bottom-0 bg-[#D1453E] shadow-[0_4px_20px_rgba(209,69,62,0.65)] transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] pointer-events-none"
                   style={{
+                    left: `${tabIndicatorStyle.left}px`,
+                    width: `${tabIndicatorStyle.width}px`,
+                    opacity: tabIndicatorStyle.opacity,
                     clipPath: 'polygon(12px 0%, 100% 0%, calc(100% - 12px) 100%, 0% 100%)',
                   }}
                 />
 
-                <button
-                  type="button"
-                  onClick={() => handleEnvToggle(false)}
-                  aria-pressed={selectedOption === 'studio'}
-                  className={`group relative z-10 w-1/2 h-full flex items-center justify-center gap-1.5 sm:gap-2 px-2.5 sm:px-3 cursor-pointer select-none transition-colors duration-200 active:scale-[0.98] ${selectedOption === 'studio' ? 'text-white' : 'text-[#8b919d] hover:text-white'
-                    }`}
-                >
-                  <img
-                    src={StudioWhite}
-                    alt="Studio"
-                    className={`w-4 h-4 sm:w-[18px] sm:h-[18px] object-contain shrink-0 transition-all duration-200 ${selectedOption === 'studio'
-                      ? 'brightness-100 opacity-100 filter drop-shadow-[0_1px_3px_rgba(0,0,0,0.4)]'
-                      : 'opacity-65 hover:opacity-100 brightness-90'
-                      }`}
-                  />
-                  <span className="text-xs uppercase sm:text-sm md:text-[12px] tracking-wide whitespace-nowrap">
-                    Studio
-                  </span>
-                </button>
+                {tabsList.map((tab) => {
+                  const isActive = activeTab === tab.id;
+                  return (
+                    <button
+                      key={tab.id}
+                      data-tab-id={tab.id}
+                      type="button"
+                      disabled={tab.disabled}
+                      onClick={() => {
+                        if (tab.disabled) return;
+                        handleSelectTab(tab.id);
+                      }}
+                      className={`relative z-10 shrink-0 inline-flex items-center justify-center gap-1.5 sm:gap-2 px-3 sm:px-4 h-[38px] text-xs sm:text-[13px] tracking-wider uppercase transition-colors duration-200 whitespace-nowrap ${tab.disabled
+                        ? 'opacity-40 cursor-not-allowed text-[#777777]'
+                        : isActive
+                          ? 'text-white cursor-pointer'
+                          : 'text-[#8b919d] hover:text-white cursor-pointer'
+                        }`}
+                    >
+                      <img
+                        src={tab.iconSrc}
+                        alt={tab.label}
+                        className={`h-4 sm:h-[18px] w-auto max-w-[22px] object-contain transition-all duration-200 ${tab.disabled
+                          ? 'opacity-40 grayscale'
+                          : isActive
+                            ? 'brightness-100 opacity-100 filter drop-shadow-[0_1px_3px_rgba(0,0,0,0.4)]'
+                            : 'opacity-65 hover:opacity-100 brightness-90'
+                          }`}
+                      />
+                      <span>{tab.label}</span>
+                    </button>
+                  );
+                })}
+              </div>
 
-                <button
-                  type="button"
-                  onClick={() => handleEnvToggle(true)}
-                  aria-pressed={selectedOption === 'environment'}
-                  className={`group relative z-10 w-1/2 h-full flex items-center justify-center gap-1.5 sm:gap-2 px-2.5 sm:px-3 cursor-pointer select-none transition-colors duration-200 active:scale-[0.98] ${selectedOption === 'environment' ? 'text-white' : 'text-[#8b919d] hover:text-white'
-                    }`}
+              {/* Right Side: Studio / Golf Course Toggle + Close Button */}
+              <div className="flex items-center gap-2 shrink-0 self-center md:self-end mb-1 md:mb-0 mr-7 sm:mr-9">
+                <div
+                  id="tour-env-toggle"
+                  className="pointer-events-auto select-none shrink-0"
                 >
-                  <img
-                    src={EnvWhite}
-                    alt="Golf Course"
-                    className={`w-4 h-4 sm:w-[18px] sm:h-[18px] object-contain shrink-0 transition-all duration-200 ${selectedOption === 'environment'
-                      ? 'brightness-100 opacity-100 filter drop-shadow-[0_1px_3px_rgba(0,0,0,0.4)]'
-                      : 'opacity-65 hover:opacity-100 brightness-90'
-                      }`}
-                  />
-                  <span className="text-xs uppercase sm:text-sm md:text-[12px] tracking-wide whitespace-nowrap">
-                    Golf Course
-                  </span>
-                </button>
+                  <div
+                    className="relative flex items-center h-[29px] sm:h-[38px] min-w-[260px] sm:min-w-[290px] overflow-hidden "
+                    role="group"
+                    aria-label="Toggle Environment"
+                  >
+                    <div
+                      className={`absolute top-0 bottom-0 left-0 w-1/2 bg-[#D1453E] shadow-[0_4px_20px_rgba(209,69,62,0.65)] transition-transform duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] pointer-events-none ${selectedOption === 'environment' ? 'translate-x-full' : 'translate-x-0'
+                        }`}
+                      style={{
+                        clipPath: 'polygon(12px 0%, 100% 0%, calc(100% - 12px) 100%, 0% 100%)',
+                      }}
+                    />
+
+                    <button
+                      type="button"
+                      onClick={() => handleEnvToggle(false)}
+                      aria-pressed={selectedOption === 'studio'}
+                      className={`group relative z-10 w-1/2 h-full flex items-center justify-center gap-1.5 sm:gap-2 px-2.5 sm:px-3 cursor-pointer select-none transition-colors duration-200 active:scale-[0.98] ${selectedOption === 'studio' ? 'text-white' : 'text-[#8b919d] hover:text-white'
+                        }`}
+                    >
+                      <img
+                        src={StudioWhite}
+                        alt="Studio"
+                        className={`w-4 h-4 sm:w-[18px] sm:h-[18px] object-contain shrink-0 transition-all duration-200 ${selectedOption === 'studio'
+                          ? 'brightness-100 opacity-100 filter drop-shadow-[0_1px_3px_rgba(0,0,0,0.4)]'
+                          : 'opacity-65 hover:opacity-100 brightness-90'
+                          }`}
+                      />
+                      <span className="text-xs uppercase sm:text-sm md:text-[12px] tracking-wide whitespace-nowrap">
+                        Studio
+                      </span>
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() => handleEnvToggle(true)}
+                      aria-pressed={selectedOption === 'environment'}
+                      className={`group relative z-10 w-1/2 h-full flex items-center justify-center gap-1.5 sm:gap-2 px-2.5 sm:px-3 cursor-pointer select-none transition-colors duration-200 active:scale-[0.98] ${selectedOption === 'environment' ? 'text-white' : 'text-[#8b919d] hover:text-white'
+                        }`}
+                    >
+                      <img
+                        src={EnvWhite}
+                        alt="Golf Course"
+                        className={`w-4 h-4 sm:w-[18px] sm:h-[18px] object-contain shrink-0 transition-all duration-200 ${selectedOption === 'environment'
+                          ? 'brightness-100 opacity-100 filter drop-shadow-[0_1px_3px_rgba(0,0,0,0.4)]'
+                          : 'opacity-65 hover:opacity-100 brightness-90'
+                          }`}
+                      />
+                      <span className="text-xs uppercase sm:text-sm md:text-[12px] tracking-wide whitespace-nowrap">
+                        Golf Course
+                      </span>
+                    </button>
+                  </div>
+                </div>
+
+                {/* Close Button: Returns to Categories Overview Panel */}
+
               </div>
             </div>
-          </div>
-
-          {/* Bottom Options & Slider Drawer */}
-          <div className="flex-1 h-[132px] sm:h-[142px] flex items-center justify-between py-2 gap-4">
-            {/* Active Tab Content Area with Carousel Navigation */}
-            <div className="relative flex-1 min-h-0 flex items-center gap-2 sm:gap-3 overflow-hidden w-full">
-              {/* Left Arrow Button */}
-              <button
-                type="button"
-                onClick={handlePrevOption}
-                aria-label="Previous option"
-                className="w-6 h-6 sm:w-8 sm:h-8 rounded-full bg-[#C6C6C7] hover:bg-white text-[#1B1D20] flex items-center justify-center shrink-0 shadow-md cursor-pointer transition-transform active:scale-90"
-              >
-                <ChevronLeft className="w-4 h-4 sm:w-5 sm:h-5 stroke-[2.5]" />
-              </button>
-
-              {/* Square Box Options Track covering full width */}
-              <div
-                ref={colorSliderRef}
-                className="flex-1 w-full flex items-center overflow-x-auto no-scrollbar overflow-y-hidden pt-3 pb-8"
-              >
-                <div
-                  className={`relative flex items-center min-w-max gap-4 sm:gap-6 ${activeTab === 'enclosure' ? 'w-full justify-center' : ''
-                    }`}
-                  style={
-                    activeTab === 'enclosure'
-                      ? {
-                        paddingLeft: '24px',
-                        paddingRight: '24px',
-                      }
-                      : {
-                        paddingLeft: 'max(32px, calc(50% - 37px))',
-                        paddingRight: 'max(32px, calc(50% - 37px))',
-                        // transform: 'skewX(-25deg)'
-                      }
-                  }
+            <div className="flex-1 h-[132px] sm:h-[142px] flex items-center justify-between py-2 gap-4">
+              <div className="relative flex-1 min-h-0 flex items-center gap-2 sm:gap-3 overflow-hidden w-full">
+                <button
+                  type="button"
+                  onClick={handlePrevOption}
+                  aria-label="Previous option"
+                  className="w-6 h-6 sm:w-8 sm:h-8 rounded-full bg-[#C6C6C7] hover:bg-white text-[#1B1D20] flex items-center justify-center shrink-0 shadow-md cursor-pointer transition-transform active:scale-90"
                 >
-                  {/* 1. CART COLOR TAB (First Tab) */}
-                  {(activeTab === 'cartColor' || activeTab === 'color') &&
-                    loopedColorItems.map((item) => {
-                      const distance = Math.abs(item.trackIndex - colorTrackIndex);
-                      const isSelected = item.trackIndex === colorTrackIndex;
-                      return (
-                        <div
-                          key={item.uniqueKey}
-                          data-track-index={item.trackIndex}
-                          data-item-id={item.color.id}
-                          data-selected={isSelected ? 'true' : 'false'}
-                          className="relative z-10 flex flex-col items-center shrink-0 origin-center transition-[transform,opacity] duration-200 ease-out will-change-transform"
-                          style={{
-                            transform: `scale(${getCarouselScale(distance, isSelected)})`,
-                            opacity: getCarouselOpacity(distance, isSelected),
-                            zIndex: isSelected ? 30 : Math.max(1, 20 - distance),
-                          }}
-                        >
-                          <button
-                            type="button"
-                            onClick={() => handleColorSwatchClick(item.trackIndex, item.color)}
-                            aria-label={`Select ${item.color.name}`}
-                            className={`w-[52px] h-[52px] sm:w-[74px] sm:h-[74px] cursor-pointer transition-[border-color,box-shadow,ring-color] duration-150 relative ${isSelected
-                              ? 'border-[1px] border-[#fff] ring-2 ring-[#D1453E] ring-offset-2 ring-offset-[#1B1D20] shadow-[0_0_14px_rgba(209,69,62,0.6)]'
-                              : 'border-[1px] border-[#fff]/50 hover:border-white/80'
-                              }`}
-                            style={{ backgroundColor: item.color.hex }}
-                          />
+                  <ChevronLeft className="w-4 h-4 sm:w-5 sm:h-5 stroke-[2.5]" />
+                </button>
+                <div
+                  ref={colorSliderRef}
+                  className="flex-1 w-full flex items-center overflow-x-auto no-scrollbar overflow-y-hidden pt-3 pb-8"
+                >
+                  <div
+                    className={`relative flex items-center min-w-max gap-4 sm:gap-6 ${activeTab === 'enclosure' && enclosureOptions.length <= 1 ? 'w-full justify-center' : 'justify-start'
+                      }`}
+                    style={
+                      activeTab === 'enclosure'
+                        ? {
+                          paddingLeft: '32px',
+                          paddingRight: '32px',
+                        }
+                        : {
+                          paddingLeft: 'max(32px, calc(50% - 37px))',
+                          paddingRight: 'max(32px, calc(50% - 37px))',
+                        }
+                    }
+                  >
+                    {(activeTab === 'cartColor' || activeTab === 'color') &&
+                      loopedColorItems.map((item) => {
+                        const distance = Math.abs(item.trackIndex - colorTrackIndex);
+                        const isSelected = item.trackIndex === colorTrackIndex;
+                        return (
                           <div
-                            className={`absolute -bottom-7 left-1/2 -translate-x-1/2 z-30 pointer-events-none whitespace-nowrap text-center transition-opacity duration-200 ${isSelected ? 'opacity-100' : 'opacity-0 select-none'
-                              }`}
+                            key={item.uniqueKey}
+                            data-track-index={item.trackIndex}
+                            data-item-id={item.color.id}
+                            data-selected={isSelected ? 'true' : 'false'}
+                            className="relative z-10 flex flex-col items-center shrink-0 origin-center transition-[transform,opacity] duration-200 ease-out will-change-transform"
+                            style={{
+                              transform: `scale(${getCarouselScale(distance, isSelected)})`,
+                              opacity: getCarouselOpacity(distance, isSelected),
+                              zIndex: isSelected ? 30 : Math.max(1, 20 - distance),
+                            }}
                           >
-                            <span className="text-white text-xs sm:text-[11px] tracking-wide drop-shadow-[0_2px_4px_rgba(0,0,0,0.9)]">
-                              {item.color.name}
-                            </span>
-                          </div>
-                        </div>
-                      );
-                    })}
-
-                  {/* 2. ENCLOSURE TAB (Second Tab) - Skewed Parallelogram Cards Matching Reference Design */}
-                  {activeTab === 'enclosure' &&
-                    enclosureOptions.map((enc) => {
-                      const isSelected = selectedEnclosure !== null && selectedEnclosure.id === enc.id;
-                      return (
-                        <div
-                          key={enc.id}
-                          data-item-id={enc.id}
-                          data-selected={isSelected ? 'true' : 'false'}
-                          onClick={() => {
-                            if (isSelected) {
-                              sendEnclosureMessage(enc.id, enc.name);
-                              setSelectedEnclosure(null);
-                              activeTargetIdsRef.current.enclosure = '';
-                            } else {
-                              activeTargetIdsRef.current.enclosure = enc.id;
-                              setSelectedEnclosure(enc);
-                              sendEnclosureMessage(enc.id, enc.name);
-                              centerSelectedOption(enc.id);
-                            }
-                          }}
-                          className={`group relative top-4 shrink-0 cursor-pointer select-none transition-all duration-300 ${isSelected
-                            ? 'z-20 '
-                            : 'z-10 '
-                            }`}
-                        >
-                          {/* Skewed Parallelogram Container */}
-                          <div
-                            className={`relative h-[88px] sm:h-[84px] w-[275px] sm:w-[280px] flex overflow-visible rounded-[2px] transition-all duration-300 ${isSelected
-                              ? 'border border-[#D1453E] bg-gradient-to-r from-[#D1453E] via-[#D84B44] to-[#B8312A]'
-                              : 'border border-[#444754] bg-gradient-to-r from-[#202227] via-[#272930] to-[#1E2024]'
-                              }`}
-                            style={{ transform: 'skewX(-20deg)' }}
-                          >
-                            {/* Left Image Section (~44% width) with overflow-hidden to clip unskewed image background cleanly */}
+                            <button
+                              type="button"
+                              onClick={() => handleColorSwatchClick(item.trackIndex, item.color)}
+                              aria-label={`Select ${item.color.name}`}
+                              className={`w-[52px] h-[52px] sm:w-[74px] sm:h-[74px] cursor-pointer transition-[border-color,box-shadow,ring-color] duration-150 relative ${isSelected
+                                ? 'border-[1px] border-[#fff] ring-2 ring-[#D1453E] ring-offset-2 ring-offset-[#1B1D20] shadow-[0_0_14px_rgba(209,69,62,0.6)]'
+                                : 'border-[1px] border-[#fff]/50 hover:border-white/80'
+                                }`}
+                              style={{ backgroundColor: item.color.hex }}
+                            />
                             <div
-                              className={`w-[44%] relative -top-3 sm:-top-2 -left-2 h-[calc(100%+12px)] sm:h-[calc(85%+14px)] z-20 flex items-center justify-center border-r overflow-hidden transition-all duration-300 ${isSelected
-                                ? 'bg-[#E2E4E9] border-r-[#26282E]'
-                                : 'bg-[#D5D7DC] border-r-[#383A43]'
+                              className={`absolute -bottom-7 left-1/2 -translate-x-1/2 z-30 pointer-events-none whitespace-nowrap text-center transition-opacity duration-200 ${isSelected ? 'opacity-100' : 'opacity-0 select-none'
                                 }`}
                             >
-                              <div className="w-full h-full flex items-center justify-center p-1 overflow-hidden">
-                                <img
-                                  src={ENCLOSURE_IMAGE_MAP[enc.imageKey || ''] || ENCLOSURE_IMAGE_MAP[enc.id] || cartEnclosureImg}
-                                  alt={enc.name}
-                                  className="w-full h-full object-contain mix-blend-multiply transition-transform duration-300 group-hover:scale-100"
-                                  style={{ transform: 'skewX(20deg) scale(0.92)' }}
-                                />
-                              </div>
+                              <span className="text-white text-xs sm:text-[11px] tracking-wide drop-shadow-[0_2px_4px_rgba(0,0,0,0.9)]">
+                                {item.color.name}
+                              </span>
                             </div>
-
-                            {/* Right Text Section (~56% width) */}
+                          </div>
+                        );
+                      })}
+                    {activeTab === 'enclosure' &&
+                      enclosureOptions.map((enc) => {
+                        const isSelected = selectedEnclosure !== null && selectedEnclosure.id === enc.id;
+                        return (
+                          <div
+                            key={enc.id}
+                            data-item-id={enc.id}
+                            data-selected={isSelected ? 'true' : 'false'}
+                            onClick={() => {
+                              if (isSelected) {
+                                sendEnclosureMessage('None');
+                                setSelectedEnclosure(null);
+                                activeTargetIdsRef.current.enclosure = '';
+                              } else {
+                                activeTargetIdsRef.current.enclosure = enc.id;
+                                setSelectedEnclosure(enc);
+                                sendEnclosureMessage(enc.id, enc.name);
+                                centerSelectedOption(enc.id);
+                              }
+                            }}
+                            className={`group relative top-4 shrink-0 cursor-pointer select-none transition-all duration-300 ${isSelected
+                              ? 'z-20 '
+                              : 'z-10 '
+                              }`}
+                          >
                             <div
-                              className={`w-[55%] h-full flex flex-col justify-between py-2 sm:py-2.5 px-3 sm:px-1.5 transition-colors duration-200 ${isSelected ? 'bg[#D1453E] border-b-[#D1453E]' : 'bg[#2E3036]'
+                              className={`relative h-[88px] sm:h-[84px] w-[275px] sm:w-[280px] flex overflow-visible rounded-[2px] transition-all duration-300 ${isSelected
+                                ? 'border border-[#D1453E] bg-gradient-to-r from-[#D1453E] via-[#D84B44] to-[#B8312A]'
+                                : 'border border-[#444754] bg-gradient-to-r from-[#202227] via-[#272930] to-[#1E2024]'
                                 }`}
-                              style={{ transform: 'skewX(-1deg)' }}
+                              style={{ transform: 'skewX(-20deg)' }}
                             >
                               <div
-                                className="flex flex-col justify-between h-full w-full"
+                                className={`w-[44%] relative -top-3 sm:-top-2 -left-2 h-[calc(100%+12px)] sm:h-[calc(85%+14px)] z-20 flex items-center justify-center border-r overflow-hidden transition-all duration-300 ${isSelected
+                                  ? 'bg-[#E2E4E9] border-r-[#26282E]'
+                                  : 'bg-[#D5D7DC] border-r-[#383A43]'
+                                  }`}
                               >
-                                {/* Subtitle / Brand Tag */}
-                                <div className="flex items-center justify-between" style={{ transform: 'skewX(11deg)' }}>
-                                  <span
-                                    className={`text-[10px] sm:text-[9px] mb-1 uppercase font-['Kdam_Thmor_Pro'] tracking-widest leading-none text-white/90`}
-                                  >
-                                    {enc.brandTag || brand.name.toUpperCase()}
-                                  </span>
+                                <div className="w-full h-full flex items-center justify-center p-1 overflow-hidden">
+                                  <img
+                                    src={ENCLOSURE_IMAGE_MAP[enc.imageKey || ''] || ENCLOSURE_IMAGE_MAP[enc.id] || cartEnclosureImg}
+                                    alt={enc.name}
+                                    className="w-full h-full object-contain mix-blend-multiply transition-transform duration-300 group-hover:scale-100"
+                                    style={{ transform: 'skewX(20deg) scale(0.92)' }}
+                                  />
                                 </div>
-
-                                {/* Title */}
-                                <span
-                                  style={{ transform: 'skewX(11deg)' }}
-                                  className="text-[13px] sm:text-[11px] font-['Kdam_Thmor_Pro'] text-white leading-tight line-clamp-2">
-                                  {enc.name}
-                                </span>
-
-                                {/* Price & Selection Badge */}
-                                <div className="flex items-center justify-between mt-auto pt-1" style={{ transform: 'skewX(11deg)' }}>
+                              </div>
+                              <div
+                                className={`w-[55%] h-full flex flex-col justify-between py-2 sm:py-2.5 px-3 sm:px-1.5 transition-colors duration-200 ${isSelected ? 'bg[#D1453E] border-b-[#D1453E]' : 'bg[#2E3036]'
+                                  }`}
+                                style={{ transform: 'skewX(-1deg)' }}
+                              >
+                                <div
+                                  className="flex flex-col justify-between h-full w-full"
+                                >
+                                  <div className="flex items-center justify-between" style={{ transform: 'skewX(11deg)' }}>
+                                    <span
+                                      className={`text-[10px] sm:text-[9px] mb-1 uppercase font-['Kdam_Thmor_Pro'] tracking-widest leading-none text-white/90`}
+                                    >
+                                      {enc.brandTag || brand.name.toUpperCase()}
+                                    </span>
+                                  </div>
                                   <span
-                                    className="text-[12px] sm:text-[11px] font-['Kdam_Thmor_Pro'] text-white leading-none">
-                                    ${enc.price.toFixed(2)}
+                                    style={{ transform: 'skewX(11deg)' }}
+                                    className="text-[13px] sm:text-[11px] font-['Kdam_Thmor_Pro'] text-white leading-tight line-clamp-2">
+                                    {enc.name}
                                   </span>
+                                  <div className="flex items-center justify-between mt-auto pt-1" style={{ transform: 'skewX(11deg)' }}>
+                                    <span
+                                      className="text-[12px] sm:text-[11px] font-['Kdam_Thmor_Pro'] text-white leading-none">
+                                      ${enc.price.toFixed(2)}
+                                    </span>
+                                  </div>
                                 </div>
                               </div>
                             </div>
                           </div>
-                        </div>
-                      );
-                    })}
-
-                  {/* 3. ENCLOSURE COLORS TAB (Third Tab) */}
-                  {activeTab === 'enclosureColors' &&
-                    loopedEnclosureColorItems.map((item) => {
-                      const distance = Math.abs(item.trackIndex - enclosureColorTrackIndex);
-                      const isSelected = item.trackIndex === enclosureColorTrackIndex;
-                      return (
-                        <div
-                          key={`enclosure-col-${item.uniqueKey}`}
-                          data-track-index={item.trackIndex}
-                          data-item-id={item.color.id}
-                          data-selected={isSelected ? 'true' : 'false'}
-                          className="relative z-10 flex flex-col items-center shrink-0 origin-center transition-[transform,opacity] duration-200 ease-out will-change-transform"
-                          style={{
-                            transform: `scale(${getCarouselScale(distance, isSelected)})`,
-                            opacity: getCarouselOpacity(distance, isSelected),
-                            zIndex: isSelected ? 30 : Math.max(1, 20 - distance),
-                          }}
-                        >
-                          <button
-                            type="button"
-                            onClick={() => handleEnclosureColorSwatchClick(item.trackIndex, item.color)}
-                            aria-label={`Select ${item.color.name}`}
-                            className={`w-[52px] h-[52px] sm:w-[74px] sm:h-[74px] cursor-pointer transition-[border-color,box-shadow,ring-color] duration-150 relative ${isSelected
-                              ? 'border-[1px] border-[#fff] ring-2 ring-[#D1453E] ring-offset-2 ring-offset-[#1B1D20] shadow-[0_0_14px_rgba(209,69,62,0.6)]'
-                              : 'border-[1px] border-[#fff]/50 hover:border-white/80'
-                              }`}
-                            style={{
-                              background: item.color.patternCss || item.color.hex,
-                              backgroundColor: item.color.hex,
-                            }}
-                          />
+                        );
+                      })}
+                    {activeTab === 'enclosureColors' &&
+                      loopedEnclosureColorItems.map((item) => {
+                        const distance = Math.abs(item.trackIndex - enclosureColorTrackIndex);
+                        const isSelected = item.trackIndex === enclosureColorTrackIndex;
+                        return (
                           <div
-                            className={`absolute -bottom-7 left-1/2 -translate-x-1/2 z-30 pointer-events-none whitespace-nowrap text-center transition-opacity duration-200 ${isSelected ? 'opacity-100' : 'opacity-0 select-none'
-                              }`}
-                          >
-                            <span className="text-white text-xs sm:text-[11px] font-semibold tracking-wide drop-shadow-[0_2px_4px_rgba(0,0,0,0.9)]">
-                              {item.color.name}
-                            </span>
-                          </div>
-                        </div>
-                      );
-                    })}
-
-                  {/* 3. SEATS TAB */}
-                  {activeTab === 'seats' &&
-                    seatOptions.map((seat, index) => {
-                      const selectedIndex = seatOptions.findIndex((s) => s.id === selectedSeats.id);
-                      const distance = Math.abs(index - selectedIndex);
-                      const isSelected = selectedSeats.id === seat.id;
-                      return (
-                        <div
-                          key={seat.id}
-                          data-item-id={seat.id}
-                          data-selected={isSelected ? 'true' : 'false'}
-                          className="relative z-10 flex flex-col items-center shrink-0 origin-center transition-[transform,opacity] duration-200 ease-out will-change-transform"
-                          style={{
-                            transform: `scale(${getCarouselScale(distance, isSelected)})`,
-                            opacity: getCarouselOpacity(distance, isSelected),
-                            zIndex: isSelected ? 30 : Math.max(1, 20 - distance),
-                          }}
-                        >
-                          <button
-                            type="button"
-                            onClick={() => {
-                              activeTargetIdsRef.current.seats = seat.id;
-                              setSelectedSeats(seat);
-                              sendInteriorMessage(seat.id, seat.name);
-                              centerSelectedOption(seat.id);
-                            }}
-                            aria-label={`Select ${seat.name}`}
-                            className={`w-[52px] h-[52px] sm:w-[74px] sm:h-[74px] cursor-pointer transition-[border-color,box-shadow,ring-color] duration-150 relative flex items-center justify-center overflow-hidden ${isSelected
-                              ? 'border-[1px] border-[#fff] ring-2 ring-[#D1453E] ring-offset-2 ring-offset-[#1B1D20] shadow-[0_0_14px_rgba(209,69,62,0.6)]'
-                              : 'border-[1px] border-[#fff]/40 hover:border-white/80'
-                              }`}
+                            key={`enclosure-col-${item.uniqueKey}`}
+                            data-track-index={item.trackIndex}
+                            data-item-id={item.color.id}
+                            data-selected={isSelected ? 'true' : 'false'}
+                            className="relative z-10 flex flex-col items-center shrink-0 origin-center transition-[transform,opacity] duration-200 ease-out will-change-transform"
                             style={{
-                              background:
-                                seat.id === 'crimson-black'
-                                  ? 'linear-gradient(135deg, #731f24 50%, #1c1c1e 50%)'
-                                  : seat.swatchHex,
+                              transform: `scale(${getCarouselScale(distance, isSelected)})`,
+                              opacity: getCarouselOpacity(distance, isSelected),
+                              zIndex: isSelected ? 30 : Math.max(1, 20 - distance),
                             }}
                           >
-                            <img
-                              src={tab03Img}
-                              alt=""
-                              className="w-5 h-5 sm:w-7 sm:h-7 object-contain opacity-40 filter brightness-150 drop-shadow pointer-events-none"
+                            <button
+                              type="button"
+                              onClick={() => handleEnclosureColorSwatchClick(item.trackIndex, item.color)}
+                              aria-label={`Select ${item.color.name}`}
+                              className={`w-[52px] h-[52px] sm:w-[74px] sm:h-[74px] cursor-pointer transition-[border-color,box-shadow,ring-color] duration-150 relative ${isSelected
+                                ? 'border-[1px] border-[#fff] ring-2 ring-[#D1453E] ring-offset-2 ring-offset-[#1B1D20] shadow-[0_0_14px_rgba(209,69,62,0.6)]'
+                                : 'border-[1px] border-[#fff]/50 hover:border-white/80'
+                                }`}
+                              style={{
+                                background: item.color.patternCss || item.color.hex,
+                                backgroundColor: item.color.hex,
+                              }}
                             />
-                            {seat.price > 0 && (
-                              <span className="absolute bottom-1 right-1 text-[8px] sm:text-[9px] font-bold px-1 rounded-xs bg-black/85 text-[#D1453E] leading-tight">
-                                +${seat.price}
-                              </span>
-                            )}
-                          </button>
-                          <div
-                            className={`absolute -bottom-7 left-1/2 -translate-x-1/2 z-30 pointer-events-none whitespace-nowrap text-center transition-opacity duration-200 ${isSelected ? 'opacity-100' : 'opacity-0 select-none'
-                              }`}
-                          >
-                            <span className="text-white text-xs sm:text-[11px] tracking-wide drop-shadow-[0_2px_4px_rgba(0,0,0,0.9)]">
-                              {seat.name} {seat.price > 0 ? `(+${seat.price})` : '(Included)'}
-                            </span>
-                          </div>
-                        </div>
-                      );
-                    })}
-
-                  {/* 4. WHEELS TAB */}
-                  {activeTab === 'wheels' &&
-                    wheelOptions.map((wh, index) => {
-                      const selectedIndex = wheelOptions.findIndex((w) => w.id === selectedWheel.id);
-                      const distance = Math.abs(index - selectedIndex);
-                      const isSelected = selectedWheel.id === wh.id;
-                      return (
-                        <div
-                          key={wh.id}
-                          data-item-id={wh.id}
-                          data-selected={isSelected ? 'true' : 'false'}
-                          className="relative z-10 flex flex-col items-center shrink-0 origin-center transition-[transform,opacity] duration-200 ease-out will-change-transform"
-                          style={{
-                            transform: `scale(${getCarouselScale(distance, isSelected)})`,
-                            opacity: getCarouselOpacity(distance, isSelected),
-                            zIndex: isSelected ? 30 : Math.max(1, 20 - distance),
-                          }}
-                        >
-                          <button
-                            type="button"
-                            onClick={() => {
-                              activeTargetIdsRef.current.wheels = wh.id;
-                              setSelectedWheel(wh);
-                              sendRimMessage(wh.id, wh.name);
-                              centerSelectedOption(wh.id);
-                            }}
-                            aria-label={`Select ${wh.name}`}
-                            className={`w-[52px] h-[52px] sm:w-[74px] sm:h-[74px] cursor-pointer transition-[border-color,box-shadow,ring-color] duration-150 relative bg-[#181a1f] flex items-center justify-center overflow-hidden ${isSelected
-                              ? 'border-[1px] border-[#fff] ring-2 ring-[#D1453E] ring-offset-2 ring-offset-[#1B1D20] shadow-[0_0_14px_rgba(209,69,62,0.6)]'
-                              : 'border-[1px] border-[#fff]/40 hover:border-white/80'
-                              }`}
-                          >
                             <div
-                              className="w-7 h-7 sm:w-10 sm:h-10 rounded-full border border-white/30 flex items-center justify-center shadow-inner"
-                              style={{ backgroundColor: wh.swatchHex }}
+                              className={`absolute -bottom-7 left-1/2 -translate-x-1/2 z-30 pointer-events-none whitespace-nowrap text-center transition-opacity duration-200 ${isSelected ? 'opacity-100' : 'opacity-0 select-none'
+                                }`}
+                            >
+                              <span className="text-white text-xs sm:text-[11px] font-semibold tracking-wide drop-shadow-[0_2px_4px_rgba(0,0,0,0.9)]">
+                                {item.color.name}
+                              </span>
+                            </div>
+                          </div>
+                        );
+                      })}
+                    {activeTab === 'seats' &&
+                      seatOptions.map((seat, index) => {
+                        const selectedIndex = seatOptions.findIndex((s) => s.id === selectedSeats.id);
+                        const distance = Math.abs(index - selectedIndex);
+                        const isSelected = selectedSeats.id === seat.id;
+                        return (
+                          <div
+                            key={seat.id}
+                            data-item-id={seat.id}
+                            data-selected={isSelected ? 'true' : 'false'}
+                            className="relative z-10 flex flex-col items-center shrink-0 origin-center transition-[transform,opacity] duration-200 ease-out will-change-transform"
+                            style={{
+                              transform: `scale(${getCarouselScale(distance, isSelected)})`,
+                              opacity: getCarouselOpacity(distance, isSelected),
+                              zIndex: isSelected ? 30 : Math.max(1, 20 - distance),
+                            }}
+                          >
+                            <button
+                              type="button"
+                              onClick={() => {
+                                activeTargetIdsRef.current.seats = seat.id;
+                                setSelectedSeats(seat);
+                                sendInteriorMessage(seat.id, seat.name);
+                                centerSelectedOption(seat.id);
+                              }}
+                              aria-label={`Select ${seat.name}`}
+                              className={`w-[52px] h-[52px] sm:w-[74px] sm:h-[74px] cursor-pointer transition-[border-color,box-shadow,ring-color] duration-150 relative flex items-center justify-center overflow-hidden ${isSelected
+                                ? 'border-[1px] border-[#fff] ring-2 ring-[#D1453E] ring-offset-2 ring-offset-[#1B1D20] shadow-[0_0_14px_rgba(209,69,62,0.6)]'
+                                : 'border-[1px] border-[#fff]/40 hover:border-white/80'
+                                }`}
+                              style={{
+                                background:
+                                  seat.id === 'crimson-black'
+                                    ? 'linear-gradient(135deg, #731f24 50%, #1c1c1e 50%)'
+                                    : seat.swatchHex,
+                              }}
                             >
                               <img
-                                src={tab04Img}
+                                src={tab03Img}
                                 alt=""
-                                className="w-4 h-4 sm:w-6 sm:h-6 object-contain filter invert opacity-90"
+                                className="w-5 h-5 sm:w-7 sm:h-7 object-contain opacity-40 filter brightness-150 drop-shadow pointer-events-none"
                               />
-                            </div>
-                            <span className="absolute top-1 left-1 text-[8px] sm:text-[9px] font-bold px-1 rounded-xs bg-black/85 text-white/90 leading-tight">
-                              {wh.size}
-                            </span>
-                            {wh.price > 0 && (
-                              <span className="absolute bottom-1 right-1 text-[8px] sm:text-[9px] font-bold px-1 rounded-xs bg-black/85 text-[#D1453E] leading-tight">
-                                +${wh.price}
-                              </span>
-                            )}
-                          </button>
-                          <div
-                            className={`absolute -bottom-7 left-1/2 -translate-x-1/2 z-30 pointer-events-none whitespace-nowrap text-center transition-opacity duration-200 ${isSelected ? 'opacity-100' : 'opacity-0 select-none'
-                              }`}
-                          >
-                            <span className="text-white text-xs sm:text-[11px] tracking-wide drop-shadow-[0_2px_4px_rgba(0,0,0,0.9)]">
-                              {wh.name} {wh.price > 0 ? `(+${wh.price})` : '(Included)'}
-                            </span>
-                          </div>
-                        </div>
-                      );
-                    })}
-
-                  {/* 5. ACCESSORIES TAB */}
-                  {activeTab === 'accessories' &&
-                    ACCESSORY_OPTIONS.map((acc, index) => {
-                      const selectedIndex = ACCESSORY_OPTIONS.findIndex((a) => a.id === focusedAccessoryId);
-                      const distance = Math.abs(index - selectedIndex);
-                      const isSelected = focusedAccessoryId === acc.id;
-                      const isChecked = selectedAccessories.includes(acc.id);
-                      const AccIcon = acc.icon;
-                      return (
-                        <div
-                          key={acc.id}
-                          data-item-id={acc.id}
-                          data-selected={isSelected ? 'true' : 'false'}
-                          className="relative z-10 flex flex-col items-center shrink-0 origin-center transition-[transform,opacity] duration-200 ease-out will-change-transform"
-                          style={{
-                            transform: `scale(${getCarouselScale(distance, isSelected)})`,
-                            opacity: getCarouselOpacity(distance, isSelected),
-                            zIndex: isSelected ? 30 : Math.max(1, 20 - distance),
-                          }}
-                        >
-                          <button
-                            type="button"
-                            onClick={() => {
-                              toggleAccessory(acc.id);
-                              centerSelectedOption(acc.id);
-                            }}
-                            aria-label={`Toggle ${acc.name}`}
-                            className={`w-[52px] h-[52px] sm:w-[74px] sm:h-[74px] cursor-pointer transition-[border-color,box-shadow,ring-color] duration-150 relative bg-[#1c1e24] flex items-center justify-center overflow-hidden ${isSelected
-                              ? 'border-[1px] border-[#fff] ring-2 ring-[#D1453E] ring-offset-2 ring-offset-[#1B1D20] shadow-[0_0_14px_rgba(209,69,62,0.6)]'
-                              : 'border-[1px] border-[#fff]/40 hover:border-white/80'
-                              }`}
-                          >
-                            <AccIcon
-                              className={`w-6 h-6 sm:w-8 sm:h-8 transition-colors duration-200 ${isChecked ? 'text-white' : 'text-gray-300'
+                              {seat.price > 0 && (
+                                <span className="absolute bottom-1 right-1 text-[8px] sm:text-[9px] font-bold px-1 rounded-xs bg-black/85 text-[#D1453E] leading-tight">
+                                  +${seat.price}
+                                </span>
+                              )}
+                            </button>
+                            <div
+                              className={`absolute -bottom-7 left-1/2 -translate-x-1/2 z-30 pointer-events-none whitespace-nowrap text-center transition-opacity duration-200 ${isSelected ? 'opacity-100' : 'opacity-0 select-none'
                                 }`}
-                            />
-                            {isChecked && (
-                              <span className="absolute top-1 left-1 w-3.5 h-3.5 bg-[#D1453E] text-white flex items-center justify-center text-[9px] shadow-sm">
-                                <Check className="w-2.5 h-2.5 stroke-[3]" />
+                            >
+                              <span className="text-white text-xs sm:text-[11px] tracking-wide drop-shadow-[0_2px_4px_rgba(0,0,0,0.9)]">
+                                {seat.name} {seat.price > 0 ? `(+${seat.price})` : '(Included)'}
                               </span>
-                            )}
-                            <span className="absolute bottom-1 right-1 text-[8px] sm:text-[9px] font-bold px-1 rounded-xs bg-black/85 text-[#D1453E] leading-tight">
-                              +${acc.price}
-                            </span>
-                          </button>
-                          <div
-                            className={`absolute -bottom-7 left-1/2 -translate-x-1/2 z-30 pointer-events-none whitespace-nowrap text-center transition-opacity duration-200 ${isSelected ? 'opacity-100' : 'opacity-0 select-none'
-                              }`}
-                          >
-                            <span className="text-white text-xs sm:text-[11px] tracking-wide drop-shadow-[0_2px_4px_rgba(0,0,0,0.9)]">
-                              {acc.name} (+${acc.price})
-                            </span>
+                            </div>
                           </div>
-                        </div>
-                      );
-                    })}
+                        );
+                      })}
+                    {activeTab === 'wheels' &&
+                      wheelOptions.map((wh, index) => {
+                        const selectedIndex = wheelOptions.findIndex((w) => w.id === selectedWheel.id);
+                        const distance = Math.abs(index - selectedIndex);
+                        const isSelected = selectedWheel.id === wh.id;
+                        return (
+                          <div
+                            key={wh.id}
+                            data-item-id={wh.id}
+                            data-selected={isSelected ? 'true' : 'false'}
+                            className="relative z-10 flex flex-col items-center shrink-0 origin-center transition-[transform,opacity] duration-200 ease-out will-change-transform"
+                            style={{
+                              transform: `scale(${getCarouselScale(distance, isSelected)})`,
+                              opacity: getCarouselOpacity(distance, isSelected),
+                              zIndex: isSelected ? 30 : Math.max(1, 20 - distance),
+                            }}
+                          >
+                            <button
+                              type="button"
+                              onClick={() => {
+                                activeTargetIdsRef.current.wheels = wh.id;
+                                setSelectedWheel(wh);
+                                sendRimMessage(wh.id, wh.name);
+                                centerSelectedOption(wh.id);
+                              }}
+                              aria-label={`Select ${wh.name}`}
+                              className={`w-[52px] h-[52px] sm:w-[74px] sm:h-[74px] cursor-pointer transition-[border-color,box-shadow,ring-color] duration-150 relative bg-[#181a1f] flex items-center justify-center overflow-hidden ${isSelected
+                                ? 'border-[1px] border-[#fff] ring-2 ring-[#D1453E] ring-offset-2 ring-offset-[#1B1D20] shadow-[0_0_14px_rgba(209,69,62,0.6)]'
+                                : 'border-[1px] border-[#fff]/40 hover:border-white/80'
+                                }`}
+                            >
+                              <div
+                                className="w-7 h-7 sm:w-10 sm:h-10 rounded-full border border-white/30 flex items-center justify-center shadow-inner"
+                                style={{ backgroundColor: wh.swatchHex }}
+                              >
+                                <img
+                                  src={tab04Img}
+                                  alt=""
+                                  className="w-4 h-4 sm:w-6 sm:h-6 object-contain filter invert opacity-90"
+                                />
+                              </div>
+                              <span className="absolute top-1 left-1 text-[8px] sm:text-[9px] font-bold px-1 rounded-xs bg-black/85 text-white/90 leading-tight">
+                                {wh.size}
+                              </span>
+                              {wh.price > 0 && (
+                                <span className="absolute bottom-1 right-1 text-[8px] sm:text-[9px] font-bold px-1 rounded-xs bg-black/85 text-[#D1453E] leading-tight">
+                                  +${wh.price}
+                                </span>
+                              )}
+                            </button>
+                            <div
+                              className={`absolute -bottom-7 left-1/2 -translate-x-1/2 z-30 pointer-events-none whitespace-nowrap text-center transition-opacity duration-200 ${isSelected ? 'opacity-100' : 'opacity-0 select-none'
+                                }`}
+                            >
+                              <span className="text-white text-xs sm:text-[11px] tracking-wide drop-shadow-[0_2px_4px_rgba(0,0,0,0.9)]">
+                                {wh.name} {wh.price > 0 ? `(+${wh.price})` : '(Included)'}
+                              </span>
+                            </div>
+                          </div>
+                        );
+                      })}
+                    {activeTab === 'accessories' &&
+                      ACCESSORY_OPTIONS.map((acc, index) => {
+                        const selectedIndex = ACCESSORY_OPTIONS.findIndex((a) => a.id === focusedAccessoryId);
+                        const distance = Math.abs(index - selectedIndex);
+                        const isSelected = focusedAccessoryId === acc.id;
+                        const isChecked = selectedAccessories.includes(acc.id);
+                        const AccIcon = acc.icon;
+                        return (
+                          <div
+                            key={acc.id}
+                            data-item-id={acc.id}
+                            data-selected={isSelected ? 'true' : 'false'}
+                            className="relative z-10 flex flex-col items-center shrink-0 origin-center transition-[transform,opacity] duration-200 ease-out will-change-transform"
+                            style={{
+                              transform: `scale(${getCarouselScale(distance, isSelected)})`,
+                              opacity: getCarouselOpacity(distance, isSelected),
+                              zIndex: isSelected ? 30 : Math.max(1, 20 - distance),
+                            }}
+                          >
+                            <button
+                              type="button"
+                              onClick={() => {
+                                toggleAccessory(acc.id);
+                                centerSelectedOption(acc.id);
+                              }}
+                              aria-label={`Toggle ${acc.name}`}
+                              className={`w-[52px] h-[52px] sm:w-[74px] sm:h-[74px] cursor-pointer transition-[border-color,box-shadow,ring-color] duration-150 relative bg-[#1c1e24] flex items-center justify-center overflow-hidden ${isSelected
+                                ? 'border-[1px] border-[#fff] ring-2 ring-[#D1453E] ring-offset-2 ring-offset-[#1B1D20] shadow-[0_0_14px_rgba(209,69,62,0.6)]'
+                                : 'border-[1px] border-[#fff]/40 hover:border-white/80'
+                                }`}
+                            >
+                              <AccIcon
+                                className={`w-6 h-6 sm:w-8 sm:h-8 transition-colors duration-200 ${isChecked ? 'text-white' : 'text-gray-300'
+                                  }`}
+                              />
+                              {isChecked && (
+                                <span className="absolute top-1 left-1 w-3.5 h-3.5 bg-[#D1453E] text-white flex items-center justify-center text-[9px] shadow-sm">
+                                  <Check className="w-2.5 h-2.5 stroke-[3]" />
+                                </span>
+                              )}
+                              <span className="absolute bottom-1 right-1 text-[8px] sm:text-[9px] font-bold px-1 rounded-xs bg-black/85 text-[#D1453E] leading-tight">
+                                +${acc.price}
+                              </span>
+                            </button>
+                            <div
+                              className={`absolute -bottom-7 left-1/2 -translate-x-1/2 z-30 pointer-events-none whitespace-nowrap text-center transition-opacity duration-200 ${isSelected ? 'opacity-100' : 'opacity-0 select-none'
+                                }`}
+                            >
+                              <span className="text-white text-xs sm:text-[11px] tracking-wide drop-shadow-[0_2px_4px_rgba(0,0,0,0.9)]">
+                                {acc.name} (+${acc.price})
+                              </span>
+                            </div>
+                          </div>
+                        );
+                      })}
+
+                    {/* Lithium Batteries Options */}
+                    {activeTab === 'lithiumBatteries' && (
+                      <div className="flex items-center gap-4 sm:gap-6 justify-center w-full px-4">
+                        {[
+                          {
+                            id: 'eco-70v',
+                            name: 'Eco Battery 70.4V 105Ah LiFePO4',
+                            tag: 'GEN 3 HIGH PERFORMANCE',
+                            price: 2850,
+                            image: lithiumBatteriesImg,
+                          },
+                          {
+                            id: 'eco-51v',
+                            name: 'Eco Battery 51.2V 105Ah LiFePO4',
+                            tag: 'STANDARD RANGE',
+                            price: 2450,
+                            image: lithiumBatteriesImg,
+                          },
+                        ].map((item) => {
+                          const isSelected = selectedLithiumBattery === item.id;
+                          return (
+                            <div
+                              key={item.id}
+                              onClick={() => setSelectedLithiumBattery(item.id)}
+                              className="group relative top-1 shrink-0 cursor-pointer select-none transition-all duration-300"
+                            >
+                              <div
+                                className={`relative h-[88px] sm:h-[84px] w-[275px] sm:w-[280px] flex overflow-visible rounded-[2px] transition-all duration-300 ${isSelected
+                                  ? 'border border-[#D1453E] bg-gradient-to-r from-[#D1453E] via-[#D84B44] to-[#B8312A]'
+                                  : 'border border-[#444754] bg-gradient-to-r from-[#202227] via-[#272930] to-[#1E2024]'
+                                  }`}
+                                style={{ transform: 'skewX(-20deg)' }}
+                              >
+                                <div
+                                  className={`w-[44%] relative -top-3 sm:-top-2 -left-2 h-[calc(100%+12px)] sm:h-[calc(85%+14px)] z-20 flex items-center justify-center border-r overflow-hidden transition-all duration-300 ${isSelected ? 'bg-[#E2E4E9] border-r-[#26282E]' : 'bg-[#D5D7DC] border-r-[#383A43]'
+                                    }`}
+                                >
+                                  <img
+                                    src={item.image}
+                                    alt={item.name}
+                                    className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
+                                    style={{ transform: 'skewX(20deg) scale(0.92)' }}
+                                  />
+                                </div>
+                                <div
+                                  className="w-[55%] h-full flex flex-col justify-between py-2 sm:py-2.5 px-3 sm:px-1.5 transition-colors duration-200"
+                                  style={{ transform: 'skewX(-1deg)' }}
+                                >
+                                  <div className="flex flex-col justify-between h-full w-full">
+                                    <span
+                                      className="text-[9px] uppercase font-['Kdam_Thmor_Pro'] tracking-widest text-white/90"
+                                      style={{ transform: 'skewX(11deg)' }}
+                                    >
+                                      {item.tag}
+                                    </span>
+                                    <span
+                                      style={{ transform: 'skewX(11deg)' }}
+                                      className="text-[12px] sm:text-[11px] font-['Kdam_Thmor_Pro'] text-white leading-tight line-clamp-2"
+                                    >
+                                      {item.name}
+                                    </span>
+                                    <div
+                                      className="flex items-center justify-between mt-auto pt-1"
+                                      style={{ transform: 'skewX(11deg)' }}
+                                    >
+                                      <span className="text-[12px] sm:text-[11px] font-['Kdam_Thmor_Pro'] text-white leading-none">
+                                        +${item.price.toFixed(2)}
+                                      </span>
+                                    </div>
+                                  </div>
+                                </div>
+                              </div>
+                            </div>
+                          );
+                        })}
+                      </div>
+                    )}
+
+                    {/* Lift Kits Options */}
+                    {activeTab === 'liftKits' && (
+                      <div className="flex items-center gap-4 sm:gap-6 justify-center w-full px-4">
+                        {[
+                          {
+                            id: 'lift-4in',
+                            name: 'Heavy Duty 4" Lift Kit',
+                            tag: 'ALL-TERRAIN CLEARANCE',
+                            price: 450,
+                            image: liftKitImg,
+                          },
+                          {
+                            id: 'lift-stock',
+                            name: 'Standard Factory Ride Height',
+                            tag: 'ORIGINAL FACTORY',
+                            price: 0,
+                            image: liftKitImg,
+                          },
+                        ].map((item) => {
+                          const isSelected = selectedLiftKit === item.id;
+                          return (
+                            <div
+                              key={item.id}
+                              onClick={() => setSelectedLiftKit(item.id)}
+                              className="group relative top-1 shrink-0 cursor-pointer select-none transition-all duration-300"
+                            >
+                              <div
+                                className={`relative h-[88px] sm:h-[84px] w-[275px] sm:w-[280px] flex overflow-visible rounded-[2px] transition-all duration-300 ${isSelected
+                                  ? 'border border-[#D1453E] bg-gradient-to-r from-[#D1453E] via-[#D84B44] to-[#B8312A]'
+                                  : 'border border-[#444754] bg-gradient-to-r from-[#202227] via-[#272930] to-[#1E2024]'
+                                  }`}
+                                style={{ transform: 'skewX(-20deg)' }}
+                              >
+                                <div
+                                  className={`w-[44%] relative -top-3 sm:-top-2 -left-2 h-[calc(100%+12px)] sm:h-[calc(85%+14px)] z-20 flex items-center justify-center border-r overflow-hidden transition-all duration-300 ${isSelected ? 'bg-[#E2E4E9] border-r-[#26282E]' : 'bg-[#D5D7DC] border-r-[#383A43]'
+                                    }`}
+                                >
+                                  <img
+                                    src={item.image}
+                                    alt={item.name}
+                                    className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
+                                    style={{ transform: 'skewX(20deg) scale(0.92)' }}
+                                  />
+                                </div>
+                                <div
+                                  className="w-[55%] h-full flex flex-col justify-between py-2 sm:py-2.5 px-3 sm:px-1.5 transition-colors duration-200"
+                                  style={{ transform: 'skewX(-1deg)' }}
+                                >
+                                  <div className="flex flex-col justify-between h-full w-full">
+                                    <span
+                                      className="text-[9px] uppercase font-['Kdam_Thmor_Pro'] tracking-widest text-white/90"
+                                      style={{ transform: 'skewX(11deg)' }}
+                                    >
+                                      {item.tag}
+                                    </span>
+                                    <span
+                                      style={{ transform: 'skewX(11deg)' }}
+                                      className="text-[12px] sm:text-[11px] font-['Kdam_Thmor_Pro'] text-white leading-tight line-clamp-2"
+                                    >
+                                      {item.name}
+                                    </span>
+                                    <div
+                                      className="flex items-center justify-between mt-auto pt-1"
+                                      style={{ transform: 'skewX(11deg)' }}
+                                    >
+                                      <span className="text-[12px] sm:text-[11px] font-['Kdam_Thmor_Pro'] text-white leading-none">
+                                        {item.price > 0 ? `+$${item.price.toFixed(2)}` : 'Included'}
+                                      </span>
+                                    </div>
+                                  </div>
+                                </div>
+                              </div>
+                            </div>
+                          );
+                        })}
+                      </div>
+                    )}
+
+                    {/* AC Kits Options */}
+                    {activeTab === 'acKits' && (
+                      <div className="flex items-center gap-4 sm:gap-6 justify-center w-full px-4">
+                        {[
+                          {
+                            id: 'ac-5kw',
+                            name: 'Navitas 5kW High-Torque AC Motor',
+                            tag: 'HIGH SPEED & TORQUE',
+                            price: 1250,
+                            image: acKitsImg,
+                          },
+                          {
+                            id: 'ac-standard',
+                            name: 'Factory Standard AC Drive',
+                            tag: 'STANDARD DRIVE',
+                            price: 0,
+                            image: acKitsImg,
+                          },
+                        ].map((item) => {
+                          const isSelected = selectedAcKit === item.id;
+                          return (
+                            <div
+                              key={item.id}
+                              onClick={() => setSelectedAcKit(item.id)}
+                              className="group relative top-1 shrink-0 cursor-pointer select-none transition-all duration-300"
+                            >
+                              <div
+                                className={`relative h-[88px] sm:h-[84px] w-[275px] sm:w-[280px] flex overflow-visible rounded-[2px] transition-all duration-300 ${isSelected
+                                  ? 'border border-[#D1453E] bg-gradient-to-r from-[#D1453E] via-[#D84B44] to-[#B8312A]'
+                                  : 'border border-[#444754] bg-gradient-to-r from-[#202227] via-[#272930] to-[#1E2024]'
+                                  }`}
+                                style={{ transform: 'skewX(-20deg)' }}
+                              >
+                                <div
+                                  className={`w-[44%] relative -top-3 sm:-top-2 -left-2 h-[calc(100%+12px)] sm:h-[calc(85%+14px)] z-20 flex items-center justify-center border-r overflow-hidden transition-all duration-300 ${isSelected ? 'bg-[#E2E4E9] border-r-[#26282E]' : 'bg-[#D5D7DC] border-r-[#383A43]'
+                                    }`}
+                                >
+                                  <img
+                                    src={item.image}
+                                    alt={item.name}
+                                    className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
+                                    style={{ transform: 'skewX(20deg) scale(0.92)' }}
+                                  />
+                                </div>
+                                <div
+                                  className="w-[55%] h-full flex flex-col justify-between py-2 sm:py-2.5 px-3 sm:px-1.5 transition-colors duration-200"
+                                  style={{ transform: 'skewX(-1deg)' }}
+                                >
+                                  <div className="flex flex-col justify-between h-full w-full">
+                                    <span
+                                      className="text-[9px] uppercase font-['Kdam_Thmor_Pro'] tracking-widest text-white/90"
+                                      style={{ transform: 'skewX(11deg)' }}
+                                    >
+                                      {item.tag}
+                                    </span>
+                                    <span
+                                      style={{ transform: 'skewX(11deg)' }}
+                                      className="text-[12px] sm:text-[11px] font-['Kdam_Thmor_Pro'] text-white leading-tight line-clamp-2"
+                                    >
+                                      {item.name}
+                                    </span>
+                                    <div
+                                      className="flex items-center justify-between mt-auto pt-1"
+                                      style={{ transform: 'skewX(11deg)' }}
+                                    >
+                                      <span className="text-[12px] sm:text-[11px] font-['Kdam_Thmor_Pro'] text-white leading-none">
+                                        {item.price > 0 ? `+$${item.price.toFixed(2)}` : 'Included'}
+                                      </span>
+                                    </div>
+                                  </div>
+                                </div>
+                              </div>
+                            </div>
+                          );
+                        })}
+                      </div>
+                    )}
+
+                    {/* Body Kits Options */}
+                    {activeTab === 'bodyKits' && (
+                      <div className="flex items-center gap-4 sm:gap-6 justify-center w-full px-4">
+                        {[
+                          {
+                            id: 'body-phantom',
+                            name: 'Custom Phantom Aerodynamic Body Kit',
+                            tag: 'SPORT AERODYNAMICS',
+                            price: 850,
+                            image: bodyKitsImg,
+                          },
+                          {
+                            id: 'body-oem',
+                            name: 'Factory Standard OEM Body Kit',
+                            tag: 'ORIGINAL BODY',
+                            price: 0,
+                            image: bodyKitsImg,
+                          },
+                        ].map((item) => {
+                          const isSelected = selectedBodyKit === item.id;
+                          return (
+                            <div
+                              key={item.id}
+                              onClick={() => setSelectedBodyKit(item.id)}
+                              className="group relative top-1 shrink-0 cursor-pointer select-none transition-all duration-300"
+                            >
+                              <div
+                                className={`relative h-[88px] sm:h-[84px] w-[275px] sm:w-[280px] flex overflow-visible rounded-[2px] transition-all duration-300 ${isSelected
+                                  ? 'border border-[#D1453E] bg-gradient-to-r from-[#D1453E] via-[#D84B44] to-[#B8312A]'
+                                  : 'border border-[#444754] bg-gradient-to-r from-[#202227] via-[#272930] to-[#1E2024]'
+                                  }`}
+                                style={{ transform: 'skewX(-20deg)' }}
+                              >
+                                <div
+                                  className={`w-[44%] relative -top-3 sm:-top-2 -left-2 h-[calc(100%+12px)] sm:h-[calc(85%+14px)] z-20 flex items-center justify-center border-r overflow-hidden transition-all duration-300 ${isSelected ? 'bg-[#E2E4E9] border-r-[#26282E]' : 'bg-[#D5D7DC] border-r-[#383A43]'
+                                    }`}
+                                >
+                                  <img
+                                    src={item.image}
+                                    alt={item.name}
+                                    className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
+                                    style={{ transform: 'skewX(20deg) scale(0.92)' }}
+                                  />
+                                </div>
+                                <div
+                                  className="w-[55%] h-full flex flex-col justify-between py-2 sm:py-2.5 px-3 sm:px-1.5 transition-colors duration-200"
+                                  style={{ transform: 'skewX(-1deg)' }}
+                                >
+                                  <div className="flex flex-col justify-between h-full w-full">
+                                    <span
+                                      className="text-[9px] uppercase font-['Kdam_Thmor_Pro'] tracking-widest text-white/90"
+                                      style={{ transform: 'skewX(11deg)' }}
+                                    >
+                                      {item.tag}
+                                    </span>
+                                    <span
+                                      style={{ transform: 'skewX(11deg)' }}
+                                      className="text-[12px] sm:text-[11px] font-['Kdam_Thmor_Pro'] text-white leading-tight line-clamp-2"
+                                    >
+                                      {item.name}
+                                    </span>
+                                    <div
+                                      className="flex items-center justify-between mt-auto pt-1"
+                                      style={{ transform: 'skewX(11deg)' }}
+                                    >
+                                      <span className="text-[12px] sm:text-[11px] font-['Kdam_Thmor_Pro'] text-white leading-none">
+                                        {item.price > 0 ? `+$${item.price.toFixed(2)}` : 'Included'}
+                                      </span>
+                                    </div>
+                                  </div>
+                                </div>
+                              </div>
+                            </div>
+                          );
+                        })}
+                      </div>
+                    )}
+
+                    {/* Cables Options */}
+                    {activeTab === 'cables' && (
+                      <div className="flex items-center gap-4 sm:gap-6 justify-center w-full px-4">
+                        {[
+                          {
+                            id: 'cables-hd',
+                            name: 'Heavy Duty 2-Gauge Battery Cables',
+                            tag: 'HIGH CONDUCTIVITY',
+                            price: 185,
+                            image: cablesImg,
+                          },
+                          {
+                            id: 'cables-standard',
+                            name: 'Factory Standard Battery Cables',
+                            tag: 'STANDARD OEM',
+                            price: 0,
+                            image: cablesImg,
+                          },
+                        ].map((item) => {
+                          const isSelected = selectedCables === item.id;
+                          return (
+                            <div
+                              key={item.id}
+                              onClick={() => setSelectedCables(item.id)}
+                              className="group relative top-1 shrink-0 cursor-pointer select-none transition-all duration-300"
+                            >
+                              <div
+                                className={`relative h-[88px] sm:h-[84px] w-[275px] sm:w-[280px] flex overflow-visible rounded-[2px] transition-all duration-300 ${isSelected
+                                  ? 'border border-[#D1453E] bg-gradient-to-r from-[#D1453E] via-[#D84B44] to-[#B8312A]'
+                                  : 'border border-[#444754] bg-gradient-to-r from-[#202227] via-[#272930] to-[#1E2024]'
+                                  }`}
+                                style={{ transform: 'skewX(-20deg)' }}
+                              >
+                                <div
+                                  className={`w-[44%] relative -top-3 sm:-top-2 -left-2 h-[calc(100%+12px)] sm:h-[calc(85%+14px)] z-20 flex items-center justify-center border-r overflow-hidden transition-all duration-300 ${isSelected ? 'bg-[#E2E4E9] border-r-[#26282E]' : 'bg-[#D5D7DC] border-r-[#383A43]'
+                                    }`}
+                                >
+                                  <img
+                                    src={item.image}
+                                    alt={item.name}
+                                    className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
+                                    style={{ transform: 'skewX(20deg) scale(0.92)' }}
+                                  />
+                                </div>
+                                <div
+                                  className="w-[55%] h-full flex flex-col justify-between py-2 sm:py-2.5 px-3 sm:px-1.5 transition-colors duration-200"
+                                  style={{ transform: 'skewX(-1deg)' }}
+                                >
+                                  <div className="flex flex-col justify-between h-full w-full">
+                                    <span
+                                      className="text-[9px] uppercase font-['Kdam_Thmor_Pro'] tracking-widest text-white/90"
+                                      style={{ transform: 'skewX(11deg)' }}
+                                    >
+                                      {item.tag}
+                                    </span>
+                                    <span
+                                      style={{ transform: 'skewX(11deg)' }}
+                                      className="text-[12px] sm:text-[11px] font-['Kdam_Thmor_Pro'] text-white leading-tight line-clamp-2"
+                                    >
+                                      {item.name}
+                                    </span>
+                                    <div
+                                      className="flex items-center justify-between mt-auto pt-1"
+                                      style={{ transform: 'skewX(11deg)' }}
+                                    >
+                                      <span className="text-[12px] sm:text-[11px] font-['Kdam_Thmor_Pro'] text-white leading-none">
+                                        {item.price > 0 ? `+$${item.price.toFixed(2)}` : 'Included'}
+                                      </span>
+                                    </div>
+                                  </div>
+                                </div>
+                              </div>
+                            </div>
+                          );
+                        })}
+                      </div>
+                    )}
+
+                    {/* Chargers Options */}
+                    {activeTab === 'chargers' && (
+                      <div className="flex items-center gap-4 sm:gap-6 justify-center w-full px-4">
+                        {[
+                          {
+                            id: 'charger-onboard',
+                            name: 'Summit II High-Frequency On-Board Charger',
+                            tag: 'SMART CHARGE',
+                            price: 380,
+                            image: chargersImg,
+                          },
+                          {
+                            id: 'charger-standard',
+                            name: 'Standard Rapid Portable Charger',
+                            tag: 'STANDARD OEM',
+                            price: 0,
+                            image: chargersImg,
+                          },
+                        ].map((item) => {
+                          const isSelected = selectedCharger === item.id;
+                          return (
+                            <div
+                              key={item.id}
+                              onClick={() => setSelectedCharger(item.id)}
+                              className="group relative top-1 shrink-0 cursor-pointer select-none transition-all duration-300"
+                            >
+                              <div
+                                className={`relative h-[88px] sm:h-[84px] w-[275px] sm:w-[280px] flex overflow-visible rounded-[2px] transition-all duration-300 ${isSelected
+                                  ? 'border border-[#D1453E] bg-gradient-to-r from-[#D1453E] via-[#D84B44] to-[#B8312A]'
+                                  : 'border border-[#444754] bg-gradient-to-r from-[#202227] via-[#272930] to-[#1E2024]'
+                                  }`}
+                                style={{ transform: 'skewX(-20deg)' }}
+                              >
+                                <div
+                                  className={`w-[44%] relative -top-3 sm:-top-2 -left-2 h-[calc(100%+12px)] sm:h-[calc(85%+14px)] z-20 flex items-center justify-center border-r overflow-hidden transition-all duration-300 ${isSelected ? 'bg-[#E2E4E9] border-r-[#26282E]' : 'bg-[#D5D7DC] border-r-[#383A43]'
+                                    }`}
+                                >
+                                  <img
+                                    src={item.image}
+                                    alt={item.name}
+                                    className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
+                                    style={{ transform: 'skewX(20deg) scale(0.92)' }}
+                                  />
+                                </div>
+                                <div
+                                  className="w-[55%] h-full flex flex-col justify-between py-2 sm:py-2.5 px-3 sm:px-1.5 transition-colors duration-200"
+                                  style={{ transform: 'skewX(-1deg)' }}
+                                >
+                                  <div className="flex flex-col justify-between h-full w-full">
+                                    <span
+                                      className="text-[9px] uppercase font-['Kdam_Thmor_Pro'] tracking-widest text-white/90"
+                                      style={{ transform: 'skewX(11deg)' }}
+                                    >
+                                      {item.tag}
+                                    </span>
+                                    <span
+                                      style={{ transform: 'skewX(11deg)' }}
+                                      className="text-[12px] sm:text-[11px] font-['Kdam_Thmor_Pro'] text-white leading-tight line-clamp-2"
+                                    >
+                                      {item.name}
+                                    </span>
+                                    <div
+                                      className="flex items-center justify-between mt-auto pt-1"
+                                      style={{ transform: 'skewX(11deg)' }}
+                                    >
+                                      <span className="text-[12px] sm:text-[11px] font-['Kdam_Thmor_Pro'] text-white leading-none">
+                                        {item.price > 0 ? `+$${item.price.toFixed(2)}` : 'Included'}
+                                      </span>
+                                    </div>
+                                  </div>
+                                </div>
+                              </div>
+                            </div>
+                          );
+                        })}
+                      </div>
+                    )}
+                  </div>
                 </div>
-              </div>
-
-              {/* Right Arrow Button */}
-              <button
-                type="button"
-                onClick={handleNextOption}
-                aria-label="Next option"
-                className="w-6 h-6 sm:w-8 sm:h-8 rounded-full bg-[#C6C6C7] hover:bg-white text-[#1B1D20] flex items-center justify-center shrink-0 shadow-md cursor-pointer transition-transform active:scale-90"
-              >
-                <ChevronRight className="w-4 h-4 sm:w-5 sm:h-5 stroke-[2.5]" />
-              </button>
-
-              {/* Desktop Enclosure Colors Tab Overlay when no enclosure selected */}
-              {activeTab === 'enclosureColors' && !selectedEnclosure && (
-                <div className="absolute inset-y-0 left-10 flex items-center justify-center right-10 z-40 backdrop-blur-xl bg-[#2D2C2C]/50">
-                  <div className="flex flex-col text-left pr-2">
-                    <div className="flex items-center gap-2">
-                      <span className="text-white text-sm font-['Kdam_Thmor_Pro'] tracking-wider uppercase">
-                        Enclosure Required
+                <button
+                  type="button"
+                  onClick={handleNextOption}
+                  aria-label="Next option"
+                  className="w-6 h-6 sm:w-8 sm:h-8 rounded-full bg-[#C6C6C7] hover:bg-white text-[#1B1D20] flex items-center justify-center shrink-0 shadow-md cursor-pointer transition-transform active:scale-90"
+                >
+                  <ChevronRight className="w-4 h-4 sm:w-5 sm:h-5 stroke-[2.5]" />
+                </button>
+                {activeTab === 'enclosureColors' && !selectedEnclosure && (
+                  <div className="absolute inset-y-0 left-10 flex items-center justify-center right-10 z-40 backdrop-blur-xl bg-[#2D2C2C]/50">
+                    <div className="flex flex-col text-left pr-2">
+                      <div className="flex items-center gap-2">
+                        <span className="text-white text-sm font-['Kdam_Thmor_Pro'] tracking-wider uppercase">
+                          Enclosure Required
+                        </span>
+                      </div>
+                      <span className="text-[#A1A5B0] text-xs mt-0.5 max-w-[340px] leading-snug">
+                        Please select an enclosure first to customize its matching canvas & rail colors.
                       </span>
                     </div>
-                    <span className="text-[#A1A5B0] text-xs mt-0.5 max-w-[340px] leading-snug">
-                      Please select an enclosure first to customize its matching canvas & rail colors.
-                    </span>
+                    <button
+                      type="button"
+                      onClick={() => handleSelectTab('enclosure')}
+                      className="ml-2 shrink-0 bg-[#D1453E] text-white text-xs font-['Kdam_Thmor_Pro'] uppercase tracking-wider px-4 py-2 rounded-[2px] transition-all active:scale-95 cursor-pointer shadow-[0_0_15px_rgba(209,69,62,0.5)] border-t border-white/25 flex items-center gap-1.5 group"
+                    >
+                      <span>Select Enclosure</span>
+                      <ArrowRight className="w-3.5 h-3.5 transition-transform duration-200 group-hover:translate-x-0.5" />
+                    </button>
                   </div>
+                )}
+              </div>
 
-                  {/* Action Button */}
-                  <button
-                    type="button"
-                    onClick={() => handleSelectTab('enclosure')}
-                    className="ml-2 shrink-0 bg-[#D1453E] text-white text-xs font-['Kdam_Thmor_Pro'] uppercase tracking-wider px-4 py-2 rounded-[2px] transition-all active:scale-95 cursor-pointer shadow-[0_0_15px_rgba(209,69,62,0.5)] border-t border-white/25 flex items-center gap-1.5 group"
-                  >
-                    <span>Select Enclosure</span>
-                    <ArrowRight className="w-3.5 h-3.5 transition-transform duration-200 group-hover:translate-x-0.5" />
-                  </button>
-                </div>
-              )}
+              <div className="shrink-0 flex flex-col items-start justify-center pl-4 sm:pl-6 border-l border-[#424348] min-w-[190px] sm:min-w-[220px]">
+                <span className="text-white text-[15px] sm:text-2xl tracking-tight mb-1.5">
+                  {activeTab === 'cartColor' || activeTab === 'color'
+                    ? 'Body color'
+                    : activeTab === 'enclosure'
+                      ? 'Enclosure'
+                      : activeTab === 'enclosureColors'
+                        ? 'Enclosure Color'
+                        : activeTab === 'seats'
+                          ? 'Seat Style'
+                          : activeTab === 'wheels'
+                            ? 'Wheel Package'
+                            : activeTab === 'accessories'
+                              ? 'Accessories'
+                              : activeTab === 'lithiumBatteries'
+                                ? 'Lithium Battery'
+                                : activeTab === 'liftKits'
+                                  ? 'Lift Kit'
+                                  : activeTab === 'acKits'
+                                    ? 'AC Kit'
+                                    : activeTab === 'bodyKits'
+                                      ? 'Body Kit'
+                                      : activeTab === 'cables'
+                                        ? 'Battery Cables'
+                                        : 'Charger'}
+                </span>
+                <button
+                  type="button"
+                  onClick={handleNextTab}
+                  className="inline-flex w-full items-center justify-center gap-2 bg-[#D1453E] hover:bg-[#b8312a] text-white px-7 sm:px-9 py-2.5 text-md font-semibold tracking-wide transition-all duration-200 hover:-translate-y-0.5 active:translate-y-0 cursor-pointer group"
+                >
+                  <span>Next</span>
+                  <ArrowRight className="w-4 h-4 transition-transform duration-200 group-hover:translate-x-1" strokeWidth={2.5} />
+                </button>
+              </div>
             </div>
-
-            {/* Right Action Column: Body color + Next Button */}
-            <div className="shrink-0 flex flex-col items-start justify-center pl-4 sm:pl-6 border-l border-[#424348] min-w-[190px] sm:min-w-[220px]">
-              <span className="text-white text-[15px] sm:text-2xl tracking-tight mb-1.5">
-                {activeTab === 'cartColor' || activeTab === 'color'
-                  ? 'Body color'
-                  : activeTab === 'enclosure'
-                    ? 'Enclosure'
-                    : activeTab === 'enclosureColors'
-                      ? 'Enclosure Color'
-                      : activeTab === 'seats'
-                        ? 'Seat Style'
-                        : activeTab === 'wheels'
-                          ? 'Wheel Package'
-                          : 'Accessories'}
-              </span>
-              <button
-                type="button"
-                onClick={handleNextTab}
-                className="inline-flex w-full items-center justify-center gap-2 bg-[#D1453E] hover:bg-[#b8312a] text-white px-7 sm:px-9 py-2.5 text-md font-semibold tracking-wide transition-all duration-200 hover:-translate-y-0.5 active:translate-y-0 cursor-pointer group"
-              >
-                <span>Next</span>
-                <ArrowRight className="w-4 h-4 transition-transform duration-200 group-hover:translate-x-1" strokeWidth={2.5} />
-              </button>
-            </div>
+            <button
+              type="button"
+              onClick={() => setIsDetailDrawerOpen(false)}
+              title="Close customizer and return to categories"
+              aria-label="Close customizer"
+              className="absolute right-3 top-2 z-0 flex items-center justify-center text-[#8b919d] hover:text-white transition-all duration-200 cursor-pointer shadow-md active:scale-95 group rounded-[2px]"
+            >
+              <X className="w-4 h-4 sm:w-5 sm:h-5 transition-transform duration-200 text-white" />
+            </button>
           </div>
-        </div>
-
-        {/* Mobile Environment Toggle (Studio / Golf Course) - Exact design as desktop, positioned centered above mobile bar */}
+        )}
         <div className="flex md:hidden pointer-events-auto mb-1.5 z-30 select-none shadow-xl">
           <div
-            className="relative flex items-center h-[34px] w-[110px] overflow-hidden bg-[#222428] shadow-lg"
+            className="relative flex items-center h-[34px] w-[100px] overflow-hidden bg-[#222428] shadow-lg"
             role="group"
             aria-label="Toggle Environment Mobile"
             style={{
-              clipPath: 'polygon(12px 0%, 100% 0%, calc(100% - 12px) 100%, 0% 100%)',
+              clipPath: 'polygon(9px 0%, 100% 0%, calc(100% - 9px) 100%, 0% 100%)',
             }}
           >
             {/* Sliding Solid Red Parallelogram Active Background Indicator */}
@@ -1686,7 +2618,7 @@ export const CustomizerPage: React.FC<CustomizerPageProps> = ({
               className={`absolute top-0 bottom-0 left-0 w-1/2 bg-[#D1453E] transition-transform duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] pointer-events-none ${selectedOption === 'environment' ? 'translate-x-full' : 'translate-x-0'
                 }`}
               style={{
-                clipPath: 'polygon(12px 0%, 100% 0%, calc(100% - 12px) 100%, 0% 100%)',
+                clipPath: 'polygon(9px 0%, 100% 0%, calc(100% - 9px) 100%, 0% 100%)',
               }}
             />
 
@@ -1701,7 +2633,7 @@ export const CustomizerPage: React.FC<CustomizerPageProps> = ({
               <img
                 src={StudioWhite}
                 alt="Studio"
-                className={`w-4 h-4 object-contain shrink-0 transition-all duration-200 ${selectedOption === 'studio'
+                className={`w-4 h-4 ml-.5 object-contain shrink-0 transition-all duration-200 ${selectedOption === 'studio'
                   ? 'brightness-100 opacity-100 filter drop-shadow-[0_1px_3px_rgba(0,0,0,0.4)]'
                   : 'opacity-65 brightness-90'
                   }`}
@@ -1719,8 +2651,8 @@ export const CustomizerPage: React.FC<CustomizerPageProps> = ({
               <img
                 src={EnvWhite}
                 alt="Golf Course"
-                className={`w-4 h-4 object-contain shrink-0 transition-all duration-200 ${selectedOption === 'environment'
-                  ? 'brightness-100 opacity-100 filter drop-shadow-[0_1px_3px_rgba(0,0,0,0.4)]'
+                className={`w-5 h-5 mr-1 object-contain shrink-0 transition-all duration-200 ${selectedOption === 'environment'
+                  ? 'brightness-100  opacity-100 filter drop-shadow-[0_1px_3px_rgba(0,0,0,0.4)]'
                   : 'opacity-65 brightness-90'
                   }`}
               />
@@ -1771,7 +2703,7 @@ export const CustomizerPage: React.FC<CustomizerPageProps> = ({
                     src={tab.iconSrc}
                     alt={tabLabel}
                     className={`w-5 h-5 sm:w-6 sm:h-6 object-contain mb-0.5 transition-all ${tab.disabled
-                      ? 'opacity-35 grayscale'
+                      ? 'opacity-90 grayscale'
                       : isActive
                         ? 'brightness-100 opacity-100'
                         : 'opacity-65 brightness-90'
@@ -1784,7 +2716,7 @@ export const CustomizerPage: React.FC<CustomizerPageProps> = ({
           </div>
 
           {/* 2. Middle Options Slider with Left & Right Transparent Arrows */}
-          <div className="w-full px-1.5 sm:px-3 py-1.5 flex flex-col">
+          <div className="w-full px-1.5 sm:px-3 py-1.5 flex flex-col H-80">
             <div className="flex items-center justify-between w-full gap-1 sm:gap-2">
               {/* Left Arrow Button (Transparent background) */}
               <button
@@ -1837,82 +2769,90 @@ export const CustomizerPage: React.FC<CustomizerPageProps> = ({
                 </div>
               )}
 
-              {/* B. ENCLOSURE TAB: Toggleable Card (Not selected/red by default) */}
+              {/* B. ENCLOSURE TAB: Horizontal Scrollable List of All Enclosures */}
               {activeTab === 'enclosure' && (
-                <div
-                  onTouchStart={handleTouchStart}
-                  onTouchEnd={handleTouchEnd}
-                  className="flex items-center justify-center flex-1 overflow-hidden py-1 px-1 cursor-pointer"
-                  onClick={() => {
-                    const enc = enclosureOptions[0];
-                    if (selectedEnclosure) {
-                      sendEnclosureMessage(enc.id, enc.name);
-                      setSelectedEnclosure(null);
-                      activeTargetIdsRef.current.enclosure = '';
-                    } else {
-                      setSelectedEnclosure(enc);
-                      activeTargetIdsRef.current.enclosure = enc.id;
-                      sendEnclosureMessage(enc.id, enc.name);
-                    }
-                  }}
-                >
-                  {(() => {
-                    const enc = enclosureOptions[0];
-                    const isSelected = selectedEnclosure !== null;
-                    return (
-                      <div
-                        key={enc.id}
-                        className={`relative h-[82px] w-[245px] sm:w-[265px] max-w-full flex overflow-visible rounded-[2px] transition-all duration-300 ${isSelected
-                          ? 'border border-[#B8312A] bg-gradient-to-r from-[#D1453E] via-[#D84B44] to-[#B8312A] '
-                          : 'border border-[#444754] bg-gradient-to-r from-[#202227] via-[#272930] to-[#1E2024] '
-                          }`}
-                        style={{ transform: 'skewX(-20deg)' }}
-                      >
-                        {/* Left Image Section (~44% width) */}
+                <div className="flex flex-col flex-1 min-w-0">
+                  <div
+                    ref={mobileSliderRef}
+                    className="flex items-center gap-3 sm:gap-4 flex-1 overflow-x-auto no-scrollbar py-2 px-10 justify-start"
+                  >
+                    {enclosureOptions.map((enc) => {
+                      const isSelected = selectedEnclosure !== null && selectedEnclosure.id === enc.id;
+                      return (
                         <div
-                          className={`w-[44%] relative -top-2 -left-2 h-[calc(85%+14px)] z-20 flex items-center justify-center border-r transition-all duration-300 overflow-hidden ${isSelected ? 'bg-[#E2E4E9] border-r-[#26282E]' : 'bg-[#D5D7DC] border-r-[#383A43]'
+                          key={enc.id}
+                          data-active={isSelected ? 'true' : 'false'}
+                          data-item-id={enc.id}
+                          onClick={() => {
+                            if (isSelected) {
+                              sendEnclosureMessage('None');
+                              setSelectedEnclosure(null);
+                              activeTargetIdsRef.current.enclosure = '';
+                            } else {
+                              activeTargetIdsRef.current.enclosure = enc.id;
+                              setSelectedEnclosure(enc);
+                              sendEnclosureMessage(enc.id, enc.name);
+                            }
+                          }}
+                          className={`relative shrink-0 cursor-pointer select-none transition-all duration-300 py-1 ${isSelected ? 'z-20' : 'z-10'
                             }`}
                         >
-                          <div className="w-full h-full flex items-center justify-center p-1 overflow-hidden">
-                            <img
-                              src={ENCLOSURE_IMAGE_MAP[enc.imageKey || ''] || ENCLOSURE_IMAGE_MAP[enc.id] || cartEnclosureImg}
-                              alt={enc.name}
-                              className="w-full h-full object-contain mix-blend-multiply transition-transform duration-300"
-                              style={{ transform: 'skewX(20deg) scale(0.92)' }}
-                            />
-                          </div>
-                        </div>
-
-                        <div
-                          className="w-[56%] h-full flex flex-col justify-between py-2 px-2 transition-colors duration-300 bg-transparent"
-                          style={{ transform: 'skewX(-1deg)' }}
-                        >
-                          <div className="flex flex-col justify-between gap-1 h-full w-full">
-                            <div className="flex items-center justify-between" style={{ transform: 'skewX(11deg)' }}>
-                              <span
-                                className={`text-[9px] uppercase font-['Kdam_Thmor_Pro'] tracking-widest leading-none text-white`}
-                              >
-                                {enc.brandTag || brand.name.toUpperCase()}
-                              </span>
-                            </div>
-                            <span
-                              style={{ transform: 'skewX(11deg)' }}
-                              className="text-[11px] sm:text-[12px] font-['Kdam_Thmor_Pro'] text-white leading-tight line-clamp-2"
+                          {/* Skewed Parallelogram Container */}
+                          <div
+                            className={`relative h-[82px] w-[235px] sm:w-[255px] flex overflow-visible rounded-[2px] transition-all duration-300 ${isSelected
+                              ? 'border border-[#B8312A] bg-gradient-to-r from-[#D1453E] via-[#D84B44] to-[#B8312A]'
+                              : 'border border-[#444754] bg-gradient-to-r from-[#202227] via-[#272930] to-[#1E2024]'
+                              }`}
+                            style={{ transform: 'skewX(-20deg)' }}
+                          >
+                            {/* Left Image Section (~44% width) */}
+                            <div
+                              className={`w-[44%] relative -top-2 -left-2 h-[calc(85%+14px)] z-20 flex items-center justify-center border-r transition-all duration-300 overflow-hidden ${isSelected ? 'bg-[#E2E4E9] border-r-[#26282E]' : 'bg-[#D5D7DC] border-r-[#383A43]'
+                                }`}
                             >
-                              {enc.name}
-                            </span>
-                            <div className="flex items-center justify-between mt-auto pt-1" style={{ transform: 'skewX(11deg)' }}>
-                              <span
-                                className="text-[13px] sm:text-[14px] font-['Kdam_Thmor_Pro'] text-white leading-none"
-                              >
-                                ${enc.price.toFixed(2)}
-                              </span>
+                              <div className="w-full h-full flex items-center justify-center p-1 overflow-hidden">
+                                <img
+                                  src={ENCLOSURE_IMAGE_MAP[enc.imageKey || ''] || ENCLOSURE_IMAGE_MAP[enc.id] || cartEnclosureImg}
+                                  alt={enc.name}
+                                  className="w-full h-full object-contain mix-blend-multiply transition-transform duration-300"
+                                  style={{ transform: 'skewX(20deg) scale(0.92)' }}
+                                />
+                              </div>
+                            </div>
+
+                            {/* Right Text Section (~56% width) */}
+                            <div
+                              className="w-[56%] h-full flex flex-col justify-between py-2 px-2 transition-colors duration-300 bg-transparent"
+                              style={{ transform: 'skewX(-1deg)' }}
+                            >
+                              <div className="flex flex-col justify-between gap-1 h-full w-full">
+                                <div className="flex items-center justify-between" style={{ transform: 'skewX(11deg)' }}>
+                                  <span
+                                    className="text-[9px] uppercase font-['Kdam_Thmor_Pro'] tracking-widest leading-none text-white"
+                                  >
+                                    {enc.brandTag || brand.name.toUpperCase()}
+                                  </span>
+                                </div>
+                                <span
+                                  style={{ transform: 'skewX(11deg)' }}
+                                  className="text-[11px] sm:text-[12px] font-['Kdam_Thmor_Pro'] text-white leading-tight line-clamp-2"
+                                >
+                                  {enc.name}
+                                </span>
+                                <div className="flex items-center justify-between mt-auto pt-1" style={{ transform: 'skewX(11deg)' }}>
+                                  <span
+                                    className="text-[13px] sm:text-[14px] font-['Kdam_Thmor_Pro'] text-white leading-none"
+                                  >
+                                    ${enc.price.toFixed(2)}
+                                  </span>
+                                </div>
+                              </div>
                             </div>
                           </div>
                         </div>
-                      </div>
-                    );
-                  })()}
+                      );
+                    })}
+                  </div>
                 </div>
               )}
 
@@ -1920,18 +2860,15 @@ export const CustomizerPage: React.FC<CustomizerPageProps> = ({
               {activeTab === 'enclosureColors' && (
                 <div className="relative flex flex-col flex-1 min-w-0">
                   {!selectedEnclosure ? (
-                    <div className="relative flex items-center justify-between py-2 px-3 text-left bg-gradient-to-r from-[#1A1C22]/95 via-[#232630]/95 to-[#1A1C22]/95 border border-[#D1453E]/40 rounded mx-1 select-none shadow-[0_0_20px_rgba(209,69,62,0.2)]">
+                    <div className="relative flex items-center justify-between py-2 px-3 text-left select-none">
                       <div className="flex items-center gap-2.5 min-w-0 flex-1">
-                        <div className="w-8 h-8 rounded-full bg-gradient-to-br from-[#D1453E] to-[#8E1F1A] border border-white/20 flex items-center justify-center shrink-0 shadow-[0_0_10px_rgba(209,69,62,0.5)]">
-                          <Lock className="w-3.5 h-3.5 text-white" />
-                        </div>
                         <div className="flex flex-col min-w-0">
-                          <div className="flex items-center gap-1.5">
-                            <span className="text-white text-xs font-['Kdam_Thmor_Pro'] font-bold tracking-wider uppercase truncate">
+                          <div className="flex items-center gap-2">
+                            <span className="text-white text-xs font-['Kdam_Thmor_Pro'] tracking-wider uppercase truncate">
                               Enclosure Required
                             </span>
                           </div>
-                          <p className="text-[#A1A5B0] text-[10px] leading-tight truncate">
+                          <p className="text-[#A1A5B0] text-[10px] leading-tight pt-1">
                             Select an enclosure first to customize its colors.
                           </p>
                         </div>
@@ -1939,7 +2876,7 @@ export const CustomizerPage: React.FC<CustomizerPageProps> = ({
                       <button
                         type="button"
                         onClick={() => handleSelectTab('enclosure')}
-                        className="ml-2 shrink-0 bg-gradient-to-r from-[#D1453E] to-[#B8312A] hover:from-[#E0534C] hover:to-[#D1453E] text-white text-[10px] font-['Kdam_Thmor_Pro'] font-bold uppercase tracking-wider px-2.5 py-1.5 rounded-[2px] transition-all active:scale-95 cursor-pointer shadow-[0_0_10px_rgba(209,69,62,0.45)] border-t border-white/20 flex items-center gap-1"
+                        className="ml-2 shrink-0 bg-gradient-to-r from-[#D1453E] to-[#B8312A] text-white text-[10px] font-['Kdam_Thmor_Pro'] uppercase tracking-wider px-2.5 py-1.5 rounded-[2px] transition-all active:scale-95 cursor-pointer shadow-[0_0_10px_rgba(209,69,62,0.45)] border-t border-white/20 flex items-center gap-1"
                       >
                         <span>Select</span>
                         <ArrowRight className="w-3 h-3" />
@@ -2184,13 +3121,13 @@ export const CustomizerPage: React.FC<CustomizerPageProps> = ({
       />
 
       {/* 16-17s Experience Loading Screen Overlay when redirected from / */}
-      {showExperienceLoading && (
+      {/* {showExperienceLoading && ( */}
         <ExperienceLoadingScreen
           duration={16.5}
           allowSkip={true}
           onComplete={() => setShowExperienceLoading(false)}
         />
-      )}
+      {/* )} */}
     </div>
   );
 };
