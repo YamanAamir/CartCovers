@@ -130,7 +130,7 @@
   ],
   "enclosures": [
     {
-      "id": "3_sided_Enclosure_RXV",
+      "id": "EZGO_RXV_3sided_Enclosure",
       "name": "3-Sided Enclosure RXV",
       "brandTag": "E-Z-GO",
       "sides": "3 Sided",
@@ -149,6 +149,22 @@
         "Available in Beige, Black and Forest Green (Custom colors available, contact us for more info)"
       ],
       "salesSheetUrl": "https://clubpro.com/wp-content/uploads/club_pro_3_side_ezgo_rxv_121818.pdf"
+    }
+  ],
+  "enclosureColors": [
+    {
+      "id": "_Black",
+      "name": "Black",
+      "hex": "#18181A",
+      "price": 0,
+      "finish": "canvas"
+    },
+    {
+      "id": "_Beige",
+      "name": "Beige",
+      "hex": "#D4C4A8",
+      "price": 0,
+      "finish": "canvas"
     }
   ],
   "seats": [

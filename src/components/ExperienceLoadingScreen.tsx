@@ -4,9 +4,9 @@ import LoadingProgressSvg from './LoadingProgressSvg';
 import mainLogo from '../assets/mainLogo.png';
 
 export interface ExperienceLoadingScreenProps {
-  /** Callback fired when the 16-17s loading completes and finishes fading out */
+  /** Callback fired when the 10-11s loading completes and finishes fading out */
   onComplete?: () => void;
-  /** Duration in seconds (default: 16.5) */
+  /** Duration in seconds (default: 10.5) */
   duration?: number;
   /** Whether this is an overlay on top of another page (default: true) */
   isOverlay?: boolean;
@@ -16,7 +16,7 @@ export interface ExperienceLoadingScreenProps {
 
 export const ExperienceLoadingScreen: React.FC<ExperienceLoadingScreenProps> = ({
   onComplete,
-  duration = 16.5,
+  duration = 10.5,
   isOverlay = true,
 }) => {
   const [isFadingOut, setIsFadingOut] = useState(false);
@@ -71,7 +71,7 @@ export const ExperienceLoadingScreen: React.FC<ExperienceLoadingScreenProps> = (
         </p>
 
         {/* Loading Progress SVG track (Responsive: Desktop horizontal wavy track / Mobile vertical S-curve) */}
-        <div className="w-full max-w-5xl mx-auto my-1 sm:my-3 md:my-14 flex items-center justify-center">
+        <div className="w-full max-w-5xl lg:max-w-[1080px] mx-auto my-1 sm:my-3 md:my-6 flex items-center justify-center">
           <LoadingProgressSvg
             duration={duration}
             mode="docked"

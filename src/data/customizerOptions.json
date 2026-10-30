@@ -1,0 +1,248 @@
+{
+  "tabs": [
+    {
+      "id": "cartColor",
+      "label": "Cart Colors",
+      "panelTitle": "Body color",
+      "iconKey": "tabCartColor",
+      "previewKey": "cartColorsPreview",
+      "disabled": false
+    },
+    {
+      "id": "enclosure",
+      "label": "Enclosures",
+      "panelTitle": "Enclosure",
+      "iconKey": "tabEnclosures",
+      "previewKey": "enclosuresPreview",
+      "disabled": false
+    },
+    {
+      "id": "enclosureColors",
+      "label": "Enclosure Colors",
+      "panelTitle": "Enclosure Color",
+      "iconKey": "tabEncloColor",
+      "previewKey": "enclosureColorsPreview",
+      "disabled": false
+    },
+    {
+      "id": "wheels",
+      "label": "Wheels & Tires",
+      "panelTitle": "Wheel Package",
+      "iconKey": "tabWheels",
+      "previewKey": "wheelAndTires",
+      "disabled": true
+    },
+    {
+      "id": "seats",
+      "label": "Seats",
+      "panelTitle": "Seat Style",
+      "iconKey": "tabSeats",
+      "previewKey": "seats",
+      "disabled": true
+    },
+    {
+      "id": "accessories",
+      "label": "Audio",
+      "panelTitle": "Accessories",
+      "iconKey": "tabAudio",
+      "previewKey": "audio",
+      "disabled": true
+    },
+    {
+      "id": "lithiumBatteries",
+      "label": "Lithium Batteries",
+      "panelTitle": "Lithium Battery",
+      "iconKey": "tabLithium",
+      "previewKey": "lithiumBatteries",
+      "disabled": true
+    },
+    {
+      "id": "liftKits",
+      "label": "Lift Kits",
+      "panelTitle": "Lift Kit",
+      "iconKey": "tabLiftKit",
+      "previewKey": "liftKit",
+      "disabled": true
+    },
+    {
+      "id": "acKits",
+      "label": "AC Kits",
+      "panelTitle": "AC Kit",
+      "iconKey": "tabAcKit",
+      "previewKey": "acKits",
+      "disabled": true
+    },
+    {
+      "id": "bodyKits",
+      "label": "Body Kits",
+      "panelTitle": "Body Kit",
+      "iconKey": "tabBodyKit",
+      "previewKey": "bodyKits",
+      "disabled": true
+    },
+    {
+      "id": "cables",
+      "label": "Cables",
+      "panelTitle": "Battery Cables",
+      "iconKey": "tabCables",
+      "previewKey": "cables",
+      "disabled": true
+    },
+    {
+      "id": "chargers",
+      "label": "Chargers",
+      "panelTitle": "Charger",
+      "iconKey": "tabChargers",
+      "previewKey": "chargers",
+      "disabled": true
+    }
+  ],
+  "accessories": [
+    {
+      "id": "rear-seat",
+      "name": "Rear Seat + Grab Rails",
+      "price": 450,
+      "iconKey": "Layers"
+    },
+    {
+      "id": "soundbar",
+      "name": "Bluetooth Marine Soundbar",
+      "price": 350,
+      "iconKey": "Volume2"
+    },
+    {
+      "id": "underglow",
+      "name": "RGB Multi-Color Underglow LED",
+      "price": 180,
+      "iconKey": "Sparkles"
+    },
+    {
+      "id": "windshield",
+      "name": "Tinted Foldable Split Windshield",
+      "price": 150,
+      "iconKey": "Shield"
+    },
+    {
+      "id": "mirrors",
+      "name": "Side Mirrors with LED Indicators",
+      "price": 120,
+      "iconKey": "Layers"
+    }
+  ],
+  "upgradeCategories": {
+    "lithiumBatteries": {
+      "defaultSelectedId": "eco-70v",
+      "items": [
+        {
+          "id": "eco-70v",
+          "name": "Eco Battery 70.4V 105Ah LiFePO4",
+          "tag": "GEN 3 HIGH PERFORMANCE",
+          "price": 2850,
+          "imageKey": "lithiumBatteries"
+        },
+        {
+          "id": "eco-51v",
+          "name": "Eco Battery 51.2V 105Ah LiFePO4",
+          "tag": "STANDARD RANGE",
+          "price": 2450,
+          "imageKey": "lithiumBatteries"
+        }
+      ]
+    },
+    "liftKits": {
+      "defaultSelectedId": "lift-stock",
+      "items": [
+        {
+          "id": "lift-4in",
+          "name": "Heavy Duty 4\" Lift Kit",
+          "tag": "ALL-TERRAIN CLEARANCE",
+          "price": 450,
+          "imageKey": "liftKit"
+        },
+        {
+          "id": "lift-stock",
+          "name": "Standard Factory Ride Height",
+          "tag": "ORIGINAL FACTORY",
+          "price": 0,
+          "imageKey": "liftKit"
+        }
+      ]
+    },
+    "acKits": {
+      "defaultSelectedId": "ac-standard",
+      "items": [
+        {
+          "id": "ac-5kw",
+          "name": "Navitas 5kW High-Torque AC Motor",
+          "tag": "HIGH SPEED & TORQUE",
+          "price": 1250,
+          "imageKey": "acKits"
+        },
+        {
+          "id": "ac-standard",
+          "name": "Factory Standard AC Drive",
+          "tag": "STANDARD DRIVE",
+          "price": 0,
+          "imageKey": "acKits"
+        }
+      ]
+    },
+    "bodyKits": {
+      "defaultSelectedId": "body-oem",
+      "items": [
+        {
+          "id": "body-phantom",
+          "name": "Custom Phantom Aerodynamic Body Kit",
+          "tag": "SPORT AERODYNAMICS",
+          "price": 850,
+          "imageKey": "bodyKits"
+        },
+        {
+          "id": "body-oem",
+          "name": "Factory Standard OEM Body Kit",
+          "tag": "ORIGINAL BODY",
+          "price": 0,
+          "imageKey": "bodyKits"
+        }
+      ]
+    },
+    "cables": {
+      "defaultSelectedId": "cables-hd",
+      "items": [
+        {
+          "id": "cables-hd",
+          "name": "Heavy Duty 2-Gauge Battery Cables",
+          "tag": "HIGH CONDUCTIVITY",
+          "price": 185,
+          "imageKey": "cables"
+        },
+        {
+          "id": "cables-standard",
+          "name": "Factory Standard Battery Cables",
+          "tag": "STANDARD OEM",
+          "price": 0,
+          "imageKey": "cables"
+        }
+      ]
+    },
+    "chargers": {
+      "defaultSelectedId": "charger-onboard",
+      "items": [
+        {
+          "id": "charger-onboard",
+          "name": "Summit II High-Frequency On-Board Charger",
+          "tag": "SMART CHARGE",
+          "price": 380,
+          "imageKey": "chargers"
+        },
+        {
+          "id": "charger-standard",
+          "name": "Standard Rapid Portable Charger",
+          "tag": "STANDARD OEM",
+          "price": 0,
+          "imageKey": "chargers"
+        }
+      ]
+    }
+  }
+}

@@ -273,7 +273,7 @@ export const BrandSelector: React.FC<BrandSelectorProps> = ({
                   id={`brand-card-${brand.id}`}
                   className={`group relative flex flex-col items-center justify-between p-3 sm:p-4 md:py-5 md:px-7 cursor-pointer bg-transparent transition-all duration-200 box-border outline-hidden h-full focus-visible:ring-2 focus-visible:ring-[#D1453E] ${isSelected ? 'bg-white/70 shadow-inner' : ''
                     }`}
-                  onClick={() => handleSelect(brand)}
+                  // onClick={() => handleSelect(brand)}
                   tabIndex={0}
                   role="button"
                   aria-pressed={isSelected}
