@@ -1,5 +1,5 @@
-import React, { useRef } from 'react';
-import { ArrowLeft, ArrowRight, Check, ChevronLeft, ChevronRight, X } from 'lucide-react';
+import React from 'react';
+import { ArrowLeft, ArrowRight, Check, ChevronLeft, ChevronRight } from 'lucide-react';
 import { useDraggableScroll } from '../utils/useDraggableScroll';
 import {
   UPGRADE_CATEGORIES,
@@ -74,7 +74,7 @@ const CHAMFER_CLIP_PATH =
 export const MobileCustomizerBar: React.FC<MobileCustomizerBarProps> = ({
   showDetailDrawer,
   isDetailDrawerVisible,
-  onCloseDrawer,
+  onCloseDrawer: _onCloseDrawer,
   selectedOption,
   handleEnvToggle,
   studioIconSrc,
@@ -116,8 +116,6 @@ export const MobileCustomizerBar: React.FC<MobileCustomizerBarProps> = ({
   selectedUpgrades,
   onSelectUpgrade,
 }) => {
-  const mobileTabsRef = useRef<HTMLDivElement>(null);
-  useDraggableScroll(mobileTabsRef, showDetailDrawer);
   useDraggableScroll(mobileSliderRef, `${activeTab}-${showDetailDrawer}`);
 
   if (!showDetailDrawer) return null;
@@ -137,7 +135,7 @@ export const MobileCustomizerBar: React.FC<MobileCustomizerBarProps> = ({
       case 'cartColor':
       case 'color':
         return (
-          <div className="flex flex-col flex-1 min-w-0">
+          <div className="flex flex-col justify-center flex-1 min-w-0 h-full">
             <div
               ref={mobileSliderRef}
               onTouchStart={handleTouchStart}
@@ -154,8 +152,7 @@ export const MobileCustomizerBar: React.FC<MobileCustomizerBarProps> = ({
                     onClick={() => {
                       const idx = colorOptions.findIndex((c) => c.id === color.id);
                       if (idx >= 0) {
-                        const newTrack = 2 * colorOptions.length + idx;
-                        handleColorSwatchClick(newTrack, color);
+                        handleColorSwatchClick(idx, color);
                       }
                     }}
                     aria-label={`Select ${color.name}`}
@@ -179,7 +176,7 @@ export const MobileCustomizerBar: React.FC<MobileCustomizerBarProps> = ({
 
       case 'enclosure':
         return (
-          <div className="flex flex-col flex-1 min-w-0">
+          <div className="flex flex-col justify-center flex-1 min-w-0 h-full">
             <div
               ref={mobileSliderRef}
               className="flex items-center gap-3 sm:gap-4 flex-1 overflow-x-auto no-scrollbar py-2 px-10 justify-start"
@@ -259,7 +256,7 @@ export const MobileCustomizerBar: React.FC<MobileCustomizerBarProps> = ({
 
       case 'enclosureColors':
         return (
-          <div className="relative flex flex-col flex-1 min-w-0">
+          <div className="relative flex flex-col justify-center flex-1 min-w-0 h-full">
             {!selectedEnclosure ? (
               <div className="relative flex items-center justify-between py-2 px-3 text-left select-none">
                 <div className="flex items-center gap-2.5 min-w-0 flex-1">
@@ -302,11 +299,7 @@ export const MobileCustomizerBar: React.FC<MobileCustomizerBarProps> = ({
                         onClick={() => {
                           const idx = enclosureColorOptions.findIndex((c) => c.id === color.id);
                           if (idx >= 0) {
-                            const newTrack =
-                              enclosureColorOptions.length <= 2
-                                ? idx
-                                : 2 * enclosureColorOptions.length + idx;
-                            handleEnclosureColorSwatchClick(newTrack, color);
+                            handleEnclosureColorSwatchClick(idx, color);
                           }
                         }}
                         aria-label={`Select ${color.name}`}
@@ -333,7 +326,7 @@ export const MobileCustomizerBar: React.FC<MobileCustomizerBarProps> = ({
                   })}
                 </div>
                 <div className="w-full text-center mt-1">
-                  <span className="text-white text-xs sm:text-sm font-semibold tracking-wide drop-shadow-[0_1px_2px_rgba(0,0,0,0.8)]">
+                  <span className="text-white text-xs sm:text-sm tracking-wide drop-shadow-[0_1px_2px_rgba(0,0,0,0.8)]">
                     {selectedEnclosureColor.name}
                   </span>
                 </div>
@@ -344,7 +337,7 @@ export const MobileCustomizerBar: React.FC<MobileCustomizerBarProps> = ({
 
       case 'seats':
         return (
-          <div className="flex flex-col flex-1 min-w-0">
+          <div className="flex flex-col justify-center flex-1 min-w-0 h-full">
             <div
               ref={mobileSliderRef}
               onTouchStart={handleTouchStart}
@@ -387,7 +380,7 @@ export const MobileCustomizerBar: React.FC<MobileCustomizerBarProps> = ({
 
       case 'wheels':
         return (
-          <div className="flex flex-col flex-1 min-w-0">
+          <div className="flex flex-col justify-center flex-1 min-w-0 h-full">
             <div
               ref={mobileSliderRef}
               onTouchStart={handleTouchStart}
@@ -425,7 +418,7 @@ export const MobileCustomizerBar: React.FC<MobileCustomizerBarProps> = ({
 
       case 'accessories':
         return (
-          <div className="flex flex-col flex-1 min-w-0">
+          <div className="flex flex-col justify-center flex-1 min-w-0 h-full">
             <div
               ref={mobileSliderRef}
               onTouchStart={handleTouchStart}
@@ -480,7 +473,7 @@ export const MobileCustomizerBar: React.FC<MobileCustomizerBarProps> = ({
         const categoryConfig = UPGRADE_CATEGORIES[activeTab];
         const selectedId = selectedUpgrades?.[activeTab] ?? categoryConfig.defaultSelectedId;
         return (
-          <div className="flex flex-col flex-1 min-w-0">
+          <div className="flex flex-col justify-center flex-1 min-w-0 h-full">
             <div
               ref={mobileSliderRef}
               className="flex items-center gap-3 sm:gap-4 flex-1 overflow-x-auto no-scrollbar py-2 px-6 justify-start"
@@ -628,78 +621,20 @@ export const MobileCustomizerBar: React.FC<MobileCustomizerBarProps> = ({
       </div>
 
       {/* Mobile Dedicated Customizer Bar */}
-      <div className="relative flex md:hidden flex-col w-full bg-[#1B1D20] border-t border-[#262832] shadow-[0_-8px_30px_rgba(0,0,0,0.6)] pointer-events-auto overflow-hidden">
-        {/* 1. Mobile Tab Bar + Close Button */}
-        <div className="flex items-center justify-between w-full bg-[#16171b] border-b border-[#2e313b] pr-2">
-          <div
-            ref={mobileTabsRef}
-            className="flex items-center overflow-x-auto no-scrollbar flex-1 min-w-0 px-1 py-0.5"
-          >
-            {tabsList.map((tab) => {
-              const isActive =
-                activeTab === tab.id || (activeTab === 'color' && tab.id === 'cartColor');
-              const isTabDisabled =
-                Boolean(tab.disabled) ||
-                (tab.id !== 'cartColor' &&
-                  tab.id !== 'enclosure' &&
-                  tab.id !== 'enclosureColors');
-              const tabLabel =
-                tab.id === 'cartColor'
-                  ? 'Color'
-                  : tab.id === 'enclosure'
-                    ? 'Enclosure'
-                    : tab.id === 'enclosureColors'
-                      ? 'Enclo Color'
-                      : tab.id === 'accessories'
-                        ? 'Accs'
-                        : tab.label;
-              return (
-                <button
-                  key={tab.id}
-                  type="button"
-                  disabled={isTabDisabled}
-                  onClick={() => {
-                    if (isTabDisabled) return;
-                    handleSelectTab(tab.id);
-                  }}
-                  className={`relative shrink-0 flex flex-col items-center justify-center py-1 px-2 min-w-[60px] sm:min-w-[68px] text-[10px] font-semibold transition-all whitespace-nowrap ${
-                    isTabDisabled
-                      ? 'opacity-35 cursor-not-allowed text-[#6c727f] bg-transparent'
-                      : isActive
-                        ? 'bg-[#D2453E] hover:bg-[#ad2b24] text-white shadow-md cursor-pointer'
-                        : 'bg-transparent text-[#8b919d] hover:text-white cursor-pointer'
-                  }`}
-                  style={!isTabDisabled && isActive ? { clipPath: CHAMFER_CLIP_PATH } : undefined}
-                >
-                  <img
-                    src={tab.iconSrc}
-                    alt={tabLabel}
-                    className={`w-5 h-5 sm:w-6 sm:h-6 object-contain mb-0.5 transition-all ${
-                      isTabDisabled
-                        ? 'opacity-40 grayscale'
-                        : isActive
-                          ? 'brightness-100 opacity-100'
-                          : 'opacity-65 brightness-90'
-                    }`}
-                  />
-                </button>
-              );
-            })}
-          </div>
-
-          <button
-            type="button"
-            onClick={onCloseDrawer}
-            aria-label="Close customizer"
-            className="ml-1 p-1 text-[#8b919d] hover:text-white cursor-pointer shrink-0"
-          >
-            <X className="w-4 h-4 text-white hover:text-[#D2453E]" />
-          </button>
-        </div>
+      <div className="relative flex md:hidden flex-col w-full h-[166px] min-h-[166px] max-h-[166px] bg-[#1B1D20] border-t border-[#262832] shadow-[0_-8px_30px_rgba(0,0,0,0.6)] pointer-events-auto overflow-hidden">
+        {/* Floating Close Button */}
+        {/* <button
+          type="button"
+          onClick={onCloseDrawer}
+          aria-label="Close customizer"
+          className="absolute top-2 right-2.5 z-30 p-1.5 text-white/70 hover:text-white bg-[#141518]/60 hover:bg-[#202227] rounded-full cursor-pointer transition-colors"
+        >
+          <X className="w-4 h-4 text-white hover:text-[#D2453E]" />
+        </button> */}
 
         {/* 2. Middle Options Slider with Left & Right Transparent Arrows */}
-        <div className="w-full px-1.5 sm:px-3 py-1.5 flex flex-col">
-          <div className="flex items-center justify-between w-full gap-1 sm:gap-2">
+        <div className="w-full px-1.5 sm:px-3 pt-2 pb-1 flex flex-col justify-center h-[110px] min-h-[110px] max-h-[110px] overflow-hidden">
+          <div className="flex items-center justify-between w-full h-full gap-1 sm:gap-2">
             {/* Left Arrow Button */}
             <button
               type="button"
@@ -725,13 +660,13 @@ export const MobileCustomizerBar: React.FC<MobileCustomizerBarProps> = ({
         </div>
 
         {/* 3. Prev / Next Buttons (Only Next on Tab Index 0, Chamfered shape + #D2453E / hover:#ad2b24) */}
-        <div className="px-3 pb-3 pt-1 flex items-center gap-2">
+        <div className="px-3 pb-3 pt-1 flex items-center gap-2 h-[56px] min-h-[56px] max-h-[56px] shrink-0">
           {!isFirstTab && (
             <button
               type="button"
               onClick={handlePrevTab}
               style={{ clipPath: CHAMFER_CLIP_PATH }}
-              className="w-1/2 bg-[#D2453E] hover:bg-[#ad2b24] text-white py-2.5 px-4 uppercase text-sm tracking-wide flex items-center justify-between gap-2 transition-all duration-200 cursor-pointer group"
+              className="w-1/2 h-[42px] bg-[#D2453E] hover:bg-[#ad2b24] text-white px-4 uppercase text-sm tracking-wide flex items-center justify-between gap-2 transition-all duration-200 cursor-pointer group"
             >
               <ArrowLeft className="w-4 h-4 stroke-[2.5] transition-transform duration-200 group-hover:-translate-x-1" />
               <span>Prev</span>
@@ -743,7 +678,7 @@ export const MobileCustomizerBar: React.FC<MobileCustomizerBarProps> = ({
             style={{ clipPath: CHAMFER_CLIP_PATH }}
             className={`${
               isFirstTab ? 'w-full justify-center' : 'w-1/2 justify-between'
-            } bg-[#D2453E] hover:bg-[#ad2b24] text-white py-2.5 px-4 uppercase text-sm tracking-wide flex items-center gap-2 transition-all duration-200 cursor-pointer group`}
+            } h-[42px] bg-[#D2453E] hover:bg-[#ad2b24] text-white px-4 uppercase text-sm tracking-wide flex items-center gap-2 transition-all duration-200 cursor-pointer group`}
           >
             <span>Next</span>
             <ArrowRight className="w-4 h-4 stroke-[2.5] transition-transform duration-200 group-hover:translate-x-1" />

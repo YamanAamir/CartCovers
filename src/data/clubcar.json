@@ -288,7 +288,7 @@
     }
   ],
   "defaults": {
-    "colorId": "ClubCar_MatteGlacierWhite",
+    "colorId": "ClubCar_MetallicCashmere",
     "enclosureId": null,
     "seatId": "camel-tan",
     "wheelId": "machined-black",

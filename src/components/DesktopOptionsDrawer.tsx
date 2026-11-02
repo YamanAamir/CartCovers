@@ -109,29 +109,26 @@ export const DesktopOptionsDrawer: React.FC<DesktopOptionsDrawerProps> = ({
 
           <div
             ref={colorSliderRef}
-            className={`flex-1 w-full h-[96px] sm:h-[118px] flex items-center overflow-x-auto no-scrollbar overflow-y-hidden ${
+            className={`flex-1 w-full h-[96px] sm:h-[118px] flex items-center justify-center overflow-x-auto no-scrollbar overflow-y-hidden ${
               isSwatchOrIconTab ? 'pt-3 pb-8' : 'py-2'
             }`}
           >
             <div
               className={`relative flex items-center min-w-max gap-4 sm:gap-6 ${
-                (activeTab === 'enclosure' && enclosureOptions.length <= 1) ||
-                (activeTab === 'enclosureColors' && loopedEnclosureColorItems.length <= 2)
+                activeTab === 'enclosure' && enclosureOptions.length <= 1
                   ? 'w-full justify-center'
                   : 'justify-start'
               }`}
-              style={
-                activeTab === 'enclosure' ||
-                (activeTab === 'enclosureColors' && loopedEnclosureColorItems.length <= 2)
-                  ? {
-                      paddingLeft: '32px',
-                      paddingRight: '32px',
-                    }
-                  : {
-                      paddingLeft: 'max(32px, calc(50% - 37px))',
-                      paddingRight: 'max(32px, calc(50% - 37px))',
-                    }
-              }
+              style={{
+                paddingLeft:
+                  activeTab === 'enclosure'
+                    ? 'max(32px, calc(0% - 140px))'
+                    : 'max(32px, calc(0% - 37px))',
+                paddingRight:
+                  activeTab === 'enclosure'
+                    ? 'max(32px, calc(0% - 140px))'
+                    : 'max(32px, calc(0% - 37px))',
+              }}
             >
               <TabOptionsRenderer
                 activeTab={activeTab}

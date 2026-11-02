@@ -61,6 +61,38 @@ export function emitUIInteraction(descriptor: Record<string, unknown> | string):
 let activeStartupTimer: ReturnType<typeof setTimeout> | null = null;
 let activeSubTimers: ReturnType<typeof setTimeout>[] = [];
 let lastScheduledCart: string | null = null;
+let lastDeviceSent: 'Desktop' | 'Mobile' | null = null;
+let resizeDebounceTimer: ReturnType<typeof setTimeout> | null = null;
+
+export function getDeviceType(deviceOverride?: 'Desktop' | 'Mobile'): 'Desktop' | 'Mobile' {
+  if (deviceOverride) return deviceOverride;
+  if (typeof window === 'undefined') return 'Desktop';
+  return window.innerWidth <= 768 ? 'Mobile' : 'Desktop';
+}
+
+// Global listener: whenever screen size/width changes, send 'Desktop' or 'Mobile' postMessage
+if (typeof window !== 'undefined') {
+  const handleWindowResize = () => {
+    const currentDevice = getDeviceType();
+    // If device classification (Desktop <-> Mobile) crossed, emit immediately
+    if (lastDeviceSent !== currentDevice) {
+      lastDeviceSent = currentDevice;
+      emitUIInteraction({ cart: currentDevice });
+    }
+    // Also re-verify after settled resize delay
+    if (resizeDebounceTimer) clearTimeout(resizeDebounceTimer);
+    resizeDebounceTimer = setTimeout(() => {
+      const settledDevice = getDeviceType();
+      if (lastDeviceSent !== settledDevice) {
+        lastDeviceSent = settledDevice;
+        emitUIInteraction({ cart: settledDevice });
+      }
+    }, 120);
+  };
+
+  window.addEventListener('resize', handleWindowResize);
+  window.addEventListener('orientationchange', handleWindowResize);
+}
 
 export function sendStartupSequence(
   cartName: string,
@@ -82,11 +114,6 @@ export function sendStartupSequence(
   activeSubTimers.forEach((t) => clearTimeout(t));
   activeSubTimers = [];
 
-  const isMobile =
-    typeof window !== 'undefined' &&
-    (window.innerWidth <= 768 || /Mobi|Android|iPhone|iPad/i.test(navigator.userAgent));
-  const device = deviceOverride || (isMobile ? 'Mobile' : 'Desktop');
-
   console.log(`[StreamPixel] Waiting ${delayMs / 1000}s delay before sending startup post messages...`);
 
   activeStartupTimer = setTimeout(() => {
@@ -95,10 +122,13 @@ export function sendStartupSequence(
     // 1. Startup postMessage
     emitUIInteraction({ cart: 'Startup' });
 
-    // 2. Desktop ya Mobile postMessage (using cart key)
+    // 2. Desktop ya Mobile postMessage (using cart key) based on current screen width at time of sending
+    const currentDevice = getDeviceType(deviceOverride);
+    lastDeviceSent = currentDevice;
+
     activeSubTimers.push(
       setTimeout(() => {
-        emitUIInteraction({ cart: device });
+        emitUIInteraction({ cart: currentDevice });
       }, 100)
     );
 
@@ -136,10 +166,9 @@ export function sendStartupMessage(): void {
 }
 
 export function sendDeviceMessage(device?: 'Desktop' | 'Mobile'): void {
-  const isMobile =
-    typeof window !== 'undefined' &&
-    (window.innerWidth <= 768 || /Mobi|Android|iPhone|iPad/i.test(navigator.userAgent));
-  emitUIInteraction({ cart: device || (isMobile ? 'Mobile' : 'Desktop') });
+  const currentDevice = getDeviceType(device);
+  lastDeviceSent = currentDevice;
+  emitUIInteraction({ cart: currentDevice });
 }
 
 export function sendCartMessage(cartName: string): void {
@@ -161,7 +190,6 @@ export function sendInteriorMessage(interiorId: string, _interiorName?: string):
 
 export function sendEnclosureMessage(enclosureId?: string | null, _name?: string, _cartName?: string): void {
   if (!enclosureId || enclosureId.toLowerCase() === 'none') {
-    emitUIInteraction({ cart: 'None' });
     return;
   }
   emitUIInteraction({ cart: enclosureId });
@@ -171,11 +199,33 @@ export function sendEnclosureColorMessage(
   colorId: string,
   _finish?: string,
   _colorName?: string,
-  cartName?: string
+  enclosureIdOrBrand?: string | null,
+  brandName?: string
 ): void {
+  const cleanSuffix = colorId.startsWith('_') ? colorId.slice(1) : colorId;
+
+  // If an active enclosure ID is provided (e.g. 'ClubCar_Precedent_Rail_Enclosure')
+  const isEnclosureId =
+    Boolean(enclosureIdOrBrand) &&
+    !['yamaha', 'club car', 'clubcar', 'ezgo', 'e-z-go'].includes(
+      enclosureIdOrBrand!.trim().toLowerCase()
+    );
+
+  if (isEnclosureId && enclosureIdOrBrand) {
+    if (colorId.startsWith(`${enclosureIdOrBrand}_`)) {
+      emitUIInteraction({ cart: colorId });
+      return;
+    }
+    const finalId = `${enclosureIdOrBrand}_${cleanSuffix}`;
+    emitUIInteraction({ cart: finalId });
+    return;
+  }
+
+  // Fallback to brand-based format if specific enclosure ID is not provided
   let brandPrefix = 'Yamaha';
   const rawCart =
-    cartName ||
+    brandName ||
+    enclosureIdOrBrand ||
     (_finish && !['metallic', 'gloss', 'matte', 'canvas', 'pattern'].includes(_finish.toLowerCase())
       ? _finish
       : undefined);
@@ -190,7 +240,6 @@ export function sendEnclosureColorMessage(
 
   let finalId = colorId;
   if (!colorId.includes('_Enclosure_')) {
-    const cleanSuffix = colorId.startsWith('_') ? colorId.slice(1) : colorId;
     finalId = `${brandPrefix}_Enclosure_${cleanSuffix}`;
   }
 

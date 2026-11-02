@@ -1,35 +1,41 @@
+import { useState, useMemo } from 'react';
 import { Routes, Route, Navigate, useNavigate, useLocation } from 'react-router-dom';
 import Header from './components/Header';
 import BrandSelector, { type BrandOption } from './components/BrandSelector';
 import CustomizerPage from './components/CustomizerPage';
 import LoadingPage from './components/LoadingPage';
+import ContactDrawer from './components/ContactDrawer';
 
 function App() {
-  // const [toastMessage, setToastMessage] = useState<string | null>(null);
+  const [isContactDrawerOpen, setIsContactDrawerOpen] = useState(false);
   const navigate = useNavigate();
   const location = useLocation();
 
-  // const showToast = (message: string) => {
-  //   setToastMessage(message);
-  //   setTimeout(() => {
-  //     setToastMessage((prev) => (prev === message ? null : prev));
-  //   }, 3200);
-  // };
-
   const handleSelectBrand = (brand: BrandOption) => {
-    // showToast(`Loading customizer for ${brand.name}...`);
     navigate(`/product/${brand.id}`, { state: { showExperienceLoading: true } });
   };
 
   const handleSaveBuild = () => {
-    // showToast('Build configuration saved!');
+    // Build configuration saved
   };
 
   const handleContactUs = () => {
-    // showToast('Support: contact@golfcartsmodified.com | (800) 555-CART');
+    setIsContactDrawerOpen(true);
   };
 
   const isLoadingRoute = location.pathname === '/loading';
+
+  // Extract active brand name if currently on a product customizer route
+  const activeBrandName = useMemo(() => {
+    const parts = location.pathname.toLowerCase().split('/');
+    const modelParam = parts[2] || '';
+    if (modelParam.includes('yamaha')) return 'Yamaha';
+    if (modelParam.includes('ezgo') || modelParam.includes('e-z-go')) return 'EZGO';
+    if (modelParam.includes('club')) return 'Club Car';
+    if (modelParam.includes('evolution')) return 'Evolution';
+    if (modelParam.includes('icon')) return 'Icon';
+    return '';
+  }, [location.pathname]);
 
   return (
     <div className="flex flex-col h-full min-h-0 w-full overflow-hidden bg-[#f6f5f3]">
@@ -93,19 +99,14 @@ function App() {
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
 
-      {/* {toastMessage && (
-        <div
-          className="fixed bottom-6 right-6 bg-[#111418] text-white py-3 px-5 rounded-md text-sm font-medium flex items-center gap-2.5 shadow-2xl z-50 border-l-4 border-[#D1453E] transition-all transform duration-300"
-          role="status"
-          aria-live="polite"
-        >
-          <Check className="text-[#D1453E] shrink-0" size={18} strokeWidth={2.5} />
-          <span>{toastMessage}</span>
-        </div>
-      )} */}
+      {/* Slide-In Contact Us Drawer */}
+      <ContactDrawer
+        isOpen={isContactDrawerOpen}
+        onClose={() => setIsContactDrawerOpen(false)}
+        initialBrand={activeBrandName}
+      />
     </div>
   );
 }
 
 export default App;
-

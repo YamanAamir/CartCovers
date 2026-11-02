@@ -84,22 +84,19 @@ const SkewedOptionCard: React.FC<SkewedOptionCardProps> = ({
     data-item-id={id}
     data-selected={isSelected ? 'true' : 'false'}
     onClick={onClick}
-    className={`group relative top-1 shrink-0 cursor-pointer select-none transition-all duration-300 ${
-      isSelected ? 'z-20' : 'z-10'
-    }`}
+    className={`group relative top-1 shrink-0 cursor-pointer select-none transition-all duration-300 ${isSelected ? 'z-20' : 'z-10'
+      }`}
   >
     <div
-      className={`relative h-[88px] sm:h-[84px] w-[275px] sm:w-[280px] flex overflow-visible rounded-[2px] transition-all duration-300 ${
-        isSelected
-          ? 'border border-[#D1453E] bg-gradient-to-r from-[#D1453E] via-[#D84B44] to-[#B8312A]'
-          : 'border border-[#444754] bg-gradient-to-r from-[#202227] via-[#272930] to-[#1E2024]'
-      }`}
+      className={`relative h-[88px] sm:h-[84px] w-[275px] sm:w-[280px] flex overflow-visible rounded-[2px] transition-all duration-300 ${isSelected
+        ? 'border border-[#D1453E] bg-gradient-to-r from-[#D1453E] via-[#D84B44] to-[#B8312A]'
+        : 'border border-[#444754] bg-gradient-to-r from-[#202227] via-[#272930] to-[#1E2024]'
+        }`}
       style={{ transform: 'skewX(-20deg)' }}
     >
       <div
-        className={`w-[44%] relative -top-3 sm:-top-2 -left-2 h-[calc(100%+12px)] sm:h-[calc(85%+14px)] z-20 flex items-center justify-center border-r overflow-hidden transition-all duration-300 ${
-          isSelected ? 'bg-[#E2E4E9] border-r-[#26282E]' : 'bg-[#D5D7DC] border-r-[#383A43]'
-        }`}
+        className={`w-[44%] relative -top-3 sm:-top-2 -left-2 h-[calc(100%+12px)] sm:h-[calc(85%+14px)] z-20 flex items-center justify-center border-r overflow-hidden transition-all duration-300 ${isSelected ? 'bg-[#E2E4E9] border-r-[#26282E]' : 'bg-[#D5D7DC] border-r-[#383A43]'
+          }`}
       >
         {imageContain ? (
           <div className="w-full h-full flex items-center justify-center p-1 overflow-hidden">
@@ -150,6 +147,10 @@ const SkewedOptionCard: React.FC<SkewedOptionCardProps> = ({
   </div>
 );
 
+
+const CHAMFER_CLIP_PATH =
+  'polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px)';
+
 export const TabOptionsRenderer: React.FC<TabOptionsRendererProps> = ({
   activeTab,
   brandName,
@@ -193,23 +194,36 @@ export const TabOptionsRenderer: React.FC<TabOptionsRendererProps> = ({
                   transform: `scale(${getCarouselScale(distance, isSelected)})`,
                   opacity: getCarouselOpacity(distance, isSelected),
                   zIndex: isSelected ? 30 : Math.max(1, 20 - distance),
+                  // clipPath: CHAMFER_CLIP_PATH
                 }}
               >
                 <button
                   type="button"
                   onClick={() => onSelectColorSwatch(item.trackIndex, item.color)}
                   aria-label={`Select ${item.color.name}`}
-                  className={`w-[52px] h-[52px] sm:w-[74px] sm:h-[74px] cursor-pointer transition-[border-color,box-shadow,ring-color] duration-150 relative ${
-                    isSelected
-                      ? 'border-[1px] border-[#fff] ring-2 ring-[#D1453E] ring-offset-2 ring-offset-[#1B1D20] shadow-[0_0_14px_rgba(209,69,62,0.6)]'
-                      : 'border-[1px] border-[#fff]/50 hover:border-white/80'
-                  }`}
-                  style={{ backgroundColor: item.color.hex }}
+                  className={`w-[52px] h-[52px] sm:w-[100px] sm:h-[74px] cursor-pointer transition-[border-color,box-shadow,ring-color] duration-150 relative ${isSelected
+                    ? ' ring-2 ring-[#D1453E] ring-offset-2 ring-offset-[#1B1D20] shadow-[0_0_14px_rgba(209,69,62,0.6)]'
+                    : 'hover:border-white/80'
+                    }`}
+                  style={{
+                    backgroundColor: item.color.hex,
+                    clipPath: CHAMFER_CLIP_PATH
+                  }}
                 />
                 <div
-                  className={`absolute -bottom-7 left-1/2 -translate-x-1/2 z-30 pointer-events-none whitespace-nowrap text-center transition-opacity duration-200 ${
-                    isSelected ? 'opacity-100' : 'opacity-0 select-none'
-                  }`}
+                  style={{
+                    clipPath: CHAMFER_CLIP_PATH,
+                    backgroundColor: isSelected ? "rgba(210, 69, 62, 1)" : item.color.hex,
+                    backgroundImage: isSelected
+                      ? "none"
+                      : "linear-gradient(rgba(0, 0, 0, 0.6), rgba(0, 0, 0, 0.6))",
+                  }}
+                  className={`w-[52px] h-[52px] sm:w-[100px] sm:h-[74px] absolute -z-10 left-1.5 top-1.5 ${isSelected ? "" : "shadow-xl"
+                    }`}
+                />
+                <div
+                  className={`absolute -bottom-7 left-1/2 -translate-x-1/2 z-30 pointer-events-none whitespace-nowrap text-center transition-opacity duration-200 ${isSelected ? 'opacity-100' : 'opacity-0 select-none'
+                    }`}
                 >
                   <span className="text-white text-xs sm:text-[11px] tracking-wide drop-shadow-[0_2px_4px_rgba(0,0,0,0.9)]">
                     {item.color.name}
@@ -271,14 +285,14 @@ export const TabOptionsRenderer: React.FC<TabOptionsRendererProps> = ({
                   type="button"
                   onClick={() => onSelectEnclosureColorSwatch(item.trackIndex, item.color)}
                   aria-label={`Select ${item.color.name}`}
-                  className={`w-[52px] h-[52px] sm:w-[74px] sm:h-[74px] cursor-pointer transition-[border-color,box-shadow,ring-color] duration-150 relative overflow-hidden ${
-                    isSelected
-                      ? 'border-[1px] border-[#fff] ring-2 ring-[#D1453E] ring-offset-2 ring-offset-[#1B1D20] shadow-[0_0_14px_rgba(209,69,62,0.6)]'
-                      : 'border-[1px] border-[#fff]/50 hover:border-white/80'
-                  }`}
+                  className={`w-[52px] h-[52px] sm:w-[100px] sm:h-[74px] cursor-pointer transition-[border-color,box-shadow,ring-color] duration-150 relative overflow-hidden ${isSelected
+                    ? 'border-[#fff] ring-2 ring-[#D1453E] ring-offset-2 ring-offset-[#1B1D20] shadow-[0_0_14px_rgba(209,69,62,0.6)]'
+                    : 'border-[#fff]/50 hover:border-white/80'
+                    }`}
                   style={{
                     background: item.color.patternCss || item.color.hex,
                     backgroundColor: item.color.hex,
+                    clipPath: CHAMFER_CLIP_PATH,
                   }}
                 >
                   {item.color.imageSrc && (
@@ -291,11 +305,21 @@ export const TabOptionsRenderer: React.FC<TabOptionsRendererProps> = ({
                   )}
                 </button>
                 <div
-                  className={`absolute -bottom-7 left-1/2 -translate-x-1/2 z-30 pointer-events-none whitespace-nowrap text-center transition-opacity duration-200 ${
-                    isSelected ? 'opacity-100' : 'opacity-0 select-none'
-                  }`}
+                  style={{
+                    clipPath: CHAMFER_CLIP_PATH,
+                    backgroundColor: isSelected ? "rgba(210, 69, 62, 1)" : (item.color.hex || "#18181A"),
+                    backgroundImage: isSelected
+                      ? "none"
+                      : "linear-gradient(rgba(0, 0, 0, 0.6), rgba(0, 0, 0, 0.6))",
+                  }}
+                  className={`w-[52px] h-[52px] sm:w-[100px] sm:h-[74px] absolute -z-10 left-1.5 top-1.5 ${isSelected ? "" : "shadow-xl"
+                    }`}
+                />
+                <div
+                  className={`absolute -bottom-7 left-1/2 -translate-x-1/2 z-30 pointer-events-none whitespace-nowrap text-center transition-opacity duration-200 ${isSelected ? 'opacity-100' : 'opacity-0 select-none'
+                    }`}
                 >
-                  <span className="text-white text-xs sm:text-[11px] font-semibold tracking-wide drop-shadow-[0_2px_4px_rgba(0,0,0,0.9)]">
+                  <span className="text-white text-xs sm:text-[11px] tracking-wide drop-shadow-[0_2px_4px_rgba(0,0,0,0.9)]">
                     {item.color.name}
                   </span>
                 </div>
@@ -328,11 +352,10 @@ export const TabOptionsRenderer: React.FC<TabOptionsRendererProps> = ({
                   type="button"
                   onClick={() => onSelectSeat(seat)}
                   aria-label={`Select ${seat.name}`}
-                  className={`w-[52px] h-[52px] sm:w-[74px] sm:h-[74px] cursor-pointer transition-[border-color,box-shadow,ring-color] duration-150 relative flex items-center justify-center overflow-hidden ${
-                    isSelected
-                      ? 'border-[1px] border-[#fff] ring-2 ring-[#D1453E] ring-offset-2 ring-offset-[#1B1D20] shadow-[0_0_14px_rgba(209,69,62,0.6)]'
-                      : 'border-[1px] border-[#fff]/40 hover:border-white/80'
-                  }`}
+                  className={`w-[52px] h-[52px] sm:w-[74px] sm:h-[74px] cursor-pointer transition-[border-color,box-shadow,ring-color] duration-150 relative flex items-center justify-center overflow-hidden ${isSelected
+                    ? 'border-[1px] border-[#fff] ring-2 ring-[#D1453E] ring-offset-2 ring-offset-[#1B1D20] shadow-[0_0_14px_rgba(209,69,62,0.6)]'
+                    : 'border-[1px] border-[#fff]/40 hover:border-white/80'
+                    }`}
                   style={{
                     background:
                       seat.id === 'crimson-black'
@@ -352,9 +375,8 @@ export const TabOptionsRenderer: React.FC<TabOptionsRendererProps> = ({
                   )}
                 </button>
                 <div
-                  className={`absolute -bottom-7 left-1/2 -translate-x-1/2 z-30 pointer-events-none whitespace-nowrap text-center transition-opacity duration-200 ${
-                    isSelected ? 'opacity-100' : 'opacity-0 select-none'
-                  }`}
+                  className={`absolute -bottom-7 left-1/2 -translate-x-1/2 z-30 pointer-events-none whitespace-nowrap text-center transition-opacity duration-200 ${isSelected ? 'opacity-100' : 'opacity-0 select-none'
+                    }`}
                 >
                   <span className="text-white text-xs sm:text-[11px] tracking-wide drop-shadow-[0_2px_4px_rgba(0,0,0,0.9)]">
                     {seat.name} {seat.price > 0 ? `(+${seat.price})` : '(Included)'}
@@ -389,11 +411,10 @@ export const TabOptionsRenderer: React.FC<TabOptionsRendererProps> = ({
                   type="button"
                   onClick={() => onSelectWheel(wh)}
                   aria-label={`Select ${wh.name}`}
-                  className={`w-[52px] h-[52px] sm:w-[74px] sm:h-[74px] cursor-pointer transition-[border-color,box-shadow,ring-color] duration-150 relative bg-[#181a1f] flex items-center justify-center overflow-hidden ${
-                    isSelected
-                      ? 'border-[1px] border-[#fff] ring-2 ring-[#D1453E] ring-offset-2 ring-offset-[#1B1D20] shadow-[0_0_14px_rgba(209,69,62,0.6)]'
-                      : 'border-[1px] border-[#fff]/40 hover:border-white/80'
-                  }`}
+                  className={`w-[52px] h-[52px] sm:w-[74px] sm:h-[74px] cursor-pointer transition-[border-color,box-shadow,ring-color] duration-150 relative bg-[#181a1f] flex items-center justify-center overflow-hidden ${isSelected
+                    ? 'border-[1px] border-[#fff] ring-2 ring-[#D1453E] ring-offset-2 ring-offset-[#1B1D20] shadow-[0_0_14px_rgba(209,69,62,0.6)]'
+                    : 'border-[1px] border-[#fff]/40 hover:border-white/80'
+                    }`}
                 >
                   <div
                     className="w-7 h-7 sm:w-10 sm:h-10 rounded-full border border-white/30 flex items-center justify-center shadow-inner"
@@ -415,9 +436,8 @@ export const TabOptionsRenderer: React.FC<TabOptionsRendererProps> = ({
                   )}
                 </button>
                 <div
-                  className={`absolute -bottom-7 left-1/2 -translate-x-1/2 z-30 pointer-events-none whitespace-nowrap text-center transition-opacity duration-200 ${
-                    isSelected ? 'opacity-100' : 'opacity-0 select-none'
-                  }`}
+                  className={`absolute -bottom-7 left-1/2 -translate-x-1/2 z-30 pointer-events-none whitespace-nowrap text-center transition-opacity duration-200 ${isSelected ? 'opacity-100' : 'opacity-0 select-none'
+                    }`}
                 >
                   <span className="text-white text-xs sm:text-[11px] tracking-wide drop-shadow-[0_2px_4px_rgba(0,0,0,0.9)]">
                     {wh.name} {wh.price > 0 ? `(+${wh.price})` : '(Included)'}
@@ -454,16 +474,14 @@ export const TabOptionsRenderer: React.FC<TabOptionsRendererProps> = ({
                   type="button"
                   onClick={() => onToggleAccessory(acc.id)}
                   aria-label={`Toggle ${acc.name}`}
-                  className={`w-[52px] h-[52px] sm:w-[74px] sm:h-[74px] cursor-pointer transition-[border-color,box-shadow,ring-color] duration-150 relative bg-[#1c1e24] flex items-center justify-center overflow-hidden ${
-                    isSelected
-                      ? 'border-[1px] border-[#fff] ring-2 ring-[#D1453E] ring-offset-2 ring-offset-[#1B1D20] shadow-[0_0_14px_rgba(209,69,62,0.6)]'
-                      : 'border-[1px] border-[#fff]/40 hover:border-white/80'
-                  }`}
+                  className={`w-[52px] h-[52px] sm:w-[74px] sm:h-[74px] cursor-pointer transition-[border-color,box-shadow,ring-color] duration-150 relative bg-[#1c1e24] flex items-center justify-center overflow-hidden ${isSelected
+                    ? 'border-[1px] border-[#fff] ring-2 ring-[#D1453E] ring-offset-2 ring-offset-[#1B1D20] shadow-[0_0_14px_rgba(209,69,62,0.6)]'
+                    : 'border-[1px] border-[#fff]/40 hover:border-white/80'
+                    }`}
                 >
                   <AccIcon
-                    className={`w-6 h-6 sm:w-8 sm:h-8 transition-colors duration-200 ${
-                      isChecked ? 'text-white' : 'text-gray-300'
-                    }`}
+                    className={`w-6 h-6 sm:w-8 sm:h-8 transition-colors duration-200 ${isChecked ? 'text-white' : 'text-gray-300'
+                      }`}
                   />
                   {isChecked && (
                     <span className="absolute top-1 left-1 w-3.5 h-3.5 bg-[#D1453E] text-white flex items-center justify-center text-[9px] shadow-sm">
@@ -475,9 +493,8 @@ export const TabOptionsRenderer: React.FC<TabOptionsRendererProps> = ({
                   </span>
                 </button>
                 <div
-                  className={`absolute -bottom-7 left-1/2 -translate-x-1/2 z-30 pointer-events-none whitespace-nowrap text-center transition-opacity duration-200 ${
-                    isSelected ? 'opacity-100' : 'opacity-0 select-none'
-                  }`}
+                  className={`absolute -bottom-7 left-1/2 -translate-x-1/2 z-30 pointer-events-none whitespace-nowrap text-center transition-opacity duration-200 ${isSelected ? 'opacity-100' : 'opacity-0 select-none'
+                    }`}
                 >
                   <span className="text-white text-xs sm:text-[11px] tracking-wide drop-shadow-[0_2px_4px_rgba(0,0,0,0.9)]">
                     {acc.name} (+${acc.price})

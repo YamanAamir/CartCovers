@@ -23,7 +23,7 @@ export interface LoadingProgressSvgHandle {
 export interface LoadingProgressSvgProps {
   /** Initial or controlled progress (0 to 100). If omitted, GSAP auto-animates */
   progress?: number;
-  /** Duration in seconds for full 0 -> 100 animation (default: 10.5) */
+  /** Duration in seconds for full 0 -> 100 animation (default: 13) */
   duration?: number;
   /** Whether to start animation automatically on mount (default: true) */
   autoPlay?: boolean;
@@ -60,7 +60,7 @@ export const LoadingProgressSvg = forwardRef<LoadingProgressSvgHandle, LoadingPr
   (
     {
       progress: controlledProgress,
-      duration = 10.5,
+      duration = 13,
       autoPlay = true,
       loop = false,
       onProgressUpdate,

@@ -99,7 +99,7 @@ const TAB_ICON_MAP: Record<string, string> = {
   tabChargers: tabChargersImg,
 };
 
-const PREVIEW_IMAGE_MAP: Record<string, string> = {
+export const PREVIEW_IMAGE_MAP: Record<string, string> = {
   cartColorsPreview: cartColorsPreviewImg,
   enclosuresPreview: enclosuresPreviewImg,
   enclosureColorsPreview: enclosureColorsPreviewImg,
@@ -204,7 +204,7 @@ export const getCarouselScale = (distance: number, isSelected: boolean): string 
 export const getCarouselOpacity = (distance: number, isSelected: boolean): number => {
   if (isSelected) return 1;
   if (distance === 1) return 0.82;
-  if (distance === 2) return 0.48;
-  if (distance === 3) return 0.25;
-  return 0.12;
+  if (distance === 2) return 0.78;
+  if (distance === 3) return 0.75;
+  return 0.52;
 };

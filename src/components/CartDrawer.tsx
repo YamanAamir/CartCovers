@@ -1,14 +1,19 @@
-import React, { useEffect, useState } from 'react';
-import { ArrowLeft, ArrowRight, Trash2, X, Minus, Plus } from 'lucide-react';
+import React, { useEffect } from 'react';
+import { ArrowLeft, ArrowRight, Trash2, X } from 'lucide-react';
 import type { BrandOption } from './BrandSelector';
-import cart01 from '../assets/cart01.png';
+import type { CartEnclosureConfig } from '../data';
+import type { TabType } from '../data/customizerConfig';
 import checkoutImg1 from '../assets/checkoutImg1.png';
 import checkoutImg2 from '../assets/checkoutImg2.png';
+import cartEnclosureImg from '../assets/cart-enclosure.jpg';
 
 export interface ConfigurationSummaryItem {
   id: string;
   label: string;
   value: string;
+  image?: string;
+  colorHex?: string;
+  priceLabel?: string;
   onRemove?: () => void;
 }
 
@@ -18,11 +23,14 @@ interface CartDrawerProps {
   brand: BrandOption;
   totalPrice: number;
   configurationItems: ConfigurationSummaryItem[];
-  cartImage?: string;
-  cartTitle?: string;
+  selectedEnclosure?: CartEnclosureConfig | null;
+  enclosureImage?: string;
+  enclosureTitle?: string;
+  onRemoveEnclosure?: () => void;
   onProceedToCheckout?: () => void;
   onClearCart?: () => void;
   onSaveBuild?: () => void;
+  onSelectTab?: (tabId: TabType) => void;
 }
 
 export const CartDrawer: React.FC<CartDrawerProps> = ({
@@ -31,13 +39,14 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
   brand,
   totalPrice,
   configurationItems,
-  cartImage,
-  cartTitle = 'Golf Cart - 3 Sided',
+  selectedEnclosure,
+  enclosureImage,
+  enclosureTitle,
+  onRemoveEnclosure,
   onProceedToCheckout,
   onClearCart,
+  onSelectTab,
 }) => {
-  const [quantity, setQuantity] = useState<number>(1);
-
   // Close drawer on Escape key press
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -61,42 +70,33 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
     };
   }, [isOpen]);
 
-  const handleDecrease = () => {
-    if (quantity > 1) {
-      setQuantity((prev) => prev - 1);
-    }
-  };
-
-  const handleIncrease = () => {
-    setQuantity((prev) => prev + 1);
-  };
-
-  const handleTrash = () => {
-    if (onClearCart) {
+  const handleTrashEnclosure = () => {
+    if (onRemoveEnclosure) {
+      onRemoveEnclosure();
+    } else if (onClearCart) {
       onClearCart();
     }
-    setQuantity(1);
-    onClose();
   };
+  const CHAMFER_CLIP_PATH =
+    'polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px)';
 
-  const subtotal = totalPrice * quantity;
+  const displayEnclosureTitle = enclosureTitle || `${brand.name} Custom Enclosure`;
+  const displayEnclosureImg = enclosureImage || cartEnclosureImg;
 
   return (
     <>
       {/* Dimmed Backdrop */}
       <div
-        className={`fixed inset-0 bg-black/60 backdrop-blur-[2px] z-50 transition-opacity duration-300 ${
-          isOpen ? 'opacity-100 pointer-events-auto' : 'opacity-0 pointer-events-none'
-        }`}
+        className={`fixed inset-0 bg-black/60 backdrop-blur-[2px] z-50 transition-opacity duration-300 ${isOpen ? 'opacity-100 pointer-events-auto' : 'opacity-0 pointer-events-none'
+          }`}
         onClick={onClose}
         aria-hidden="true"
       />
 
       {/* Slide-In Side Drawer */}
       <aside
-        className={`fixed top-0 right-0 h-full w-full max-w-[400px] sm:max-w-[420px] bg-[#1a1c20] text-white z-50 shadow-[-10px_0_30px_rgba(0,0,0,0.6)] flex flex-col border-l border-[#2e313b] transform transition-transform duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] ${
-          isOpen ? 'translate-x-0' : 'translate-x-full'
-        }`}
+        className={`fixed top-0 right-0 h-full w-full max-w-[400px] sm:max-w-[420px] bg-[#1a1c20] text-white z-50 shadow-[-10px_0_30px_rgba(0,0,0,0.6)] flex flex-col border-l border-[#2e313b] transform transition-transform duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] ${isOpen ? 'translate-x-0' : 'translate-x-full'
+          }`}
         role="dialog"
         aria-modal="true"
         aria-label="Your Cart"
@@ -112,70 +112,73 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
           >
             <ArrowLeft className="w-5 h-5 stroke-[2.5]" />
           </button>
-          <h2 className="text-lg font-bold tracking-tight text-white m-0">
+          <h2 className="text-lg font-medium tracking-tight text-white m-0 font-['Kdam_Thmor_Pro']">
             Your Cart
           </h2>
         </div>
 
         {/* Scrollable Drawer Body */}
         <div className="flex-1 overflow-y-auto no-scrollbar px-5 py-5 space-y-5">
-          {/* Cart Item Card */}
-          <div className="flex items-start gap-4">
-            {/* Cart Thumbnail */}
-            <div className="w-[84px] h-[70px] sm:w-[94px] sm:h-[76px] bg-white rounded-none p-1 shrink-0 flex items-center justify-center overflow-hidden shadow-sm">
-              <img
-                src={cartImage || brand.cartImage || cart01}
-                alt={cartTitle}
-                className="w-full h-full object-contain"
-              />
-            </div>
+          {/* Enclosure Product Card (Cart item card replacing cart with enclosure) */}
+          {selectedEnclosure ? (
+            <div className="flex items-start gap-3.5">
+              {/* Enclosure Thumbnail */}
+              <div className="w-[84px] h-[72px] sm:w-[92px] sm:h-[78px] shrink-0 flex items-center justify-center overflow-hidden">
+                <img
+                  src={displayEnclosureImg}
+                  alt={displayEnclosureTitle}
+                  className="w-full h-full object-cover mix-blend-lighten"
+                />
+              </div>
 
-            {/* Cart Item Info */}
-            <div className="flex-1 min-w-0 flex flex-col justify-between self-stretch">
-              <div className="flex items-start justify-between gap-2">
-                <div>
-                  <h3 className="text-sm sm:text-[15px] font-semibold text-white tracking-tight leading-tight truncate">
-                    {cartTitle}
-                  </h3>
-                  <p className="text-sm sm:text-[15px] font-bold text-white mt-1">
-                    ${subtotal.toLocaleString()}
-                  </p>
+              {/* Enclosure Item Info */}
+              <div className="flex-1 min-w-0 flex flex-col justify-between self-stretch">
+                <div className="flex items-start justify-between gap-2">
+                  <div className="min-w-0">
+                    <span className="text-[10px] text-gray-400 uppercase tracking-widest block font-['Kdam_Thmor_Pro']">
+                      {brand.name} Enclosure
+                    </span>
+                    <h3 className="text-sm font-medium text-white tracking-tight leading-tight truncate mt-0.5 font-['Kdam_Thmor_Pro']">
+                      {displayEnclosureTitle}
+                    </h3>
+                    <p className="text-sm font-medium text-[#D1453E] mt-1.5 font-['Kdam_Thmor_Pro']">
+                      ${totalPrice.toLocaleString()}
+                    </p>
+                  </div>
+                  {onRemoveEnclosure && (
+                    <button
+                      type="button"
+                      onClick={handleTrashEnclosure}
+                      className="text-gray-400 hover:text-[#D1453E] transition-colors p-1 cursor-pointer shrink-0"
+                      title="Remove Enclosure"
+                      aria-label="Remove Enclosure"
+                    >
+                      <Trash2 className="w-4 h-4 stroke-[1.8]" />
+                    </button>
+                  )}
                 </div>
-                <button
-                  type="button"
-                  onClick={handleTrash}
-                  className="text-gray-400 hover:text-white transition-colors p-1 cursor-pointer"
-                  title="Remove item"
-                  aria-label="Remove item"
-                >
-                  <Trash2 className="w-4 h-4 stroke-[1.8]" />
-                </button>
-              </div>
-
-              {/* Quantity Selector: [-] [ 1 ] [+] */}
-              <div className="mt-2 inline-flex items-center border border-[#3b3e48] bg-[#14161a] rounded-none w-fit">
-                <button
-                  type="button"
-                  onClick={handleDecrease}
-                  aria-label="Decrease quantity"
-                  className="w-6 h-6 flex items-center justify-center text-gray-300 hover:text-white hover:bg-white/10 transition-colors cursor-pointer text-xs"
-                >
-                  <Minus className="w-3 h-3 stroke-[2.5]" />
-                </button>
-                <span className="w-7 text-center text-xs font-semibold text-white border-x border-[#3b3e48] py-0.5 select-none">
-                  {quantity}
-                </span>
-                <button
-                  type="button"
-                  onClick={handleIncrease}
-                  aria-label="Increase quantity"
-                  className="w-6 h-6 flex items-center justify-center text-gray-300 hover:text-white hover:bg-white/10 transition-colors cursor-pointer text-xs"
-                >
-                  <Plus className="w-3 h-3 stroke-[2.5]" />
-                </button>
               </div>
             </div>
-          </div>
+          ) : (
+            <div className="flex flex-row items-center justify-between">
+              <h3 className="text-sm font-medium text-white tracking-tight font-['Kdam_Thmor_Pro']">
+                No Enclosure Selected
+              </h3>
+              {onSelectTab && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    onClose();
+                    onSelectTab('enclosure');
+                  }}
+                  
+                  className="bg-[#D1453E] hover:bg-[#b8312a] text-white text-xs font-medium py-1.5 px-3.5 transition-all duration-150 active:scale-95 cursor-pointer font-['Kdam_Thmor_Pro']"
+                >
+                  Select Enclosure
+                </button>
+              )}
+            </div>
+          )}
 
           {/* Divider */}
           <div className="h-px bg-[#2e313b] w-full" />
@@ -188,37 +191,72 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
                 alt="Configuration Summary"
                 className="w-5 h-5 object-contain shrink-0"
               />
-              <span className="text-xs sm:text-sm font-semibold text-gray-100 tracking-wide">
+              <span className="text-xs sm:text-sm font-medium text-gray-100 tracking-wide font-['Kdam_Thmor_Pro']">
                 Configuration Summary
               </span>
             </div>
 
-            {/* Configuration Items Table */}
+            {/* Configuration Items Table with Thumbnail / Swatch for Every Item */}
             <div className="divide-y divide-[#2a2d36] text-xs">
-              {configurationItems.map((item) => (
-                <div
-                  key={item.id}
-                  className="flex items-center justify-between py-2.5 gap-2 group"
-                >
-                  <span className="text-gray-400 font-medium w-24 shrink-0">
-                    {item.label}
-                  </span>
-                  <span className="text-gray-200 font-medium flex-1 truncate">
-                    {item.value}
-                  </span>
-                  {item.onRemove && (
-                    <button
-                      type="button"
-                      onClick={item.onRemove}
-                      title={`Reset ${item.label}`}
-                      aria-label={`Remove or reset ${item.label}`}
-                      className="text-gray-400 hover:text-white transition-colors p-0.5 cursor-pointer ml-1"
-                    >
-                      <X className="w-3.5 h-3.5 stroke-[2]" />
-                    </button>
-                  )}
+              {configurationItems.length === 0 ? (
+                <div className="py-4 text-center text-gray-400 text-xs font-normal font-['Kdam_Thmor_Pro']">
+                  No active options selected.
                 </div>
-              ))}
+              ) : (
+                configurationItems.map((item) => (
+                  <div
+                    key={item.id}
+                    className="flex items-center justify-between py-2.5 gap-3 group"
+                  >
+                    {/* Item Image / Swatch Thumbnail */}
+                    <div className="w-8 h-8 rounded-[2px] bg-[#14161a] border border-[#3b3e48] shrink-0 flex items-center justify-center overflow-hidden">
+                      {item.image ? (
+                        <img
+                          src={item.image}
+                          alt={item.label}
+                          className="w-full h-full object-cover"
+                        />
+                      ) : item.colorHex ? (
+                        <div
+                          className="w-full h-full"
+                          style={{ backgroundColor: item.colorHex }}
+                        />
+                      ) : (
+                        <div className="w-full h-full bg-[#2a2d36]" />
+                      )}
+                    </div>
+
+                    {/* Label & Value */}
+                    <div className="flex-1 min-w-0 flex flex-col justify-center">
+                      <span className="text-gray-400 text-[11px] font-normal leading-none truncate font-['Kdam_Thmor_Pro']">
+                        {item.label}
+                      </span>
+                      <span className="text-gray-200 text-xs font-medium leading-tight truncate mt-1">
+                        {item.value}
+                      </span>
+                    </div>
+
+                    {/* Optional Price Label */}
+                    {item.priceLabel && (
+                      <span className="text-[#D1453E] text-[11px] font-normal shrink-0 font-['Kdam_Thmor_Pro']">
+                        {item.priceLabel}
+                      </span>
+                    )}
+
+                    {/* Delete / Reset Button */}
+                    {item.onRemove && (
+                      <button
+                        type="button"
+                        onClick={item.onRemove}
+                        title={`Remove ${item.label}`}
+                        aria-label={`Remove or reset ${item.label}`}
+                        className="text-gray-400 hover:text-[#D1453E] hover:bg-white/5 transition-colors p-1 cursor-pointer shrink-0 rounded-[2px]"
+                      >
+                        <X className="w-3.5 h-3.5 stroke-[2]" />
+                      </button>
+                    )}
+                  </div>
+                )))}
             </div>
           </div>
         </div>
@@ -227,11 +265,11 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
         <div className="shrink-0 px-5 pt-4 pb-5 border-t border-[#2e313b] bg-[#1a1c20] space-y-3">
           {/* Subtotal */}
           <div className="flex items-center justify-between">
-            <span className="text-base sm:text-lg font-bold text-white tracking-tight">
+            <span className="text-base sm:text-lg font-medium text-white tracking-tight font-['Kdam_Thmor_Pro']">
               Subtotal
             </span>
-            <span className="text-base sm:text-lg font-bold text-white tracking-tight">
-              ${subtotal.toLocaleString()}
+            <span className="text-base sm:text-lg font-medium text-white tracking-tight font-['Kdam_Thmor_Pro']">
+              ${totalPrice.toLocaleString()}
             </span>
           </div>
 
@@ -242,7 +280,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
               alt="Shipping"
               className="w-5 h-4 object-contain shrink-0"
             />
-            <span className="text-[11.5px] leading-tight">
+            <span className="text-[11.5px] leading-tight font-normal">
               Shipping &amp; tax calculated at checkout
             </span>
           </div>
@@ -252,7 +290,8 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
             type="button"
             onClick={onProceedToCheckout}
             id="btn-proceed-to-checkout"
-            className="w-full bg-[#D1453E] hover:bg-[#b8312a] text-white py-3 sm:py-3.5 px-4 font-bold text-sm tracking-wide flex items-center justify-center gap-2 transition-all duration-200 active:scale-[0.99] cursor-pointer shadow-lg group"
+            style={{ clipPath: CHAMFER_CLIP_PATH }}
+            className="w-full bg-[#D1453E] hover:bg-[#b8312a] text-white py-3 sm:py-3.5 px-4 font-medium text-sm tracking-wide flex items-center justify-center gap-2 transition-all duration-200 active:scale-[0.99] cursor-pointer shadow-lg group font-['Kdam_Thmor_Pro']"
           >
             <span>Proceed to Checkout</span>
             <ArrowRight className="w-4 h-4 stroke-[2.5] transition-transform duration-200 group-hover:translate-x-1" />

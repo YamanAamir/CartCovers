@@ -21,7 +21,7 @@ export const LoadingPage: React.FC<LoadingPageProps> = ({
 
   return (
     <ExperienceLoadingScreen
-      duration={16.5}
+      duration={13}
       isOverlay={false}
       allowSkip={true}
       onComplete={handleComplete}
@@ -30,4 +30,3 @@ export const LoadingPage: React.FC<LoadingPageProps> = ({
 };
 
 export default LoadingPage;
-

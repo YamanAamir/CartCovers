@@ -4,9 +4,9 @@ import LoadingProgressSvg from './LoadingProgressSvg';
 import mainLogo from '../assets/mainLogo.png';
 
 export interface ExperienceLoadingScreenProps {
-  /** Callback fired when the 10-11s loading completes and finishes fading out */
+  /** Callback fired when the 13s loading completes and finishes fading out */
   onComplete?: () => void;
-  /** Duration in seconds (default: 10.5) */
+  /** Duration in seconds (default: 13) */
   duration?: number;
   /** Whether this is an overlay on top of another page (default: true) */
   isOverlay?: boolean;
@@ -16,7 +16,7 @@ export interface ExperienceLoadingScreenProps {
 
 export const ExperienceLoadingScreen: React.FC<ExperienceLoadingScreenProps> = ({
   onComplete,
-  duration = 10.5,
+  duration = 13,
   isOverlay = true,
 }) => {
   const [isFadingOut, setIsFadingOut] = useState(false);

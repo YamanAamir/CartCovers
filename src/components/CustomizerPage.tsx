@@ -24,7 +24,9 @@ import {
 import {
   ACCESSORY_OPTIONS,
   DEFAULT_ENCLOSURE_IMG,
+  ENABLED_TAB_IDS,
   ENCLOSURE_IMAGE_MAP,
+  PREVIEW_IMAGE_MAP,
   SEAT_TAB_ICON_SRC,
   TABS_LIST,
   UPGRADE_CATEGORIES,
@@ -33,7 +35,6 @@ import {
   type UpgradeTabType,
 } from '../data/customizerConfig';
 
-import cart01 from '../assets/cart01.png';
 import EnvWhite from '../assets/EnvWhite.png';
 import StudioWhite from '../assets/StudioWhite.png';
 
@@ -152,7 +153,8 @@ export const CustomizerPage: React.FC<CustomizerPageProps> = ({
     }));
   };
 
-  // Looped items for infinite continuous color carousels (5 clone sets, Set 2 is central)
+  // Array loop logic commented out as requested. Replaced with single non-duplicated items.
+  /*
   const loopedColorItems = useMemo(() => {
     const REPEATS = 5;
     const items: {
@@ -196,17 +198,33 @@ export const CustomizerPage: React.FC<CustomizerPageProps> = ({
     }
     return items;
   }, [enclosureColorOptions]);
+  */
+
+  const loopedColorItems = useMemo(() => {
+    return colorOptions.map((col, idx) => ({
+      uniqueKey: `${col.id}-${idx}`,
+      trackIndex: idx,
+      colorIndex: idx,
+      color: col,
+    }));
+  }, [colorOptions]);
+
+  const loopedEnclosureColorItems = useMemo(() => {
+    return enclosureColorOptions.map((col, idx) => ({
+      uniqueKey: `enc-${col.id}-${idx}`,
+      trackIndex: idx,
+      colorIndex: idx,
+      color: col,
+    }));
+  }, [enclosureColorOptions]);
 
   const [colorTrackIndex, setColorTrackIndex] = useState<number>(() => {
     const defIdx = colorOptions.findIndex((c) => c.id === modelConfig.defaults.colorId);
-    const validIdx = defIdx >= 0 ? defIdx : 0;
-    return 2 * colorOptions.length + validIdx;
+    return defIdx >= 0 ? defIdx : 0;
   });
   const activeColorTrackIndexRef = useRef<number>(colorTrackIndex);
 
-  const [enclosureColorTrackIndex, setEnclosureColorTrackIndex] = useState<number>(() =>
-    enclosureColorOptions.length <= 2 ? 0 : 2 * enclosureColorOptions.length
-  );
+  const [enclosureColorTrackIndex, setEnclosureColorTrackIndex] = useState<number>(0);
   const activeEnclosureColorTrackIndexRef = useRef<number>(enclosureColorTrackIndex);
 
   const activeTargetIdsRef = useRef({
@@ -251,11 +269,10 @@ export const CustomizerPage: React.FC<CustomizerPageProps> = ({
 
     const defColorIdx = config.colors.findIndex((c) => c.id === config.defaults.colorId);
     const validIdx = defColorIdx >= 0 ? defColorIdx : 0;
-    const initialTrackIdx = 2 * config.colors.length + validIdx;
-    activeColorTrackIndexRef.current = initialTrackIdx;
-    setColorTrackIndex(initialTrackIdx);
+    activeColorTrackIndexRef.current = validIdx;
+    setColorTrackIndex(validIdx);
 
-    const initialEncTrackIdx = encColors.length <= 2 ? 0 : 2 * encColors.length;
+    const initialEncTrackIdx = 0;
     activeEnclosureColorTrackIndexRef.current = initialEncTrackIdx;
     setEnclosureColorTrackIndex(initialEncTrackIdx);
 
@@ -266,6 +283,16 @@ export const CustomizerPage: React.FC<CustomizerPageProps> = ({
     setSelectedWheel(defWheel);
     setSelectedAccessories(config.defaults.accessoryIds);
   }, [brand.id]);
+
+  // Empty cart localStorage on refresh/mount as requested
+  useEffect(() => {
+    try {
+      localStorage.removeItem('cart_build');
+      localStorage.removeItem('customizer_cart');
+    } catch (e) {
+      console.warn('Failed to clear cart localStorage:', e);
+    }
+  }, []);
 
   // Stream Settings
   const iframeRef = useRef<HTMLIFrameElement>(null);
@@ -282,13 +309,7 @@ export const CustomizerPage: React.FC<CustomizerPageProps> = ({
   const [isIframeModalOpen, setIsIframeModalOpen] = useState(false);
 
   // Environment state (studio vs environment)
-  const [selectedOption, setSelectedOption] = useState<'studio' | 'environment'>(() => {
-    try {
-      const stored = sessionStorage.getItem('bean_env');
-      if (stored === 'environment' || stored === 'studio') return stored;
-    } catch {}
-    return 'studio';
-  });
+  const [selectedOption, setSelectedOption] = useState<'studio' | 'environment'>('studio');
   const isStudioLightingOn = true;
   const [isCartDrawerOpen, setIsCartDrawerOpen] = useState(false);
 
@@ -431,7 +452,7 @@ export const CustomizerPage: React.FC<CustomizerPageProps> = ({
     targetScrollLeftRef.current = targetLeft;
     const absDist = Math.abs(distance);
     const duration =
-      customDuration ?? Math.min(300, Math.max(190, Math.round(190 + absDist * 0.16)));
+      customDuration ?? Math.min(460, Math.max(300, Math.round(260 + absDist * 0.22)));
     const startTime = performance.now();
 
     const step = (currentTime: number) => {
@@ -487,6 +508,8 @@ export const CustomizerPage: React.FC<CustomizerPageProps> = ({
     }
   };
 
+  // normalizeColorLoop and normalizeEnclosureColorLoop commented out as array looping has been disabled
+  /*
   const normalizeColorLoop = () => {
     if (!colorSliderRef.current || (activeTab !== 'color' && activeTab !== 'cartColor')) return;
     const container = colorSliderRef.current;
@@ -550,6 +573,7 @@ export const CustomizerPage: React.FC<CustomizerPageProps> = ({
       });
     }
   };
+  */
 
   const centerSelectedOption = (targetId?: string, immediate = false) => {
     if (!colorSliderRef.current) return;
@@ -561,10 +585,6 @@ export const CustomizerPage: React.FC<CustomizerPageProps> = ({
           scrollAnimRef.current = null;
         }
         targetScrollLeftRef.current = null;
-        container.scrollLeft = 0;
-        return;
-      }
-      if (container.scrollWidth <= container.clientWidth + 10) {
         container.scrollLeft = 0;
         return;
       }
@@ -610,15 +630,12 @@ export const CustomizerPage: React.FC<CustomizerPageProps> = ({
       }
     } else if (activeTab === 'enclosure') {
       if (colorSliderRef.current) {
-        if (scrollAnimRef.current) {
-          cancelAnimationFrame(scrollAnimRef.current);
-          scrollAnimRef.current = null;
-        }
-        targetScrollLeftRef.current = null;
-        if (selectedEnclosure) {
-          centerSelectedOption(selectedEnclosure.id, true);
-        } else {
-          colorSliderRef.current.scrollLeft = 0;
+        if (scrollAnimRef.current === null) {
+          if (selectedEnclosure) {
+            centerSelectedOption(selectedEnclosure.id, true);
+          } else {
+            colorSliderRef.current.scrollLeft = 0;
+          }
         }
       }
       if (mobileSliderRef.current) {
@@ -764,9 +781,6 @@ export const CustomizerPage: React.FC<CustomizerPageProps> = ({
   const handleEnvToggle = (isEnvironment: boolean) => {
     const newEnv = isEnvironment ? 'environment' : 'studio';
     setSelectedOption(newEnv);
-    try {
-      sessionStorage.setItem('bean_env', newEnv);
-    } catch {}
     sendMapMessage(isEnvironment ? 'GolfCourse' : 'Studio');
   };
 
@@ -833,38 +847,51 @@ export const CustomizerPage: React.FC<CustomizerPageProps> = ({
       const idx = enclosureOptions.findIndex((e) => e.id === currentId);
       const prevIdx = idx > 0 ? idx - 1 : enclosureOptions.length - 1;
       const prev = enclosureOptions[prevIdx];
+      if (selectedEnclosure && selectedEnclosure.id !== prev.id) {
+        sendEnclosureMessage(selectedEnclosure.id, selectedEnclosure.name);
+      }
       activeTargetIdsRef.current.enclosure = prev.id;
       setSelectedEnclosure(prev);
       sendEnclosureMessage(prev.id, prev.name);
-      centerSelectedOption(prev.id);
+      if (selectedEnclosureColor) {
+        setTimeout(() => {
+          sendEnclosureColorMessage(
+            selectedEnclosureColor.id,
+            'metallic',
+            selectedEnclosureColor.name,
+            prev.id,
+            brand.name
+          );
+        }, 80);
+      }
+      requestAnimationFrame(() => {
+        centerSelectedOption(prev.id);
+      });
     } else if (activeTab === 'cartColor' || activeTab === 'color') {
-      const prevTrackIdx = activeColorTrackIndexRef.current - 1;
+      const N = colorOptions.length;
+      if (N === 0) return;
+      const prevTrackIdx = (activeColorTrackIndexRef.current - 1 + N) % N;
       activeColorTrackIndexRef.current = prevTrackIdx;
       setColorTrackIndex(prevTrackIdx);
 
-      const N = colorOptions.length;
-      const colorIdx = ((prevTrackIdx % N) + N) % N;
-      const prev = colorOptions[colorIdx];
+      const prev = colorOptions[prevTrackIdx];
       activeTargetIdsRef.current.color = prev.id;
       setSelectedColor(prev);
       sendColorMessage(prev.id, 'metallic', prev.name);
-      centerColorTrackIndex(prevTrackIdx, false, normalizeColorLoop);
+      centerColorTrackIndex(prevTrackIdx, false);
     } else if (activeTab === 'enclosureColors') {
       if (!selectedEnclosure) return;
       const N = enclosureColorOptions.length;
-      const prevTrackIdx =
-        N <= 2
-          ? (activeEnclosureColorTrackIndexRef.current - 1 + N) % N
-          : activeEnclosureColorTrackIndexRef.current - 1;
+      if (N === 0) return;
+      const prevTrackIdx = (activeEnclosureColorTrackIndexRef.current - 1 + N) % N;
       activeEnclosureColorTrackIndexRef.current = prevTrackIdx;
       setEnclosureColorTrackIndex(prevTrackIdx);
 
-      const colorIdx = ((prevTrackIdx % N) + N) % N;
-      const prev = enclosureColorOptions[colorIdx];
+      const prev = enclosureColorOptions[prevTrackIdx];
       activeTargetIdsRef.current.enclosureColor = prev.id;
       setSelectedEnclosureColor(prev);
-      sendEnclosureColorMessage(prev.id, 'metallic', prev.name, brand.name);
-      centerColorTrackIndex(prevTrackIdx, false, normalizeEnclosureColorLoop);
+      sendEnclosureColorMessage(prev.id, 'metallic', prev.name, selectedEnclosure.id, brand.name);
+      centerColorTrackIndex(prevTrackIdx, false);
     } else if (activeTab === 'seats') {
       const currentId = activeTargetIdsRef.current.seats;
       const idx = seatOptions.findIndex((s) => s.id === currentId);
@@ -903,38 +930,51 @@ export const CustomizerPage: React.FC<CustomizerPageProps> = ({
       const idx = enclosureOptions.findIndex((e) => e.id === currentId);
       const nextIdx = idx >= 0 ? (idx + 1) % enclosureOptions.length : 0;
       const next = enclosureOptions[nextIdx];
+      if (selectedEnclosure && selectedEnclosure.id !== next.id) {
+        sendEnclosureMessage(selectedEnclosure.id, selectedEnclosure.name);
+      }
       activeTargetIdsRef.current.enclosure = next.id;
       setSelectedEnclosure(next);
       sendEnclosureMessage(next.id, next.name);
-      centerSelectedOption(next.id);
+      if (selectedEnclosureColor) {
+        setTimeout(() => {
+          sendEnclosureColorMessage(
+            selectedEnclosureColor.id,
+            'metallic',
+            selectedEnclosureColor.name,
+            next.id,
+            brand.name
+          );
+        }, 80);
+      }
+      requestAnimationFrame(() => {
+        centerSelectedOption(next.id);
+      });
     } else if (activeTab === 'cartColor' || activeTab === 'color') {
-      const nextTrackIdx = activeColorTrackIndexRef.current + 1;
+      const N = colorOptions.length;
+      if (N === 0) return;
+      const nextTrackIdx = (activeColorTrackIndexRef.current + 1) % N;
       activeColorTrackIndexRef.current = nextTrackIdx;
       setColorTrackIndex(nextTrackIdx);
 
-      const N = colorOptions.length;
-      const colorIdx = ((nextTrackIdx % N) + N) % N;
-      const next = colorOptions[colorIdx];
+      const next = colorOptions[nextTrackIdx];
       activeTargetIdsRef.current.color = next.id;
       setSelectedColor(next);
       sendColorMessage(next.id, 'metallic', next.name);
-      centerColorTrackIndex(nextTrackIdx, false, normalizeColorLoop);
+      centerColorTrackIndex(nextTrackIdx, false);
     } else if (activeTab === 'enclosureColors') {
       if (!selectedEnclosure) return;
       const N = enclosureColorOptions.length;
-      const nextTrackIdx =
-        N <= 2
-          ? (activeEnclosureColorTrackIndexRef.current + 1) % N
-          : activeEnclosureColorTrackIndexRef.current + 1;
+      if (N === 0) return;
+      const nextTrackIdx = (activeEnclosureColorTrackIndexRef.current + 1) % N;
       activeEnclosureColorTrackIndexRef.current = nextTrackIdx;
       setEnclosureColorTrackIndex(nextTrackIdx);
 
-      const colorIdx = ((nextTrackIdx % N) + N) % N;
-      const next = enclosureColorOptions[colorIdx];
+      const next = enclosureColorOptions[nextTrackIdx];
       activeTargetIdsRef.current.enclosureColor = next.id;
       setSelectedEnclosureColor(next);
-      sendEnclosureColorMessage(next.id, 'metallic', next.name, brand.name);
-      centerColorTrackIndex(nextTrackIdx, false, normalizeEnclosureColorLoop);
+      sendEnclosureColorMessage(next.id, 'metallic', next.name, selectedEnclosure.id, brand.name);
+      centerColorTrackIndex(nextTrackIdx, false);
     } else if (activeTab === 'seats') {
       const currentId = activeTargetIdsRef.current.seats;
       const idx = seatOptions.findIndex((s) => s.id === currentId);
@@ -987,7 +1027,7 @@ export const CustomizerPage: React.FC<CustomizerPageProps> = ({
     activeTargetIdsRef.current.color = color.id;
     setSelectedColor(color);
     sendColorMessage(color.id, 'metallic', color.name);
-    centerColorTrackIndex(trackIndex, false, normalizeColorLoop);
+    centerColorTrackIndex(trackIndex, false);
   };
 
   const handleEnclosureColorSwatchClick = (trackIndex: number, color: EnclosureColorOption) => {
@@ -996,70 +1036,127 @@ export const CustomizerPage: React.FC<CustomizerPageProps> = ({
     setEnclosureColorTrackIndex(trackIndex);
     activeTargetIdsRef.current.enclosureColor = color.id;
     setSelectedEnclosureColor(color);
-    sendEnclosureColorMessage(color.id, 'metallic', color.name, brand.name);
-    centerColorTrackIndex(trackIndex, false, normalizeEnclosureColorLoop);
+    sendEnclosureColorMessage(color.id, 'metallic', color.name, selectedEnclosure.id, brand.name);
+    centerColorTrackIndex(trackIndex, false);
   };
 
   const totalPrice =
     basePrice +
-    (selectedEnclosure ? selectedEnclosure.price : 0) +
-    (selectedEnclosure && selectedEnclosureColor ? selectedEnclosureColor.price || 0 : 0) +
-    selectedSeats.price +
-    selectedWheel.price +
-    selectedAccessories.reduce((acc, curr) => {
-      const found = ACCESSORY_OPTIONS.find((a) => a.id === curr);
-      return acc + (found?.price || 0);
-    }, 0);
+    (ENABLED_TAB_IDS.has('enclosure') && selectedEnclosure ? selectedEnclosure.price : 0) +
+    (ENABLED_TAB_IDS.has('enclosureColors') && selectedEnclosure && selectedEnclosureColor
+      ? selectedEnclosureColor.price || 0
+      : 0) +
+    (ENABLED_TAB_IDS.has('seats') ? selectedSeats.price : 0) +
+    (ENABLED_TAB_IDS.has('wheels') ? selectedWheel.price : 0) +
+    (ENABLED_TAB_IDS.has('accessories')
+      ? selectedAccessories.reduce((acc, curr) => {
+          const found = ACCESSORY_OPTIONS.find((a) => a.id === curr);
+          return acc + (found?.price || 0);
+        }, 0)
+      : 0);
 
-  const configurationItems: ConfigurationSummaryItem[] = [
-    {
-      id: 'sides',
-      label: 'Sides',
-      value: selectedEnclosure ? selectedEnclosure.sides || selectedEnclosure.name : 'None',
-      onRemove: () => {
-        sendEnclosureMessage('None');
-        setSelectedEnclosure(null);
-        activeTargetIdsRef.current.enclosure = '';
-      },
-    },
-    {
+  const enclosureImg = selectedEnclosure
+    ? ENCLOSURE_IMAGE_MAP[selectedEnclosure.imageKey || ''] ||
+      ENCLOSURE_IMAGE_MAP[selectedEnclosure.id] ||
+      DEFAULT_ENCLOSURE_IMG
+    : DEFAULT_ENCLOSURE_IMG;
+
+  const handleRemoveEnclosure = () => {
+    if (!selectedEnclosure) return;
+    const enclosureToRemove = selectedEnclosure;
+
+    // 1. Send postMessage for the active enclosure to turn it OFF in Unreal Engine 3D
+    sendEnclosureMessage(enclosureToRemove.id, enclosureToRemove.name);
+
+    // 2. Clear selected enclosure from state and active target ref
+    setSelectedEnclosure(null);
+    activeTargetIdsRef.current.enclosure = '';
+
+    // 3. Reset scroll position on enclosure options track if active
+    if (colorSliderRef.current && activeTab === 'enclosure') {
+      if (scrollAnimRef.current) {
+        cancelAnimationFrame(scrollAnimRef.current);
+        scrollAnimRef.current = null;
+      }
+      targetScrollLeftRef.current = null;
+      colorSliderRef.current.scrollLeft = 0;
+    }
+    if (mobileSliderRef.current && activeTab === 'enclosure') {
+      mobileSliderRef.current.scrollLeft = 0;
+    }
+
+    // 4. Update saved build in localStorage
+    try {
+      const savedBuild = {
+        brand: brand.name,
+        sides: 'None',
+        enclosure: 'None',
+        enclosureId: null,
+        enclosureColor: 'None',
+        enclosureColorId: null,
+        roof: selectedOption === 'studio' ? 'Studio' : 'Golf Course',
+        color: selectedColor.name,
+        colorId: selectedColor.id,
+        seats: selectedSeats.displayName || selectedSeats.name,
+        wheels: selectedWheel.displayName || selectedWheel.name,
+        totalPrice: basePrice,
+        quantity: 1,
+        timestamp: Date.now(),
+      };
+      localStorage.setItem('cart_build', JSON.stringify(savedBuild));
+    } catch {}
+  };
+
+  const configurationItems: ConfigurationSummaryItem[] = [];
+
+  // 1. Enclosure (only if enabled AND actually selected)
+  if (ENABLED_TAB_IDS.has('enclosure') && selectedEnclosure) {
+    configurationItems.push({
+      id: 'enclosure',
+      label: 'Enclosure',
+      value: selectedEnclosure.name,
+      image: enclosureImg,
+      priceLabel:
+        selectedEnclosure.price > 0 ? `+$${selectedEnclosure.price.toFixed(2)}` : undefined,
+      onRemove: handleRemoveEnclosure,
+    });
+  }
+
+  // 2. Enclosure Color (only if enabled AND an enclosure is selected)
+  if (
+    ENABLED_TAB_IDS.has('enclosureColors') &&
+    selectedEnclosure &&
+    selectedEnclosureColor
+  ) {
+    configurationItems.push({
       id: 'enclosureColor',
       label: 'Enclosure Color',
-      value: selectedEnclosure ? selectedEnclosureColor.name : 'N/A',
-      onRemove: () => {
-        const def = enclosureColorOptions[0];
-        setSelectedEnclosureColor(def);
-        activeTargetIdsRef.current.enclosureColor = def.id;
-        const newTrack =
-          enclosureColorOptions.length <= 2 ? 0 : 2 * enclosureColorOptions.length;
-        activeEnclosureColorTrackIndexRef.current = newTrack;
-        setEnclosureColorTrackIndex(newTrack);
-        centerColorTrackIndex(newTrack, true);
-        sendEnclosureColorMessage(def.id, 'metallic', def.name, brand.name);
-      },
-    },
-    {
-      id: 'roof',
-      label: 'Roof / Top',
-      value: selectedOption === 'studio' ? 'Studio' : 'Golf Course',
-      onRemove: () => handleEnvToggle(false),
-    },
-    {
+      value: selectedEnclosureColor.name,
+      image: selectedEnclosureColor.imageSrc,
+      colorHex: selectedEnclosureColor.hex,
+      priceLabel:
+        selectedEnclosureColor.price && selectedEnclosureColor.price > 0
+          ? `+$${selectedEnclosureColor.price.toFixed(2)}`
+          : undefined,
+    });
+  }
+
+  // 3. Cart Color (only if enabled and selected)
+  if (
+    (ENABLED_TAB_IDS.has('cartColor') || ENABLED_TAB_IDS.has('color')) &&
+    selectedColor
+  ) {
+    configurationItems.push({
       id: 'color',
-      label: 'Color',
+      label: 'Cart Color',
       value: selectedColor.name,
-      onRemove: () => {
-        const def = colorOptions[0];
-        setSelectedColor(def);
-        activeTargetIdsRef.current.color = def.id;
-        const newTrack = 2 * colorOptions.length;
-        activeColorTrackIndexRef.current = newTrack;
-        setColorTrackIndex(newTrack);
-        centerColorTrackIndex(newTrack, true);
-        sendColorMessage(def.id, 'metallic', def.name);
-      },
-    },
-    {
+      colorHex: selectedColor.hex,
+    });
+  }
+
+  // 4. Seats (only if enabled and selected)
+  if (ENABLED_TAB_IDS.has('seats') && selectedSeats) {
+    configurationItems.push({
       id: 'seats',
       label: 'Seats',
       value:
@@ -1067,35 +1164,52 @@ export const CustomizerPage: React.FC<CustomizerPageProps> = ({
         (selectedSeats.colorName
           ? `${selectedSeats.colorName.replace('Camel ', '')} Seats`
           : selectedSeats.name),
+      image: PREVIEW_IMAGE_MAP.seats,
+      colorHex: selectedSeats.swatchHex,
+      priceLabel: selectedSeats.price > 0 ? `+$${selectedSeats.price.toFixed(2)}` : undefined,
       onRemove: () => {
         setSelectedSeats(seatOptions[0]);
+        activeTargetIdsRef.current.seats = seatOptions[0].id;
         sendInteriorMessage(seatOptions[0].id, seatOptions[0].name);
       },
-    },
-    {
+    });
+  }
+
+  // 5. Wheels (only if enabled and selected)
+  if (ENABLED_TAB_IDS.has('wheels') && selectedWheel) {
+    configurationItems.push({
       id: 'wheels',
       label: 'Wheels',
       value:
         selectedWheel.displayName ||
         (selectedWheel.name.includes('Alloy') ? 'Alloy Wheels' : selectedWheel.name),
+      image: PREVIEW_IMAGE_MAP.wheelAndTires,
+      priceLabel: selectedWheel.price > 0 ? `+$${selectedWheel.price.toFixed(2)}` : undefined,
       onRemove: () => {
         setSelectedWheel(wheelOptions[0]);
+        activeTargetIdsRef.current.wheels = wheelOptions[0].id;
         sendRimMessage(wheelOptions[0].id, wheelOptions[0].name);
       },
-    },
-    {
-      id: 'accs',
-      label: 'Accs',
-      value:
-        selectedAccessories.length > 0
-          ? selectedAccessories
-              .map((id) => ACCESSORY_OPTIONS.find((a) => a.id === id)?.name)
-              .filter(Boolean)
-              .join(' + ')
-          : 'None',
-      onRemove: () => setSelectedAccessories([]),
-    },
-  ];
+    });
+  }
+
+  // 6. Accessories (only if enabled and selected)
+  if (ENABLED_TAB_IDS.has('accessories') && selectedAccessories.length > 0) {
+    selectedAccessories.forEach((accId) => {
+      const accItem = ACCESSORY_OPTIONS.find((a) => a.id === accId);
+      if (accItem) {
+        configurationItems.push({
+          id: `acc-${accId}`,
+          label: 'Accessory',
+          value: accItem.name,
+          image: PREVIEW_IMAGE_MAP.audio,
+          priceLabel:
+            accItem.price > 0 ? `+$${accItem.price.toFixed(2)}` : undefined,
+          onRemove: () => toggleAccessory(accId),
+        });
+      }
+    });
+  }
 
   return (
     <div className="relative flex-1 min-h-0 h-full w-full overflow-hidden select-none bg-[#111215]">
@@ -1159,14 +1273,28 @@ export const CustomizerPage: React.FC<CustomizerPageProps> = ({
           selectedEnclosure={selectedEnclosure}
           onToggleEnclosure={(enc, isSelected) => {
             if (isSelected) {
-              sendEnclosureMessage('None');
-              setSelectedEnclosure(null);
-              activeTargetIdsRef.current.enclosure = '';
+              handleRemoveEnclosure();
             } else {
+              if (selectedEnclosure && selectedEnclosure.id !== enc.id) {
+                sendEnclosureMessage(selectedEnclosure.id, selectedEnclosure.name);
+              }
               activeTargetIdsRef.current.enclosure = enc.id;
               setSelectedEnclosure(enc);
               sendEnclosureMessage(enc.id, enc.name);
-              centerSelectedOption(enc.id);
+              if (selectedEnclosureColor) {
+                setTimeout(() => {
+                  sendEnclosureColorMessage(
+                    selectedEnclosureColor.id,
+                    'metallic',
+                    selectedEnclosureColor.name,
+                    enc.id,
+                    brand.name
+                  );
+                }, 80);
+              }
+              requestAnimationFrame(() => {
+                centerSelectedOption(enc.id, false);
+              });
             }
           }}
           loopedEnclosureColorItems={loopedEnclosureColorItems}
@@ -1223,13 +1351,25 @@ export const CustomizerPage: React.FC<CustomizerPageProps> = ({
           selectedEnclosure={selectedEnclosure}
           onSelectMobileEnclosure={(enc, isSelected) => {
             if (isSelected) {
-              sendEnclosureMessage('None');
-              setSelectedEnclosure(null);
-              activeTargetIdsRef.current.enclosure = '';
+              handleRemoveEnclosure();
             } else {
+              if (selectedEnclosure && selectedEnclosure.id !== enc.id) {
+                sendEnclosureMessage(selectedEnclosure.id, selectedEnclosure.name);
+              }
               activeTargetIdsRef.current.enclosure = enc.id;
               setSelectedEnclosure(enc);
               sendEnclosureMessage(enc.id, enc.name);
+              if (selectedEnclosureColor) {
+                setTimeout(() => {
+                  sendEnclosureColorMessage(
+                    selectedEnclosureColor.id,
+                    'metallic',
+                    selectedEnclosureColor.name,
+                    enc.id,
+                    brand.name
+                  );
+                }, 80);
+              }
             }
           }}
           enclosureImageMap={ENCLOSURE_IMAGE_MAP}
@@ -1279,24 +1419,33 @@ export const CustomizerPage: React.FC<CustomizerPageProps> = ({
         onClose={() => setIsCartDrawerOpen(false)}
         brand={brand}
         totalPrice={totalPrice}
-        cartImage={cart01}
-        cartTitle={
+        selectedEnclosure={selectedEnclosure}
+        enclosureImage={enclosureImg}
+        enclosureTitle={
           !selectedEnclosure
-            ? `${brand.name} Custom Golf Cart`
-            : selectedEnclosure.id === 'standard'
-              ? 'Golf Cart - 3 Sided'
-              : `${brand.name} - ${selectedEnclosure.name}`
+            ? undefined
+            : `${brand.name} - ${selectedEnclosure.name}`
         }
+        onRemoveEnclosure={selectedEnclosure ? handleRemoveEnclosure : undefined}
         configurationItems={configurationItems}
         onSaveBuild={onSaveBuild}
         onProceedToCheckout={() => setIsCartDrawerOpen(false)}
-        onClearCart={() => setSelectedAccessories([])}
+        onClearCart={() => {
+          if (selectedEnclosure) {
+            handleRemoveEnclosure();
+          }
+          setSelectedAccessories([]);
+        }}
+        onSelectTab={(tabId) => {
+          handleSelectTab(tabId);
+          setIsDetailDrawerOpen(true);
+        }}
       />
 
       {/* 6. Experience Loading Screen */}
       {showExperienceLoading && (
         <ExperienceLoadingScreen
-          duration={10.5}
+          duration={13}
           allowSkip={true}
           onComplete={() => setShowExperienceLoading(false)}
         />
