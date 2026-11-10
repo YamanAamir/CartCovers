@@ -208,13 +208,13 @@ export const MobileGolfTrackSvg: React.FC<MobileGolfTrackSvgProps> = ({
           pointerEvents="none"
         />
 
-        {/* Mobile Animated Red Stroke */}
+        {/* Mobile Animated Red Stroke matching the reference curve */}
         <path
           ref={mobileStrokePathRef}
           d={mobileCenterlineD}
           fill="none"
           stroke="#D2453E"
-          strokeWidth="12"
+          strokeWidth="8.5"
           strokeLinecap="round"
           strokeLinejoin="round"
           style={{

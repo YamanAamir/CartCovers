@@ -1,10 +1,10 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { ArrowLeft, ArrowRight, Trash2, X } from 'lucide-react';
 import type { BrandOption } from './BrandSelector';
 import type { CartEnclosureConfig } from '../data';
 import type { TabType } from '../data/customizerConfig';
-import checkoutImg1 from '../assets/checkoutImg1.png';
-import checkoutImg2 from '../assets/checkoutImg2.png';
+import checkoutImg1 from '../assets/checkoutImg1.webp';
+import checkoutImg2 from '../assets/checkoutImg2.webp';
 import cartEnclosureImg from '../assets/cart-enclosure.jpg';
 
 export interface ConfigurationSummaryItem {
@@ -70,6 +70,91 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
     };
   }, [isOpen]);
 
+  const [dragOffsetY, setDragOffsetY] = useState(0);
+  const [isDragging, setIsDragging] = useState(false);
+  const dragStartYRef = useRef<number | null>(null);
+  const dragLastYRef = useRef<number>(0);
+  const dragLastTimeRef = useRef<number>(0);
+  const dragVelocityRef = useRef<number>(0);
+  const dragOffsetRef = useRef<number>(0);
+  const isMouseDownRef = useRef<boolean>(false);
+  const bodyScrollRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    if (!isOpen) {
+      setDragOffsetY(0);
+      dragOffsetRef.current = 0;
+      setIsDragging(false);
+      dragStartYRef.current = null;
+      isMouseDownRef.current = false;
+    }
+  }, [isOpen]);
+
+  const startDrag = (clientY: number) => {
+    if (window.innerWidth >= 640) return;
+    dragStartYRef.current = clientY;
+    dragLastYRef.current = clientY;
+    dragLastTimeRef.current = performance.now();
+    dragVelocityRef.current = 0;
+    dragOffsetRef.current = 0;
+  };
+
+  const moveDrag = (clientY: number, cancelableEvent?: { preventDefault: () => void }) => {
+    if (dragStartYRef.current === null || window.innerWidth >= 640) return;
+    const deltaY = clientY - dragStartYRef.current;
+    const now = performance.now();
+    const dt = Math.max(4, now - dragLastTimeRef.current);
+    const instVel = (clientY - dragLastYRef.current) / dt;
+    dragVelocityRef.current = dragVelocityRef.current * 0.5 + instVel * 0.5;
+    dragLastYRef.current = clientY;
+    dragLastTimeRef.current = now;
+
+    if (deltaY > 4) {
+      cancelableEvent?.preventDefault();
+      setIsDragging(true);
+      dragOffsetRef.current = deltaY;
+      setDragOffsetY(deltaY);
+    } else if (deltaY <= 0) {
+      dragOffsetRef.current = 0;
+      setDragOffsetY(0);
+    }
+  };
+
+  const endDrag = () => {
+    if (dragStartYRef.current === null) return;
+    const finalOffset = dragOffsetRef.current;
+    const finalVel = dragVelocityRef.current;
+    dragStartYRef.current = null;
+    isMouseDownRef.current = false;
+    setIsDragging(false);
+
+    if (finalOffset > 70 || (finalOffset > 25 && finalVel > 0.45)) {
+      setDragOffsetY(0);
+      dragOffsetRef.current = 0;
+      onClose();
+    } else {
+      setDragOffsetY(0);
+      dragOffsetRef.current = 0;
+    }
+  };
+
+  useEffect(() => {
+    const onWindowMouseMove = (e: MouseEvent) => {
+      if (!isMouseDownRef.current) return;
+      moveDrag(e.clientY, e);
+    };
+    const onWindowMouseUp = () => {
+      if (!isMouseDownRef.current) return;
+      endDrag();
+    };
+    window.addEventListener('mousemove', onWindowMouseMove);
+    window.addEventListener('mouseup', onWindowMouseUp);
+    return () => {
+      window.removeEventListener('mousemove', onWindowMouseMove);
+      window.removeEventListener('mouseup', onWindowMouseUp);
+    };
+  }, [onClose]);
+
   const handleTrashEnclosure = () => {
     if (onRemoveEnclosure) {
       onRemoveEnclosure();
@@ -93,32 +178,74 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
         aria-hidden="true"
       />
 
-      {/* Slide-In Side Drawer */}
+      {/* Slide-In Side Drawer (Bottom 68vh Sheet on Mobile, Full-Height Side Drawer on Desktop) */}
       <aside
-        className={`fixed top-0 right-0 h-full w-full max-w-[400px] sm:max-w-[420px] bg-[#1a1c20] text-white z-50 shadow-[-10px_0_30px_rgba(0,0,0,0.6)] flex flex-col border-l border-[#2e313b] transform transition-transform duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] ${isOpen ? 'translate-x-0' : 'translate-x-full'
-          }`}
+        className={`fixed bottom-0 left-0 right-0 h-[68vh] max-h-[70vh] w-full rounded-t-2xl border-t border-[#2e313b] sm:rounded-none sm:border-t-0 sm:border-l sm:top-0 sm:bottom-auto sm:left-auto sm:right-0 sm:h-full sm:max-h-none sm:max-w-[420px] bg-[#1a1c20] text-white z-50 shadow-[0_-10px_30px_rgba(0,0,0,0.6)] sm:shadow-[-10px_0_30px_rgba(0,0,0,0.6)] flex flex-col transform ${
+          isDragging
+            ? 'transition-none'
+            : 'transition-transform duration-300 ease-[cubic-bezier(0.16,1,0.3,1)]'
+        } ${
+          isOpen
+            ? 'translate-y-0 sm:translate-x-0'
+            : 'translate-y-full sm:translate-y-0 sm:translate-x-full'
+        }`}
+        style={
+          isOpen && dragOffsetY > 0
+            ? { transform: `translateY(${dragOffsetY}px)` }
+            : undefined
+        }
         role="dialog"
         aria-modal="true"
         aria-label="Your Cart"
       >
-        {/* Header: Back arrow in Red + "Your Cart" */}
-        <div className="flex items-center gap-3 px-5 py-4 border-b border-[#2e313b] shrink-0">
-          <button
-            type="button"
-            onClick={onClose}
-            className="p-1 -ml-1 text-[#D1453E] hover:text-[#e8534b] transition-transform duration-150 hover:-translate-x-0.5 cursor-pointer"
-            aria-label="Back / Close Cart"
-            id="btn-close-cart-drawer"
-          >
-            <ArrowLeft className="w-5 h-5 stroke-[2.5]" />
-          </button>
-          <h2 className="text-lg font-medium tracking-tight text-white m-0 font-['Kdam_Thmor_Pro']">
-            Your Cart
-          </h2>
+        {/* Mobile Top Drag Handle + Header Drag Zone */}
+        <div
+          onTouchStart={(e) => startDrag(e.touches[0].clientY)}
+          onTouchMove={(e) => moveDrag(e.touches[0].clientY)}
+          onTouchEnd={endDrag}
+          onMouseDown={(e) => {
+            if (e.button !== 0) return;
+            isMouseDownRef.current = true;
+            startDrag(e.clientY);
+          }}
+          className="shrink-0 select-none touch-none sm:touch-auto cursor-grab active:cursor-grabbing sm:cursor-default"
+        >
+          {/* Mobile Top Grab Handle */}
+          <div className="w-10 h-1 bg-white/25 rounded-full mx-auto mt-2.5 mb-0.5 sm:hidden shrink-0" />
+
+          {/* Header: Back arrow in Red + "Your Cart" */}
+          <div className="flex items-center gap-3 px-5 py-3 sm:py-4 border-b border-[#2e313b] shrink-0">
+            <button
+              type="button"
+              onClick={onClose}
+              className="p-1 -ml-1 text-[#D1453E] hover:text-[#e8534b] transition-transform duration-150 hover:-translate-x-0.5 cursor-pointer"
+              aria-label="Back / Close Cart"
+              id="btn-close-cart-drawer"
+            >
+              <ArrowLeft className="w-5 h-5 stroke-[2.5]" />
+            </button>
+            <h2 className="text-lg font-medium tracking-tight text-white m-0 font-['Kdam_Thmor_Pro']">
+              Your Cart
+            </h2>
+          </div>
         </div>
 
         {/* Scrollable Drawer Body */}
-        <div className="flex-1 overflow-y-auto no-scrollbar px-5 py-5 space-y-5">
+        <div
+          ref={bodyScrollRef}
+          onTouchStart={(e) => {
+            if (bodyScrollRef.current && bodyScrollRef.current.scrollTop <= 0) {
+              startDrag(e.touches[0].clientY);
+            }
+          }}
+          onTouchMove={(e) => {
+            if (bodyScrollRef.current && bodyScrollRef.current.scrollTop <= 0) {
+              moveDrag(e.touches[0].clientY);
+            }
+          }}
+          onTouchEnd={endDrag}
+          className="flex-1 overflow-y-auto no-scrollbar px-5 py-3.5 sm:py-5 space-y-4 sm:space-y-5"
+        >
           {/* Enclosure Product Card (Cart item card replacing cart with enclosure) */}
           {selectedEnclosure ? (
             <div className="flex items-start gap-3.5">
@@ -262,7 +389,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
         </div>
 
         {/* Footer: Subtotal, Shipping Note & Proceed Button */}
-        <div className="shrink-0 px-5 pt-4 pb-5 border-t border-[#2e313b] bg-[#1a1c20] space-y-3">
+        <div className="shrink-0 px-5 pt-3 pb-4 sm:pt-4 sm:pb-5 border-t border-[#2e313b] bg-[#1a1c20] space-y-2.5 sm:space-y-3">
           {/* Subtotal */}
           <div className="flex items-center justify-between">
             <span className="text-base sm:text-lg font-medium text-white tracking-tight font-['Kdam_Thmor_Pro']">

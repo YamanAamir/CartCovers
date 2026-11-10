@@ -5,7 +5,7 @@
     "modelName": "Drive2 QuieTech EFI / PowerTech AC",
     "tagline": "Yamaha Drive2 Touring Edition",
     "basePrice": 11650,
-    "cartImage": "cart3.png",
+    "cartImage": "cart3.webp",
     "altText": "Yamaha Golf Cart in Pearl White"
   },
   "pricing": {
@@ -282,6 +282,7 @@
   "defaults": {
     "colorId": "Yamaha_PearlWhite",
     "enclosureId": null,
+    "enclosureColorId": "_Beige",
     "seatId": "camel-tan",
     "wheelId": "machined-black",
     "accessoryIds": ["rear-seat"],

@@ -332,6 +332,7 @@ export interface ModelConfig {
   defaults: {
     colorId: string;
     enclosureId?: string | null;
+    enclosureColorId?: string;
     seatId: string;
     wheelId: string;
     accessoryIds: string[];

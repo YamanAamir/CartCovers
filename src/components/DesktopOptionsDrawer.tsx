@@ -109,26 +109,16 @@ export const DesktopOptionsDrawer: React.FC<DesktopOptionsDrawerProps> = ({
 
           <div
             ref={colorSliderRef}
-            className={`flex-1 w-full h-[96px] sm:h-[118px] flex items-center justify-center overflow-x-auto no-scrollbar overflow-y-hidden ${
+            className={`flex-1 w-full h-[96px] sm:h-[118px] flex items-center overflow-x-auto no-scrollbar overflow-y-hidden ${
               isSwatchOrIconTab ? 'pt-3 pb-8' : 'py-2'
             }`}
           >
             <div
-              className={`relative flex items-center min-w-max gap-4 sm:gap-6 ${
+              className={`relative flex items-center min-w-max gap-4 sm:gap-6 px-3 sm:px-5 ${
                 activeTab === 'enclosure' && enclosureOptions.length <= 1
                   ? 'w-full justify-center'
                   : 'justify-start'
               }`}
-              style={{
-                paddingLeft:
-                  activeTab === 'enclosure'
-                    ? 'max(32px, calc(0% - 140px))'
-                    : 'max(32px, calc(0% - 37px))',
-                paddingRight:
-                  activeTab === 'enclosure'
-                    ? 'max(32px, calc(0% - 140px))'
-                    : 'max(32px, calc(0% - 37px))',
-              }}
             >
               <TabOptionsRenderer
                 activeTab={activeTab}
@@ -167,7 +157,7 @@ export const DesktopOptionsDrawer: React.FC<DesktopOptionsDrawerProps> = ({
           </button> */}
 
           {activeTab === 'enclosureColors' && !selectedEnclosure && (
-            <div className="absolute inset-y-0 left-10 flex items-center justify-center right-10 z-40 backdrop-blur-xl bg-[#2D2C2C]/50">
+            <div className="absolute w-full inset-y-0 left-10 flex items-center justify-center right-10 z-40 backdrop-blur-xl bg-[#2D2C2C]/50">
               <div className="flex flex-col text-left pr-2">
                 <div className="flex items-center gap-2">
                   <span className="text-white text-sm font-['Kdam_Thmor_Pro'] tracking-wider uppercase">

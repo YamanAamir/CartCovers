@@ -3,13 +3,13 @@ import { Volume2, Sparkles, Shield, Layers } from 'lucide-react';
 import customizerOptionsJson from './customizerOptions.json';
 
 import cartEnclosureImg from '../assets/cart-enclosure.jpg';
-import clubCarEnclosureImg from '../assets/ClubCar-enclosure.png';
-import ezgoEnclosureImg from '../assets/ezgo-enclosure.png';
-import yamahaEnclosureImg from '../assets/yamaha-enclosure.png';
+import clubCarEnclosureImg from '../assets/ClubCar-enclosure.webp';
+import ezgoEnclosureImg from '../assets/ezgo-enclosure.webp';
+import yamahaEnclosureImg from '../assets/yamaha-enclosure.webp';
 
 // Tab icon assets
-import tab03Img from '../assets/tab03.png';
-import tab04Img from '../assets/tab04.png';
+import tab03Img from '../assets/tab03.webp';
+import tab04Img from '../assets/tab04.webp';
 import tabCartColorImg from '../assets/tab_cart_color.svg';
 import tabEnclosuresImg from '../assets/tab_enclosures.svg';
 import tabSeatsImg from '../assets/tab_seats.svg';

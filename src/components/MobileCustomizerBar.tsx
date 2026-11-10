@@ -1,5 +1,5 @@
 import React from 'react';
-import { ArrowLeft, ArrowRight, Check, ChevronLeft, ChevronRight } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Check } from 'lucide-react';
 import { useDraggableScroll } from '../utils/useDraggableScroll';
 import {
   UPGRADE_CATEGORIES,
@@ -82,13 +82,9 @@ export const MobileCustomizerBar: React.FC<MobileCustomizerBarProps> = ({
   tabsList,
   activeTab,
   handleSelectTab,
-  handlePrevOption,
-  handleNextOption,
   handlePrevTab,
   handleNextTab,
   mobileSliderRef,
-  handleTouchStart,
-  handleTouchEnd,
   colorOptions,
   selectedColor,
   handleColorSwatchClick,
@@ -135,39 +131,60 @@ export const MobileCustomizerBar: React.FC<MobileCustomizerBarProps> = ({
       case 'cartColor':
       case 'color':
         return (
-          <div className="flex flex-col justify-center flex-1 min-w-0 h-full">
+          <div className="flex flex-col justify-center flex-1 w-full min-w-0 h-full overflow-hidden">
             <div
               ref={mobileSliderRef}
-              onTouchStart={handleTouchStart}
-              onTouchEnd={handleTouchEnd}
-              className="flex items-center gap-2 sm:gap-2.5 flex-1 overflow-x-auto no-scrollbar py-1 px-1 justify-start sm:justify-center"
+              className="w-full flex items-center gap-3.5 sm:gap-4 flex-1 overflow-x-auto overflow-y-hidden touch-pan-x no-scrollbar py-2 px-3.5 pr-5 justify-start"
             >
               {colorOptions.map((color) => {
                 const isSelected = selectedColor.id === color.id;
                 return (
-                  <button
+                  <div
                     key={color.id}
                     data-active={isSelected ? 'true' : 'false'}
-                    type="button"
-                    onClick={() => {
-                      const idx = colorOptions.findIndex((c) => c.id === color.id);
-                      if (idx >= 0) {
-                        handleColorSwatchClick(idx, color);
-                      }
-                    }}
-                    aria-label={`Select ${color.name}`}
-                    className={`shrink-0 cursor-pointer transition-all duration-200 ${
-                      isSelected
-                        ? 'w-12 h-12 sm:w-14 sm:h-14 border-2 border-[#D2453E] ring-2 ring-[#D2453E]/50 ring-offset-2 ring-offset-[#1B1D20] shadow-[0_0_12px_rgba(209,69,62,0.5)] z-10 scale-105'
-                        : 'w-11 h-11 sm:w-12 sm:h-12 border border-[#444751] hover:border-white/70 opacity-80'
+                    data-item-id={color.id}
+                    className={`relative z-10 flex flex-col items-center shrink-0 origin-center transition-[transform,opacity] duration-200 ease-out will-change-transform ${
+                      isSelected ? 'z-30 scale-105' : 'z-10'
                     }`}
-                    style={{ backgroundColor: color.hex }}
-                  />
+                  >
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const idx = colorOptions.findIndex((c) => c.id === color.id);
+                        if (idx >= 0) {
+                          handleColorSwatchClick(idx, color);
+                        }
+                      }}
+                      aria-label={`Select ${color.name}`}
+                      className={`w-[56px] h-[42px] sm:w-[64px] sm:h-[48px] cursor-pointer transition-[border-color,box-shadow,ring-color] duration-150 relative ${
+                        isSelected
+                          ? 'border-[#fff] ring-2 ring-[#D1453E] ring-offset-2 ring-offset-[#1B1D20] shadow-[0_0_14px_rgba(209,69,62,0.6)]'
+                          : 'border-[#fff]/40 hover:border-white/80 opacity-90'
+                      }`}
+                      style={{
+                        backgroundColor: color.hex,
+                        clipPath: CHAMFER_CLIP_PATH,
+                      }}
+                    />
+                    {/* Layered 3D Offset Backplate matching desktop */}
+                    <div
+                      style={{
+                        clipPath: CHAMFER_CLIP_PATH,
+                        backgroundColor: isSelected ? 'rgba(210, 69, 62, 1)' : color.hex,
+                        backgroundImage: isSelected
+                          ? 'none'
+                          : 'linear-gradient(rgba(0, 0, 0, 0.6), rgba(0, 0, 0, 0.6))',
+                      }}
+                      className={`w-[56px] h-[42px] sm:w-[64px] sm:h-[48px] absolute -z-10 left-1.5 top-1.5 ${
+                        isSelected ? '' : 'shadow-xl'
+                      }`}
+                    />
+                  </div>
                 );
               })}
             </div>
-            <div className="w-full text-center mt-1">
-              <span className="text-white text-xs sm:text-sm tracking-wide drop-shadow-[0_1px_2px_rgba(0,0,0,0.8)]">
+            <div className="w-full text-center mt-1.5">
+              <span className="text-white text-xs sm:text-sm font-['Kdam_Thmor_Pro'] tracking-wide drop-shadow-[0_2px_4px_rgba(0,0,0,0.9)]">
                 {selectedColor.name}
               </span>
             </div>
@@ -176,10 +193,10 @@ export const MobileCustomizerBar: React.FC<MobileCustomizerBarProps> = ({
 
       case 'enclosure':
         return (
-          <div className="flex flex-col justify-center flex-1 min-w-0 h-full">
+          <div className="flex flex-col justify-center flex-1 w-full min-w-0 h-full overflow-hidden">
             <div
               ref={mobileSliderRef}
-              className="flex items-center gap-3 sm:gap-4 flex-1 overflow-x-auto no-scrollbar py-2 px-10 justify-start"
+              className="w-full flex items-center gap-4 sm:gap-5 flex-1 overflow-x-auto overflow-y-hidden touch-pan-x no-scrollbar py-1 px-5 justify-start"
             >
               {enclosureOptions.map((enc) => {
                 const isSelected = selectedEnclosure !== null && selectedEnclosure.id === enc.id;
@@ -189,12 +206,12 @@ export const MobileCustomizerBar: React.FC<MobileCustomizerBarProps> = ({
                     data-active={isSelected ? 'true' : 'false'}
                     data-item-id={enc.id}
                     onClick={() => onSelectMobileEnclosure(enc, isSelected)}
-                    className={`relative shrink-0 cursor-pointer select-none transition-all duration-300 py-1 ${
+                    className={`relative top-1 shrink-0 cursor-pointer select-none transition-all duration-300 ${
                       isSelected ? 'z-20' : 'z-10'
                     }`}
                   >
                     <div
-                      className={`relative h-[82px] w-[235px] sm:w-[255px] flex overflow-visible rounded-[2px] transition-all duration-300 ${
+                      className={`relative h-[78px] w-[235px] sm:w-[255px] flex overflow-visible rounded-[2px] transition-all duration-300 ${
                         isSelected
                           ? 'border border-[#B8312A] bg-gradient-to-r from-[#D2453E] via-[#D84B44] to-[#B8312A]'
                           : 'border border-[#444754] bg-gradient-to-r from-[#202227] via-[#272930] to-[#1E2024]'
@@ -256,9 +273,9 @@ export const MobileCustomizerBar: React.FC<MobileCustomizerBarProps> = ({
 
       case 'enclosureColors':
         return (
-          <div className="relative flex flex-col justify-center flex-1 min-w-0 h-full">
+          <div className="relative flex flex-col justify-center flex-1 w-full min-w-0 h-full overflow-hidden">
             {!selectedEnclosure ? (
-              <div className="relative flex items-center justify-between py-2 px-3 text-left select-none">
+              <div className="relative flex items-center justify-between py-2 px-3.5 text-left select-none">
                 <div className="flex items-center gap-2.5 min-w-0 flex-1">
                   <div className="flex flex-col min-w-0">
                     <div className="flex items-center gap-2">
@@ -285,48 +302,69 @@ export const MobileCustomizerBar: React.FC<MobileCustomizerBarProps> = ({
               <>
                 <div
                   ref={mobileSliderRef}
-                  onTouchStart={handleTouchStart}
-                  onTouchEnd={handleTouchEnd}
-                  className="flex items-center gap-2 sm:gap-2.5 flex-1 overflow-x-auto no-scrollbar py-1 px-1 justify-start sm:justify-center"
+                  className="w-full flex items-center gap-3.5 sm:gap-4 flex-1 overflow-x-auto overflow-y-hidden touch-pan-x no-scrollbar py-2 px-3.5 pr-5 justify-start"
                 >
                   {enclosureColorOptions.map((color) => {
                     const isSelected = selectedEnclosureColor.id === color.id;
                     return (
-                      <button
+                      <div
                         key={color.id}
                         data-active={isSelected ? 'true' : 'false'}
-                        type="button"
-                        onClick={() => {
-                          const idx = enclosureColorOptions.findIndex((c) => c.id === color.id);
-                          if (idx >= 0) {
-                            handleEnclosureColorSwatchClick(idx, color);
-                          }
-                        }}
-                        aria-label={`Select ${color.name}`}
-                        className={`shrink-0 cursor-pointer transition-all duration-200 overflow-hidden ${
-                          isSelected
-                            ? 'w-12 h-12 sm:w-14 sm:h-14 border-2 border-[#D2453E] ring-2 ring-[#D2453E]/50 ring-offset-2 ring-offset-[#1B1D20] shadow-[0_0_12px_rgba(209,69,62,0.5)] z-10 scale-105'
-                            : 'w-11 h-11 sm:w-12 sm:h-12 border border-[#444751] hover:border-white/70 opacity-80'
+                        data-item-id={color.id}
+                        className={`relative z-10 flex flex-col items-center shrink-0 origin-center transition-[transform,opacity] duration-200 ease-out will-change-transform ${
+                          isSelected ? 'z-30 scale-105' : 'z-10'
                         }`}
-                        style={{
-                          background: color.patternCss || color.hex,
-                          backgroundColor: color.hex,
-                        }}
                       >
-                        {color.imageSrc && (
-                          <img
-                            src={color.imageSrc}
-                            alt={color.name}
-                            draggable={false}
-                            className="w-full h-full object-cover pointer-events-none select-none"
-                          />
-                        )}
-                      </button>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            const idx = enclosureColorOptions.findIndex((c) => c.id === color.id);
+                            if (idx >= 0) {
+                              handleEnclosureColorSwatchClick(idx, color);
+                            }
+                          }}
+                          aria-label={`Select ${color.name}`}
+                          className={`w-[56px] h-[42px] sm:w-[64px] sm:h-[48px] cursor-pointer transition-[border-color,box-shadow,ring-color] duration-150 relative overflow-hidden ${
+                            isSelected
+                              ? 'border-[#fff] ring-2 ring-[#D1453E] ring-offset-2 ring-offset-[#1B1D20] shadow-[0_0_14px_rgba(209,69,62,0.6)]'
+                              : 'border-[#fff]/40 hover:border-white/80 opacity-90'
+                          }`}
+                          style={{
+                            background: color.patternCss || color.hex,
+                            backgroundColor: color.hex,
+                            clipPath: CHAMFER_CLIP_PATH,
+                          }}
+                        >
+                          {color.imageSrc && (
+                            <img
+                              src={color.imageSrc}
+                              alt={color.name}
+                              draggable={false}
+                              className="w-full h-full object-cover pointer-events-none select-none"
+                            />
+                          )}
+                        </button>
+                        {/* Layered 3D Offset Backplate matching desktop */}
+                        <div
+                          style={{
+                            clipPath: CHAMFER_CLIP_PATH,
+                            backgroundColor: isSelected
+                              ? 'rgba(210, 69, 62, 1)'
+                              : color.hex || '#18181A',
+                            backgroundImage: isSelected
+                              ? 'none'
+                              : 'linear-gradient(rgba(0, 0, 0, 0.6), rgba(0, 0, 0, 0.6))',
+                          }}
+                          className={`w-[56px] h-[42px] sm:w-[64px] sm:h-[48px] absolute -z-10 left-1.5 top-1.5 ${
+                            isSelected ? '' : 'shadow-xl'
+                          }`}
+                        />
+                      </div>
                     );
                   })}
                 </div>
-                <div className="w-full text-center mt-1">
-                  <span className="text-white text-xs sm:text-sm tracking-wide drop-shadow-[0_1px_2px_rgba(0,0,0,0.8)]">
+                <div className="w-full text-center mt-1.5">
+                  <span className="text-white text-xs sm:text-sm font-['Kdam_Thmor_Pro'] tracking-wide drop-shadow-[0_2px_4px_rgba(0,0,0,0.9)]">
                     {selectedEnclosureColor.name}
                   </span>
                 </div>
@@ -337,12 +375,10 @@ export const MobileCustomizerBar: React.FC<MobileCustomizerBarProps> = ({
 
       case 'seats':
         return (
-          <div className="flex flex-col justify-center flex-1 min-w-0 h-full">
+          <div className="flex flex-col justify-center flex-1 w-full min-w-0 h-full overflow-hidden">
             <div
               ref={mobileSliderRef}
-              onTouchStart={handleTouchStart}
-              onTouchEnd={handleTouchEnd}
-              className="flex items-center gap-2 sm:gap-2.5 flex-1 overflow-x-auto no-scrollbar py-1 px-1 justify-start sm:justify-center"
+              className="w-full flex items-center gap-2.5 sm:gap-3 flex-1 overflow-x-auto overflow-y-hidden touch-pan-x no-scrollbar py-1 px-3.5 justify-start"
             >
               {seatOptions.map((seat) => {
                 const isSelected = selectedSeats.id === seat.id;
@@ -380,12 +416,10 @@ export const MobileCustomizerBar: React.FC<MobileCustomizerBarProps> = ({
 
       case 'wheels':
         return (
-          <div className="flex flex-col justify-center flex-1 min-w-0 h-full">
+          <div className="flex flex-col justify-center flex-1 w-full min-w-0 h-full overflow-hidden">
             <div
               ref={mobileSliderRef}
-              onTouchStart={handleTouchStart}
-              onTouchEnd={handleTouchEnd}
-              className="flex items-center gap-2 sm:gap-2.5 flex-1 overflow-x-auto no-scrollbar py-1 px-1 justify-start sm:justify-center"
+              className="w-full flex items-center gap-2.5 sm:gap-3 flex-1 overflow-x-auto overflow-y-hidden touch-pan-x no-scrollbar py-1 px-3.5 justify-start"
             >
               {wheelOptions.map((wh) => {
                 const isSelected = selectedWheel.id === wh.id;
@@ -418,12 +452,10 @@ export const MobileCustomizerBar: React.FC<MobileCustomizerBarProps> = ({
 
       case 'accessories':
         return (
-          <div className="flex flex-col justify-center flex-1 min-w-0 h-full">
+          <div className="flex flex-col justify-center flex-1 w-full min-w-0 h-full overflow-hidden">
             <div
               ref={mobileSliderRef}
-              onTouchStart={handleTouchStart}
-              onTouchEnd={handleTouchEnd}
-              className="flex items-center gap-2 sm:gap-2.5 flex-1 overflow-x-auto no-scrollbar py-1 px-1 justify-start sm:justify-center"
+              className="w-full flex items-center gap-2.5 sm:gap-3 flex-1 overflow-x-auto overflow-y-hidden touch-pan-x no-scrollbar py-1 px-3.5 justify-start"
             >
               {accessoryOptions.map((acc) => {
                 const isChecked = selectedAccessories.includes(acc.id);
@@ -473,10 +505,10 @@ export const MobileCustomizerBar: React.FC<MobileCustomizerBarProps> = ({
         const categoryConfig = UPGRADE_CATEGORIES[activeTab];
         const selectedId = selectedUpgrades?.[activeTab] ?? categoryConfig.defaultSelectedId;
         return (
-          <div className="flex flex-col justify-center flex-1 min-w-0 h-full">
+          <div className="flex flex-col justify-center flex-1 w-full min-w-0 h-full overflow-hidden">
             <div
               ref={mobileSliderRef}
-              className="flex items-center gap-3 sm:gap-4 flex-1 overflow-x-auto no-scrollbar py-2 px-6 justify-start"
+              className="w-full flex items-center gap-4 sm:gap-5 flex-1 overflow-x-auto overflow-y-hidden touch-pan-x no-scrollbar py-1 px-5 justify-start"
             >
               {categoryConfig.items.map((item) => {
                 const isSelected = selectedId === item.id;
@@ -486,12 +518,12 @@ export const MobileCustomizerBar: React.FC<MobileCustomizerBarProps> = ({
                     data-active={isSelected ? 'true' : 'false'}
                     data-item-id={item.id}
                     onClick={() => onSelectUpgrade?.(activeTab, item.id)}
-                    className={`relative shrink-0 cursor-pointer select-none transition-all duration-300 py-1 ${
+                    className={`relative top-1 shrink-0 cursor-pointer select-none transition-all duration-300 ${
                       isSelected ? 'z-20' : 'z-10'
                     }`}
                   >
                     <div
-                      className={`relative h-[82px] w-[235px] sm:w-[255px] flex overflow-visible rounded-[2px] transition-all duration-300 ${
+                      className={`relative h-[78px] w-[235px] sm:w-[255px] flex overflow-visible rounded-[2px] transition-all duration-300 ${
                         isSelected
                           ? 'border border-[#B8312A] bg-gradient-to-r from-[#D2453E] via-[#D84B44] to-[#B8312A]'
                           : 'border border-[#444754] bg-gradient-to-r from-[#202227] via-[#272930] to-[#1E2024]'
@@ -632,30 +664,10 @@ export const MobileCustomizerBar: React.FC<MobileCustomizerBarProps> = ({
           <X className="w-4 h-4 text-white hover:text-[#D2453E]" />
         </button> */}
 
-        {/* 2. Middle Options Slider with Left & Right Transparent Arrows */}
-        <div className="w-full px-1.5 sm:px-3 pt-2 pb-1 flex flex-col justify-center h-[110px] min-h-[110px] max-h-[110px] overflow-hidden">
-          <div className="flex items-center justify-between w-full h-full gap-1 sm:gap-2">
-            {/* Left Arrow Button */}
-            <button
-              type="button"
-              onClick={handlePrevOption}
-              aria-label="Previous option"
-              className="w-7 h-9 sm:w-8 sm:h-10 shrink-0 bg-transparent flex items-center justify-center cursor-pointer active:scale-90 transition-all text-white/75 hover:text-white z-20"
-            >
-              <ChevronLeft className="w-5 h-5 sm:w-6 sm:h-6 stroke-[2.5]" />
-            </button>
-
+        {/* 2. Middle Options Slider */}
+        <div className="w-full pt-2 pb-1 flex flex-col justify-center h-[110px] min-h-[110px] max-h-[110px] overflow-hidden">
+          <div className="flex items-center w-full h-full min-w-0 overflow-hidden">
             {renderMobileTabContent()}
-
-            {/* Right Arrow Button */}
-            <button
-              type="button"
-              onClick={handleNextOption}
-              aria-label="Next option"
-              className="w-7 h-9 sm:w-8 sm:h-10 shrink-0 bg-transparent flex items-center justify-center cursor-pointer active:scale-90 transition-all text-white/75 hover:text-white z-20"
-            >
-              <ChevronRight className="w-5 h-5 sm:w-6 sm:h-6 stroke-[2.5]" />
-            </button>
           </div>
         </div>
 

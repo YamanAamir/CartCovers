@@ -5,7 +5,7 @@
     "modelName": "Onward 4-Passenger / Tempo",
     "tagline": "Club Car Onward Special Edition",
     "basePrice": 11150,
-    "cartImage": "cart1.png",
+    "cartImage": "cart1.webp",
     "altText": "Club Car Golf Cart in Gloss Black"
   },
   "pricing": {
@@ -290,6 +290,7 @@
   "defaults": {
     "colorId": "ClubCar_MetallicCashmere",
     "enclosureId": null,
+    "enclosureColorId": "_Beige",
     "seatId": "camel-tan",
     "wheelId": "machined-black",
     "accessoryIds": [

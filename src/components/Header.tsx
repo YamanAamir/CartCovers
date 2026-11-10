@@ -1,14 +1,14 @@
 import React from 'react';
 import { Mail } from 'lucide-react';
 import { Link } from 'react-router-dom';
-import mainLogo from '../assets/mainLogo.png';
+import mainLogo from '../assets/mainLogo.webp';
 
 interface HeaderProps {
   onSaveBuild?: () => void;
   onContactUs?: () => void;
 }
 
-export const Header: React.FC<HeaderProps> = ({ }) => {
+export const Header: React.FC<HeaderProps> = ({ onContactUs, onSaveBuild: _onSaveBuild }) => {
   return (
     <header className="w-full h-[54px] md:h-[58px] shrink-0 bg-[#2D2C2C] border-b border-[#7D7D7D] relative z-50 flex items-center">
       <div className="w-full px-4 md:px-6 flex items-center justify-between">
@@ -22,22 +22,11 @@ export const Header: React.FC<HeaderProps> = ({ }) => {
         </Link>
 
         <nav className="flex items-center gap-3 sm:gap-6">
-          {/* <button
-            type="button"
-            className="group inline-flex items-center gap-2 bg-transparent border-none text-white font-medium text-xs md:text-sm cursor-pointer transition-all duration-200 select-none"
-            id="btn-save-build"
-            onClick={onSaveBuild}
-            title="Save your current cart configuration"
-          >
-            <Bookmark className="w-4 h-4 text-white shrink-0 transition-all duration-200 group" strokeWidth={2} />
-            <span className="hidden sm:inline">Save Build</span>
-          </button> */}
-
           <button
             type="button"
             className="group inline-flex items-center gap-2 bg-transparent border-none text-white font-medium text-xs md:text-sm cursor-pointer transition-all duration-200 select-none"
             id="btn-contact-us"
-            // onClick={onContactUs}
+            onClick={onContactUs}
             title="Contact customer support"
           >
             <Mail className="w-4 h-4 text-white shrink-0 transition-all duration-200 group" strokeWidth={2} />

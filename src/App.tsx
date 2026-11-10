@@ -1,15 +1,25 @@
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useEffect } from 'react';
 import { Routes, Route, Navigate, useNavigate, useLocation } from 'react-router-dom';
 import Header from './components/Header';
+import LandingPage from './components/LandingPage';
 import BrandSelector, { type BrandOption } from './components/BrandSelector';
 import CustomizerPage from './components/CustomizerPage';
 import LoadingPage from './components/LoadingPage';
 import ContactDrawer from './components/ContactDrawer';
+import { preloadAllImages } from './utils/preloadImages';
 
 function App() {
   const [isContactDrawerOpen, setIsContactDrawerOpen] = useState(false);
   const navigate = useNavigate();
   const location = useLocation();
+
+  useEffect(() => {
+    preloadAllImages();
+  }, []);
+
+  const handleStartBuild = () => {
+    navigate('/brands');
+  };
 
   const handleSelectBrand = (brand: BrandOption) => {
     navigate(`/product/${brand.id}`, { state: { showExperienceLoading: true } });
@@ -50,9 +60,19 @@ function App() {
         {/* GSAP SVG Animated Loading Page */}
         <Route path="/loading" element={<LoadingPage />} />
 
-        {/* Brand Selection Landing Page */}
+        {/* Very First Page: 3D Configurator Landing Page */}
         <Route
           path="/"
+          element={
+            <LandingPage
+              onStartBuild={handleStartBuild}
+            />
+          }
+        />
+
+        {/* Brand Selection Page */}
+        <Route
+          path="/brands"
           element={
             <BrandSelector
               onSelectBrand={handleSelectBrand}

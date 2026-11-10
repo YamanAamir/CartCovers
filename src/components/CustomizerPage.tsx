@@ -35,8 +35,8 @@ import {
   type UpgradeTabType,
 } from '../data/customizerConfig';
 
-import EnvWhite from '../assets/EnvWhite.png';
-import StudioWhite from '../assets/StudioWhite.png';
+import EnvWhite from '../assets/EnvWhite.webp';
+import StudioWhite from '../assets/StudioWhite.webp';
 
 import {
   sendStartupSequence,
@@ -108,8 +108,8 @@ export const CustomizerPage: React.FC<CustomizerPageProps> = ({
   const wheelOptions = modelConfig.wheels;
   const basePrice = modelConfig.pricing.basePrice;
 
-  const onBack = propOnBack || (() => navigate('/'));
-  const onSaveBuild = propOnSaveBuild || (() => {});
+  const onBack = propOnBack || (() => navigate('/brands'));
+  const onSaveBuild = propOnSaveBuild || (() => { });
 
   useEffect(() => {
     document.title = `${brand.name} Customizer | Golf Carts Modified`;
@@ -120,7 +120,15 @@ export const CustomizerPage: React.FC<CustomizerPageProps> = ({
     return colorOptions.find((c) => c.id === modelConfig.defaults.colorId) || colorOptions[0];
   });
   const [selectedEnclosureColor, setSelectedEnclosureColor] = useState<EnclosureColorOption>(
-    () => enclosureColorOptions[0]
+    () => {
+      const beige = enclosureColorOptions.find(
+        (c) =>
+          c.id === modelConfig.defaults.enclosureColorId ||
+          c.name.toLowerCase() === 'beige' ||
+          c.id === '_Beige'
+      );
+      return beige || enclosureColorOptions[0];
+    }
   );
   const [selectedEnclosure, setSelectedEnclosure] = useState<EnclosureOption | null>(null);
   const [selectedSeats, setSelectedSeats] = useState<SeatOption>(() => {
@@ -224,13 +232,28 @@ export const CustomizerPage: React.FC<CustomizerPageProps> = ({
   });
   const activeColorTrackIndexRef = useRef<number>(colorTrackIndex);
 
-  const [enclosureColorTrackIndex, setEnclosureColorTrackIndex] = useState<number>(0);
+  const [enclosureColorTrackIndex, setEnclosureColorTrackIndex] = useState<number>(() => {
+    const beigeIdx = enclosureColorOptions.findIndex(
+      (c) =>
+        c.id === modelConfig.defaults.enclosureColorId ||
+        c.name.toLowerCase() === 'beige' ||
+        c.id === '_Beige'
+    );
+    return beigeIdx >= 0 ? beigeIdx : 0;
+  });
   const activeEnclosureColorTrackIndexRef = useRef<number>(enclosureColorTrackIndex);
+  const hasSelectedEnclosureColorRef = useRef<boolean>(false);
 
   const activeTargetIdsRef = useRef({
     enclosure: '',
     color: modelConfig.defaults.colorId,
-    enclosureColor: DEFAULT_ENCLOSURE_COLORS[0].id,
+    enclosureColor:
+      DEFAULT_ENCLOSURE_COLORS.find(
+        (c) =>
+          c.id === modelConfig.defaults.enclosureColorId ||
+          c.name.toLowerCase() === 'beige' ||
+          c.id === '_Beige'
+      )?.id || '_Beige',
     seats: modelConfig.defaults.seatId,
     wheels: modelConfig.defaults.wheelId,
     accessories: modelConfig.defaults.accessoryIds[0] || 'rear-seat',
@@ -252,7 +275,13 @@ export const CustomizerPage: React.FC<CustomizerPageProps> = ({
     const encColors = isEzgo
       ? EZGO_ENCLOSURE_COLORS
       : config.enclosureColors || DEFAULT_ENCLOSURE_COLORS;
-    const defEncColor = encColors[0];
+    const defEncColor =
+      encColors.find(
+        (c) =>
+          c.id === config.defaults.enclosureColorId ||
+          c.name.toLowerCase() === 'beige' ||
+          c.id === '_Beige'
+      ) || encColors[0];
     const defSeats =
       config.seats.find((s) => s.id === config.defaults.seatId) || config.seats[0];
     const defWheel =
@@ -272,9 +301,16 @@ export const CustomizerPage: React.FC<CustomizerPageProps> = ({
     activeColorTrackIndexRef.current = validIdx;
     setColorTrackIndex(validIdx);
 
-    const initialEncTrackIdx = 0;
-    activeEnclosureColorTrackIndexRef.current = initialEncTrackIdx;
-    setEnclosureColorTrackIndex(initialEncTrackIdx);
+    const initialEncTrackIdx = encColors.findIndex(
+      (c) =>
+        c.id === config.defaults.enclosureColorId ||
+        c.name.toLowerCase() === 'beige' ||
+        c.id === '_Beige'
+    );
+    const validEncIdx = initialEncTrackIdx >= 0 ? initialEncTrackIdx : 0;
+    activeEnclosureColorTrackIndexRef.current = validEncIdx;
+    hasSelectedEnclosureColorRef.current = false;
+    setEnclosureColorTrackIndex(validEncIdx);
 
     setSelectedColor(defColor);
     setSelectedEnclosureColor(defEncColor);
@@ -385,7 +421,7 @@ export const CustomizerPage: React.FC<CustomizerPageProps> = ({
   });
 
   useEffect(() => {
-    sendStartupSequence(brand.name, selectedColor.id, undefined, 15000);
+    sendStartupSequence(brand.name, selectedColor.id, undefined, 13000);
   }, [brand.name]);
 
   // Update sliding red parallelogram indicator position whenever activeTab or drawer visibility changes
@@ -488,9 +524,22 @@ export const CustomizerPage: React.FC<CustomizerPageProps> = ({
     const container = colorSliderRef.current;
     const activeEl = container.querySelector<HTMLElement>(`[data-track-index="${trackIdx}"]`);
     if (activeEl) {
-      const elCenter = activeEl.offsetLeft + activeEl.offsetWidth / 2;
-      const containerCenter = container.clientWidth / 2;
-      const rawTargetLeft = elCenter - containerCenter;
+      const margin = 16;
+      const elLeft = activeEl.offsetLeft;
+      const elRight = elLeft + activeEl.offsetWidth;
+      const viewLeft = container.scrollLeft + margin;
+      const viewRight = container.scrollLeft + container.clientWidth - margin;
+
+      let rawTargetLeft = container.scrollLeft;
+      if (elLeft < viewLeft) {
+        rawTargetLeft = elLeft - margin;
+      } else if (elRight > viewRight) {
+        rawTargetLeft = elRight - container.clientWidth + margin;
+      } else {
+        onComplete?.();
+        return;
+      }
+
       const maxScroll = Math.max(0, container.scrollWidth - container.clientWidth);
       const targetLeft = Math.max(0, Math.min(maxScroll, Math.round(rawTargetLeft)));
 
@@ -592,9 +641,21 @@ export const CustomizerPage: React.FC<CustomizerPageProps> = ({
     const selector = targetId ? `[data-item-id="${targetId}"]` : '[data-selected="true"]';
     const activeEl = container.querySelector<HTMLElement>(selector);
     if (activeEl) {
-      const elCenter = activeEl.offsetLeft + activeEl.offsetWidth / 2;
-      const containerCenter = container.clientWidth / 2;
-      const rawTargetLeft = elCenter - containerCenter;
+      const margin = 16;
+      const elLeft = activeEl.offsetLeft;
+      const elRight = elLeft + activeEl.offsetWidth;
+      const viewLeft = container.scrollLeft + margin;
+      const viewRight = container.scrollLeft + container.clientWidth - margin;
+
+      let rawTargetLeft = container.scrollLeft;
+      if (elLeft < viewLeft) {
+        rawTargetLeft = elLeft - margin;
+      } else if (elRight > viewRight) {
+        rawTargetLeft = elRight - container.clientWidth + margin;
+      } else {
+        return;
+      }
+
       const maxScroll = Math.max(0, container.scrollWidth - container.clientWidth);
       const targetLeft = Math.max(0, Math.min(maxScroll, Math.round(rawTargetLeft)));
 
@@ -618,16 +679,12 @@ export const CustomizerPage: React.FC<CustomizerPageProps> = ({
     }
   };
 
-  // Auto-center selected option when tab changes, option changes, or page loads
+  // Ensure selected option is visible when tab changes or drawer opens
   useEffect(() => {
     if (activeTab === 'cartColor' || activeTab === 'color') {
-      if (scrollAnimRef.current === null) {
-        centerColorTrackIndex(activeColorTrackIndexRef.current, true);
-      }
+      centerColorTrackIndex(activeColorTrackIndexRef.current, true);
     } else if (activeTab === 'enclosureColors') {
-      if (scrollAnimRef.current === null) {
-        centerColorTrackIndex(activeEnclosureColorTrackIndexRef.current, true);
-      }
+      centerColorTrackIndex(activeEnclosureColorTrackIndexRef.current, true);
     } else if (activeTab === 'enclosure') {
       if (colorSliderRef.current) {
         if (scrollAnimRef.current === null) {
@@ -638,36 +695,23 @@ export const CustomizerPage: React.FC<CustomizerPageProps> = ({
           }
         }
       }
-      if (mobileSliderRef.current) {
-        if (selectedEnclosure) {
-          const activeEl = mobileSliderRef.current.querySelector<HTMLElement>('[data-active="true"]');
-          if (activeEl) {
-            activeEl.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
-          }
-        } else {
-          mobileSliderRef.current.scrollLeft = 0;
-        }
+      if (mobileSliderRef.current && !selectedEnclosure) {
+        mobileSliderRef.current.scrollLeft = 0;
       }
     } else {
       centerSelectedOption();
     }
 
-    if (mobileSliderRef.current && activeTab !== 'enclosure') {
+    if (mobileSliderRef.current) {
       const activeEl = mobileSliderRef.current.querySelector<HTMLElement>('[data-active="true"]');
       if (activeEl) {
-        activeEl.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
+        activeEl.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'nearest' });
       }
     }
   }, [
     activeTab,
     isDetailDrawerOpen,
     showDetailDrawer,
-    selectedColor.id,
-    selectedEnclosureColor.id,
-    selectedEnclosure?.id,
-    selectedSeats.id,
-    selectedWheel.id,
-    focusedAccessoryId,
     brand.id,
   ]);
 
@@ -718,10 +762,15 @@ export const CustomizerPage: React.FC<CustomizerPageProps> = ({
         () => centerColorTrackIndex(activeEnclosureColorTrackIndexRef.current, true),
         120
       );
+      const t3 = setTimeout(
+        () => centerColorTrackIndex(activeEnclosureColorTrackIndexRef.current, true),
+        250
+      );
       return () => {
         cancelAnimationFrame(raf);
         clearTimeout(t1);
         clearTimeout(t2);
+        clearTimeout(t3);
       };
     } else if (activeTab === 'enclosure') {
       const resetScroll = () => {
@@ -757,7 +806,45 @@ export const CustomizerPage: React.FC<CustomizerPageProps> = ({
         clearTimeout(t);
       };
     }
-  }, [activeTab, isDetailDrawerOpen]);
+  }, [activeTab, isDetailDrawerOpen, showDetailDrawer]);
+
+  // Ensure active enclosure color is centered when navigating to enclosureColors tab.
+  // If user has not explicitly selected an enclosure color yet, default to Beige visually.
+  useEffect(() => {
+    if (activeTab === 'enclosureColors') {
+      if (!hasSelectedEnclosureColorRef.current) {
+        const isEzgo =
+          brand.id.toLowerCase().includes('ezgo') || brand.name.toLowerCase().includes('ezgo');
+        const encColors = isEzgo
+          ? EZGO_ENCLOSURE_COLORS
+          : modelConfig.enclosureColors || DEFAULT_ENCLOSURE_COLORS;
+        const beigeIdx = encColors.findIndex(
+          (c) => c.name.toLowerCase() === 'beige' || c.id === '_Beige'
+        );
+        const validIdx = beigeIdx >= 0 ? beigeIdx : 0;
+        const defBeige = encColors[validIdx];
+
+        setSelectedEnclosureColor(defBeige);
+        setEnclosureColorTrackIndex(validIdx);
+        activeEnclosureColorTrackIndexRef.current = validIdx;
+        activeTargetIdsRef.current.enclosureColor = defBeige.id;
+      }
+    }
+  }, [activeTab, brand.id]);
+
+  const emitEnclosureWithActiveColor = (enc: EnclosureOption) => {
+    if (hasSelectedEnclosureColorRef.current && activeTargetIdsRef.current.enclosureColor) {
+      sendEnclosureColorMessage(
+        activeTargetIdsRef.current.enclosureColor,
+        'metallic',
+        selectedEnclosureColor.name,
+        enc.id,
+        brand.name
+      );
+    } else {
+      sendEnclosureMessage(enc.id, enc.name);
+    }
+  };
 
   const handleSelectTab = (tabId: TabType) => {
     setActiveTab(tabId);
@@ -775,6 +862,42 @@ export const CustomizerPage: React.FC<CustomizerPageProps> = ({
       if (mobileSliderRef.current && !selectedEnclosure) {
         mobileSliderRef.current.scrollLeft = 0;
       }
+    } else if (tabId === 'enclosureColors') {
+      let targetIdx = activeEnclosureColorTrackIndexRef.current;
+
+      if (!hasSelectedEnclosureColorRef.current) {
+        const isEzgo =
+          brand.id.toLowerCase().includes('ezgo') || brand.name.toLowerCase().includes('ezgo');
+        const encColors = isEzgo
+          ? EZGO_ENCLOSURE_COLORS
+          : modelConfig.enclosureColors || DEFAULT_ENCLOSURE_COLORS;
+        const beigeIdx = encColors.findIndex(
+          (c) => c.name.toLowerCase() === 'beige' || c.id === '_Beige'
+        );
+        targetIdx = beigeIdx >= 0 ? beigeIdx : 0;
+        const defBeige = encColors[targetIdx];
+
+        setSelectedEnclosureColor(defBeige);
+        setEnclosureColorTrackIndex(targetIdx);
+        activeEnclosureColorTrackIndexRef.current = targetIdx;
+        activeTargetIdsRef.current.enclosureColor = defBeige.id;
+      }
+
+      if (scrollAnimRef.current) {
+        cancelAnimationFrame(scrollAnimRef.current);
+        scrollAnimRef.current = null;
+      }
+      targetScrollLeftRef.current = null;
+
+      requestAnimationFrame(() => {
+        centerColorTrackIndex(targetIdx, false);
+      });
+      setTimeout(() => {
+        centerColorTrackIndex(targetIdx, false);
+      }, 50);
+      setTimeout(() => {
+        centerColorTrackIndex(targetIdx, true);
+      }, 150);
     }
   };
 
@@ -826,7 +949,7 @@ export const CustomizerPage: React.FC<CustomizerPageProps> = ({
       };
       try {
         localStorage.setItem('cart_build', JSON.stringify(savedBuild));
-      } catch {}
+      } catch { }
 
       setIsCartDrawerOpen(true);
     }
@@ -848,22 +971,11 @@ export const CustomizerPage: React.FC<CustomizerPageProps> = ({
       const prevIdx = idx > 0 ? idx - 1 : enclosureOptions.length - 1;
       const prev = enclosureOptions[prevIdx];
       if (selectedEnclosure && selectedEnclosure.id !== prev.id) {
-        sendEnclosureMessage(selectedEnclosure.id, selectedEnclosure.name);
+        emitEnclosureWithActiveColor(selectedEnclosure);
       }
       activeTargetIdsRef.current.enclosure = prev.id;
       setSelectedEnclosure(prev);
-      sendEnclosureMessage(prev.id, prev.name);
-      if (selectedEnclosureColor) {
-        setTimeout(() => {
-          sendEnclosureColorMessage(
-            selectedEnclosureColor.id,
-            'metallic',
-            selectedEnclosureColor.name,
-            prev.id,
-            brand.name
-          );
-        }, 80);
-      }
+      emitEnclosureWithActiveColor(prev);
       requestAnimationFrame(() => {
         centerSelectedOption(prev.id);
       });
@@ -880,7 +992,6 @@ export const CustomizerPage: React.FC<CustomizerPageProps> = ({
       sendColorMessage(prev.id, 'metallic', prev.name);
       centerColorTrackIndex(prevTrackIdx, false);
     } else if (activeTab === 'enclosureColors') {
-      if (!selectedEnclosure) return;
       const N = enclosureColorOptions.length;
       if (N === 0) return;
       const prevTrackIdx = (activeEnclosureColorTrackIndexRef.current - 1 + N) % N;
@@ -888,9 +999,12 @@ export const CustomizerPage: React.FC<CustomizerPageProps> = ({
       setEnclosureColorTrackIndex(prevTrackIdx);
 
       const prev = enclosureColorOptions[prevTrackIdx];
+      hasSelectedEnclosureColorRef.current = true;
       activeTargetIdsRef.current.enclosureColor = prev.id;
       setSelectedEnclosureColor(prev);
-      sendEnclosureColorMessage(prev.id, 'metallic', prev.name, selectedEnclosure.id, brand.name);
+      if (selectedEnclosure) {
+        sendEnclosureColorMessage(prev.id, 'metallic', prev.name, selectedEnclosure.id, brand.name);
+      }
       centerColorTrackIndex(prevTrackIdx, false);
     } else if (activeTab === 'seats') {
       const currentId = activeTargetIdsRef.current.seats;
@@ -931,22 +1045,11 @@ export const CustomizerPage: React.FC<CustomizerPageProps> = ({
       const nextIdx = idx >= 0 ? (idx + 1) % enclosureOptions.length : 0;
       const next = enclosureOptions[nextIdx];
       if (selectedEnclosure && selectedEnclosure.id !== next.id) {
-        sendEnclosureMessage(selectedEnclosure.id, selectedEnclosure.name);
+        emitEnclosureWithActiveColor(selectedEnclosure);
       }
       activeTargetIdsRef.current.enclosure = next.id;
       setSelectedEnclosure(next);
-      sendEnclosureMessage(next.id, next.name);
-      if (selectedEnclosureColor) {
-        setTimeout(() => {
-          sendEnclosureColorMessage(
-            selectedEnclosureColor.id,
-            'metallic',
-            selectedEnclosureColor.name,
-            next.id,
-            brand.name
-          );
-        }, 80);
-      }
+      emitEnclosureWithActiveColor(next);
       requestAnimationFrame(() => {
         centerSelectedOption(next.id);
       });
@@ -963,7 +1066,6 @@ export const CustomizerPage: React.FC<CustomizerPageProps> = ({
       sendColorMessage(next.id, 'metallic', next.name);
       centerColorTrackIndex(nextTrackIdx, false);
     } else if (activeTab === 'enclosureColors') {
-      if (!selectedEnclosure) return;
       const N = enclosureColorOptions.length;
       if (N === 0) return;
       const nextTrackIdx = (activeEnclosureColorTrackIndexRef.current + 1) % N;
@@ -971,9 +1073,12 @@ export const CustomizerPage: React.FC<CustomizerPageProps> = ({
       setEnclosureColorTrackIndex(nextTrackIdx);
 
       const next = enclosureColorOptions[nextTrackIdx];
+      hasSelectedEnclosureColorRef.current = true;
       activeTargetIdsRef.current.enclosureColor = next.id;
       setSelectedEnclosureColor(next);
-      sendEnclosureColorMessage(next.id, 'metallic', next.name, selectedEnclosure.id, brand.name);
+      if (selectedEnclosure) {
+        sendEnclosureColorMessage(next.id, 'metallic', next.name, selectedEnclosure.id, brand.name);
+      }
       centerColorTrackIndex(nextTrackIdx, false);
     } else if (activeTab === 'seats') {
       const currentId = activeTargetIdsRef.current.seats;
@@ -1031,12 +1136,14 @@ export const CustomizerPage: React.FC<CustomizerPageProps> = ({
   };
 
   const handleEnclosureColorSwatchClick = (trackIndex: number, color: EnclosureColorOption) => {
-    if (!selectedEnclosure) return;
+    hasSelectedEnclosureColorRef.current = true;
     activeEnclosureColorTrackIndexRef.current = trackIndex;
     setEnclosureColorTrackIndex(trackIndex);
     activeTargetIdsRef.current.enclosureColor = color.id;
     setSelectedEnclosureColor(color);
-    sendEnclosureColorMessage(color.id, 'metallic', color.name, selectedEnclosure.id, brand.name);
+    if (selectedEnclosure) {
+      sendEnclosureColorMessage(color.id, 'metallic', color.name, selectedEnclosure.id, brand.name);
+    }
     centerColorTrackIndex(trackIndex, false);
   };
 
@@ -1050,15 +1157,15 @@ export const CustomizerPage: React.FC<CustomizerPageProps> = ({
     (ENABLED_TAB_IDS.has('wheels') ? selectedWheel.price : 0) +
     (ENABLED_TAB_IDS.has('accessories')
       ? selectedAccessories.reduce((acc, curr) => {
-          const found = ACCESSORY_OPTIONS.find((a) => a.id === curr);
-          return acc + (found?.price || 0);
-        }, 0)
+        const found = ACCESSORY_OPTIONS.find((a) => a.id === curr);
+        return acc + (found?.price || 0);
+      }, 0)
       : 0);
 
   const enclosureImg = selectedEnclosure
     ? ENCLOSURE_IMAGE_MAP[selectedEnclosure.imageKey || ''] ||
-      ENCLOSURE_IMAGE_MAP[selectedEnclosure.id] ||
-      DEFAULT_ENCLOSURE_IMG
+    ENCLOSURE_IMAGE_MAP[selectedEnclosure.id] ||
+    DEFAULT_ENCLOSURE_IMG
     : DEFAULT_ENCLOSURE_IMG;
 
   const handleRemoveEnclosure = () => {
@@ -1066,7 +1173,7 @@ export const CustomizerPage: React.FC<CustomizerPageProps> = ({
     const enclosureToRemove = selectedEnclosure;
 
     // 1. Send postMessage for the active enclosure to turn it OFF in Unreal Engine 3D
-    sendEnclosureMessage(enclosureToRemove.id, enclosureToRemove.name);
+    emitEnclosureWithActiveColor(enclosureToRemove);
 
     // 2. Clear selected enclosure from state and active target ref
     setSelectedEnclosure(null);
@@ -1104,7 +1211,7 @@ export const CustomizerPage: React.FC<CustomizerPageProps> = ({
         timestamp: Date.now(),
       };
       localStorage.setItem('cart_build', JSON.stringify(savedBuild));
-    } catch {}
+    } catch { }
   };
 
   const configurationItems: ConfigurationSummaryItem[] = [];
@@ -1276,22 +1383,11 @@ export const CustomizerPage: React.FC<CustomizerPageProps> = ({
               handleRemoveEnclosure();
             } else {
               if (selectedEnclosure && selectedEnclosure.id !== enc.id) {
-                sendEnclosureMessage(selectedEnclosure.id, selectedEnclosure.name);
+                emitEnclosureWithActiveColor(selectedEnclosure);
               }
               activeTargetIdsRef.current.enclosure = enc.id;
               setSelectedEnclosure(enc);
-              sendEnclosureMessage(enc.id, enc.name);
-              if (selectedEnclosureColor) {
-                setTimeout(() => {
-                  sendEnclosureColorMessage(
-                    selectedEnclosureColor.id,
-                    'metallic',
-                    selectedEnclosureColor.name,
-                    enc.id,
-                    brand.name
-                  );
-                }, 80);
-              }
+              emitEnclosureWithActiveColor(enc);
               requestAnimationFrame(() => {
                 centerSelectedOption(enc.id, false);
               });
@@ -1354,22 +1450,11 @@ export const CustomizerPage: React.FC<CustomizerPageProps> = ({
               handleRemoveEnclosure();
             } else {
               if (selectedEnclosure && selectedEnclosure.id !== enc.id) {
-                sendEnclosureMessage(selectedEnclosure.id, selectedEnclosure.name);
+                emitEnclosureWithActiveColor(selectedEnclosure);
               }
               activeTargetIdsRef.current.enclosure = enc.id;
               setSelectedEnclosure(enc);
-              sendEnclosureMessage(enc.id, enc.name);
-              if (selectedEnclosureColor) {
-                setTimeout(() => {
-                  sendEnclosureColorMessage(
-                    selectedEnclosureColor.id,
-                    'metallic',
-                    selectedEnclosureColor.name,
-                    enc.id,
-                    brand.name
-                  );
-                }, 80);
-              }
+              emitEnclosureWithActiveColor(enc);
             }
           }}
           enclosureImageMap={ENCLOSURE_IMAGE_MAP}

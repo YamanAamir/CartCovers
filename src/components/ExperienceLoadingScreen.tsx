@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import Header from './Header';
 import LoadingProgressSvg from './LoadingProgressSvg';
-import mainLogo from '../assets/mainLogo.png';
+import mainLogo from '../assets/mainLogo.webp';
 
 export interface ExperienceLoadingScreenProps {
   /** Callback fired when the 13s loading completes and finishes fading out */

@@ -1,15 +1,15 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { ArrowRight } from 'lucide-react';
+import { ArrowLeft, ArrowRight } from 'lucide-react';
 
-import clubCarLogo from '../assets/ClubCar-logo.png';
-import ezgoLogo from '../assets/Ezgo-logo.png';
-import yamahaLogo from '../assets/yamaha-logo.png';
+import clubCarLogo from '../assets/ClubCar-logo.webp';
+import ezgoLogo from '../assets/Ezgo-logo.webp';
+import yamahaLogo from '../assets/yamaha-logo.webp';
 
-import cart01 from '../assets/cart1.png';
-import cart02 from '../assets/cart2.png';
-import cart03 from '../assets/cart3.png';
-import frontPageBg from '../assets/frontPageBg.png'
+import cart01 from '../assets/cart1.webp';
+import cart02 from '../assets/cart2.webp';
+import cart03 from '../assets/cart3.webp';
+import frontPageBg from '../assets/frontPageBg.webp'
 
 export interface BrandOption {
   id: string;
@@ -145,9 +145,21 @@ export const BrandSelector: React.FC<BrandSelectorProps> = ({
 
   return (
     <main
-      className="relative flex-1 min-h-0 h-full w-full flex flex-col items-center justify-between pt-1 sm:pt-2 pb-2 sm:pb-4 px-0 lg:px-8 box-border bg-cover bg-bottom bg-no-repeat overflow-hidden select-none"
+      className="relative flex-1 min-h-0 h-full w-full flex flex-col items-center justify-between pt-1 sm:pt-2 pb-2 sm:pb-4 px-0 lg:px-20 box-border bg-cover bg-bottom bg-no-repeat overflow-hidden select-none"
       style={{ backgroundImage: `url(${frontPageBg})` }}
     >
+      {/* Back to Landing Page Button */}
+      <button
+        type="button"
+        onClick={() => navigate('/')}
+        className="absolute top-6 left-3 sm:left-6 z-30 inline-flex items-center gap-1.5 text-xs sm:text-base text-[#4b525d] hover:text-[#111418] font-['Kdam_Thmor_Pro',sans-serif] transition-colors cursor-pointer group py-1 px-2 rounded-xs"
+        title="Back to Home"
+        aria-label="Back to Home"
+      >
+        <ArrowLeft className="w-5 h-5 stroke-[2.2] transition-transform duration-150 group-hover:-translate-x-0.5" />
+        <span>Back</span>
+      </button>
+
       {/* Mobile / Tablet View (< lg) */}
       <div
         className="flex lg:hidden w-full h-full max-w-[500px] mx-auto flex-col items-center justify-between px-3 pt-1 pb-2 sm:pb-3 select-none overflow-y-auto no-scrollbar"

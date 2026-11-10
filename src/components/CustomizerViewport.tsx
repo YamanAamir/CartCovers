@@ -1,11 +1,11 @@
 import React, { useState } from 'react';
 import { ArrowLeft } from 'lucide-react';
-import cart01 from '../assets/cart01.png';
-import iframeDummyImg from '../assets/iframeDummyImg.png';
+import cart01 from '../assets/cart01.webp';
+import iframeDummyImg from '../assets/iframeDummyImg.webp';
 import golfCourseBg from '../assets/golf-course-bg.jpg';
-import CartIcon from '../assets/cartIcon.png';
-import EnvWhite from '../assets/EnvWhite.png';
-import StudioWhite from '../assets/StudioWhite.png';
+import CartIcon from '../assets/cartIcon.webp';
+import EnvWhite from '../assets/EnvWhite.webp';
+import StudioWhite from '../assets/StudioWhite.webp';
 import { DEFAULT_ENCLOSURE_IMG, ENCLOSURE_IMAGE_MAP } from '../data/customizerConfig';
 import type { CartColorConfig, CartEnclosureConfig } from '../data';
 

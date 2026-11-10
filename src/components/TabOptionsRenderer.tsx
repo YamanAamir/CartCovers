@@ -7,8 +7,6 @@ import {
   SEAT_TAB_ICON_SRC,
   UPGRADE_CATEGORIES,
   WHEEL_TAB_ICON_SRC,
-  getCarouselOpacity,
-  getCarouselScale,
   type TabType,
   type UpgradeTabType,
 } from '../data/customizerConfig';
@@ -181,7 +179,6 @@ export const TabOptionsRenderer: React.FC<TabOptionsRendererProps> = ({
       return (
         <>
           {loopedColorItems.map((item) => {
-            const distance = Math.abs(item.trackIndex - colorTrackIndex);
             const isSelected = item.trackIndex === colorTrackIndex;
             return (
               <div
@@ -189,13 +186,9 @@ export const TabOptionsRenderer: React.FC<TabOptionsRendererProps> = ({
                 data-track-index={item.trackIndex}
                 data-item-id={item.color.id}
                 data-selected={isSelected ? 'true' : 'false'}
-                className="relative z-10 flex flex-col items-center shrink-0 origin-center transition-[transform,opacity] duration-200 ease-out will-change-transform"
-                style={{
-                  transform: `scale(${getCarouselScale(distance, isSelected)})`,
-                  opacity: getCarouselOpacity(distance, isSelected),
-                  zIndex: isSelected ? 30 : Math.max(1, 20 - distance),
-                  // clipPath: CHAMFER_CLIP_PATH
-                }}
+                className={`relative flex flex-col items-center shrink-0 origin-center transition-[transform,opacity] duration-200 ease-out will-change-transform ${
+                  isSelected ? 'z-30 scale-105' : 'z-10'
+                }`}
               >
                 <button
                   type="button"
@@ -266,7 +259,6 @@ export const TabOptionsRenderer: React.FC<TabOptionsRendererProps> = ({
       return (
         <>
           {loopedEnclosureColorItems.map((item) => {
-            const distance = Math.abs(item.trackIndex - enclosureColorTrackIndex);
             const isSelected = item.trackIndex === enclosureColorTrackIndex;
             return (
               <div
@@ -274,12 +266,9 @@ export const TabOptionsRenderer: React.FC<TabOptionsRendererProps> = ({
                 data-track-index={item.trackIndex}
                 data-item-id={item.color.id}
                 data-selected={isSelected ? 'true' : 'false'}
-                className="relative z-10 flex flex-col items-center shrink-0 origin-center transition-[transform,opacity] duration-200 ease-out will-change-transform"
-                style={{
-                  transform: `scale(${getCarouselScale(distance, isSelected)})`,
-                  opacity: getCarouselOpacity(distance, isSelected),
-                  zIndex: isSelected ? 30 : Math.max(1, 20 - distance),
-                }}
+                className={`relative flex flex-col items-center shrink-0 origin-center transition-[transform,opacity] duration-200 ease-out will-change-transform ${
+                  isSelected ? 'z-30 scale-105' : 'z-10'
+                }`}
               >
                 <button
                   type="button"
@@ -332,21 +321,16 @@ export const TabOptionsRenderer: React.FC<TabOptionsRendererProps> = ({
     case 'seats':
       return (
         <>
-          {seatOptions.map((seat, index) => {
-            const selectedIndex = seatOptions.findIndex((s) => s.id === selectedSeats.id);
-            const distance = Math.abs(index - selectedIndex);
+          {seatOptions.map((seat) => {
             const isSelected = selectedSeats.id === seat.id;
             return (
               <div
                 key={seat.id}
                 data-item-id={seat.id}
                 data-selected={isSelected ? 'true' : 'false'}
-                className="relative z-10 flex flex-col items-center shrink-0 origin-center transition-[transform,opacity] duration-200 ease-out will-change-transform"
-                style={{
-                  transform: `scale(${getCarouselScale(distance, isSelected)})`,
-                  opacity: getCarouselOpacity(distance, isSelected),
-                  zIndex: isSelected ? 30 : Math.max(1, 20 - distance),
-                }}
+                className={`relative flex flex-col items-center shrink-0 origin-center transition-[transform,opacity] duration-200 ease-out will-change-transform ${
+                  isSelected ? 'z-30 scale-105' : 'z-10'
+                }`}
               >
                 <button
                   type="button"
@@ -391,21 +375,16 @@ export const TabOptionsRenderer: React.FC<TabOptionsRendererProps> = ({
     case 'wheels':
       return (
         <>
-          {wheelOptions.map((wh, index) => {
-            const selectedIndex = wheelOptions.findIndex((w) => w.id === selectedWheel.id);
-            const distance = Math.abs(index - selectedIndex);
+          {wheelOptions.map((wh) => {
             const isSelected = selectedWheel.id === wh.id;
             return (
               <div
                 key={wh.id}
                 data-item-id={wh.id}
                 data-selected={isSelected ? 'true' : 'false'}
-                className="relative z-10 flex flex-col items-center shrink-0 origin-center transition-[transform,opacity] duration-200 ease-out will-change-transform"
-                style={{
-                  transform: `scale(${getCarouselScale(distance, isSelected)})`,
-                  opacity: getCarouselOpacity(distance, isSelected),
-                  zIndex: isSelected ? 30 : Math.max(1, 20 - distance),
-                }}
+                className={`relative flex flex-col items-center shrink-0 origin-center transition-[transform,opacity] duration-200 ease-out will-change-transform ${
+                  isSelected ? 'z-30 scale-105' : 'z-10'
+                }`}
               >
                 <button
                   type="button"
@@ -452,9 +431,7 @@ export const TabOptionsRenderer: React.FC<TabOptionsRendererProps> = ({
     case 'accessories':
       return (
         <>
-          {ACCESSORY_OPTIONS.map((acc, index) => {
-            const selectedIndex = ACCESSORY_OPTIONS.findIndex((a) => a.id === focusedAccessoryId);
-            const distance = Math.abs(index - selectedIndex);
+          {ACCESSORY_OPTIONS.map((acc) => {
             const isSelected = focusedAccessoryId === acc.id;
             const isChecked = selectedAccessories.includes(acc.id);
             const AccIcon = acc.icon;
@@ -463,12 +440,9 @@ export const TabOptionsRenderer: React.FC<TabOptionsRendererProps> = ({
                 key={acc.id}
                 data-item-id={acc.id}
                 data-selected={isSelected ? 'true' : 'false'}
-                className="relative z-10 flex flex-col items-center shrink-0 origin-center transition-[transform,opacity] duration-200 ease-out will-change-transform"
-                style={{
-                  transform: `scale(${getCarouselScale(distance, isSelected)})`,
-                  opacity: getCarouselOpacity(distance, isSelected),
-                  zIndex: isSelected ? 30 : Math.max(1, 20 - distance),
-                }}
+                className={`relative flex flex-col items-center shrink-0 origin-center transition-[transform,opacity] duration-200 ease-out will-change-transform ${
+                  isSelected ? 'z-30 scale-105' : 'z-10'
+                }`}
               >
                 <button
                   type="button"
