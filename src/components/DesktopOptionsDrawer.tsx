@@ -157,7 +157,7 @@ export const DesktopOptionsDrawer: React.FC<DesktopOptionsDrawerProps> = ({
           </button> */}
 
           {activeTab === 'enclosureColors' && !selectedEnclosure && (
-            <div className="absolute w-full inset-y-0 left-10 flex items-center justify-center right-10 z-40 backdrop-blur-xl bg-[#2D2C2C]/50">
+            <div className="absolute w-full inset-y-0 flex items-center justify-center right-10 z-40 backdrop-blur-xl bg-[#2D2C2C]/50">
               <div className="flex flex-col text-left pr-2">
                 <div className="flex items-center gap-2">
                   <span className="text-white text-sm font-['Kdam_Thmor_Pro'] tracking-wider uppercase">

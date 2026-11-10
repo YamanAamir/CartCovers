@@ -13,6 +13,7 @@ import cart4 from '../assets/cart4.webp';
 import cart5 from '../assets/cart5.webp';
 import frontPageBg from '../assets/frontPageBg.webp';
 import mainPageBgImg from '../assets/mainPageBgImg.png';
+import mainPageBgImgMob from '../assets/mainPageBgImgMob.png';
 import bottomLeftEffect from '../assets/bottomLeftEffect.svg';
 
 // Main UI assets
@@ -71,6 +72,7 @@ import tabChargers from '../assets/tab_chargers.svg';
 export const ALL_PRELOAD_IMAGES: string[] = [
   // Landing Page & Hero
   mainPageBgImg,
+  mainPageBgImgMob,
   bottomLeftEffect,
 
   // Brand selection & Hero

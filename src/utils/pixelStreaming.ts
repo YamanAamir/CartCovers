@@ -98,7 +98,7 @@ export function sendStartupSequence(
   cartName: string,
   initialColorId?: string,
   deviceOverride?: 'Desktop' | 'Mobile',
-  delayMs = 13000
+  delayMs = 15000
 ): () => void {
   // If already pending for this cartName, don't restart or cancel it (avoids React StrictMode cancellation)
   if (lastScheduledCart === cartName && activeStartupTimer !== null) {

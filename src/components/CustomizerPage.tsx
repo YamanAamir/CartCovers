@@ -421,7 +421,7 @@ export const CustomizerPage: React.FC<CustomizerPageProps> = ({
   });
 
   useEffect(() => {
-    sendStartupSequence(brand.name, selectedColor.id, undefined, 13000);
+    sendStartupSequence(brand.name, selectedColor.id, undefined, 15000);
   }, [brand.name]);
 
   // Update sliding red parallelogram indicator position whenever activeTab or drawer visibility changes
