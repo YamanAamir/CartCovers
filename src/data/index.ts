@@ -295,9 +295,11 @@ export interface CartWheelConfig {
   id: string;
   name: string;
   displayName?: string;
+  wheelName?: string;
   size: string;
   price: number;
   swatchHex: string;
+  imageSrc?: string;
 }
 
 export interface CartAccessoryConfig {
@@ -340,16 +342,67 @@ export interface ModelConfig {
   };
 }
 
+const replaceLeadingCartPrefix = (id: string, cartPrefix: string): string =>
+  id.replace(/^(ClubCar|Yamaha|EZGO|Carryall|Umax)_/i, `${cartPrefix}_`);
+
+const withCartPrefix = (
+  baseConfig: ModelConfig,
+  cartPrefix: string,
+  brandId: string,
+  modelName: string
+): ModelConfig => ({
+  ...baseConfig,
+  brand: {
+    ...baseConfig.brand,
+    id: brandId,
+    name: cartPrefix,
+    modelName,
+  },
+  colors: baseConfig.colors.map((c) => ({
+    ...c,
+    id: replaceLeadingCartPrefix(c.id, cartPrefix),
+  })),
+  enclosures: baseConfig.enclosures.map((enc) => ({
+    ...enc,
+    id: replaceLeadingCartPrefix(enc.id, cartPrefix),
+  })),
+  defaults: {
+    ...baseConfig.defaults,
+    colorId: replaceLeadingCartPrefix(baseConfig.defaults.colorId, cartPrefix),
+    enclosureId: baseConfig.defaults.enclosureId
+      ? replaceLeadingCartPrefix(baseConfig.defaults.enclosureId, cartPrefix)
+      : baseConfig.defaults.enclosureId,
+  },
+});
+
+const carryallConfig = withCartPrefix(
+  clubcarData as ModelConfig,
+  'Carryall',
+  'carryall',
+  'Club Car Carryall'
+);
+
+const umaxConfig = withCartPrefix(
+  yamahaData as ModelConfig,
+  'Umax',
+  'umax',
+  'Yamaha Umax'
+);
+
 export const MODEL_CONFIGS: Record<string, ModelConfig> = {
   yamaha: yamahaData as ModelConfig,
+  umax: umaxConfig,
   ezgo: ezgoData as ModelConfig,
   'club-car': clubcarData as ModelConfig,
   clubcar: clubcarData as ModelConfig,
+  carryall: carryallConfig,
 };
 
 export function getModelConfig(brandIdOrParam?: string | null): ModelConfig {
   if (!brandIdOrParam) return MODEL_CONFIGS['club-car'] || (clubcarData as ModelConfig);
   const cleaned = brandIdOrParam.toLowerCase().trim().replace(/\s+/g, '-');
+  if (cleaned.includes('umax')) return MODEL_CONFIGS.umax;
+  if (cleaned.includes('carryall')) return MODEL_CONFIGS.carryall;
   if (cleaned.includes('yamaha')) return MODEL_CONFIGS.yamaha;
   if (cleaned.includes('ezgo')) return MODEL_CONFIGS.ezgo;
   return MODEL_CONFIGS['club-car'] || MODEL_CONFIGS['clubcar'] || (clubcarData as ModelConfig);
@@ -358,8 +411,10 @@ export function getModelConfig(brandIdOrParam?: string | null): ModelConfig {
 export const enclosuresByBrand: Record<string, CartEnclosureConfig[]> = {
   clubcar: clubcarEnclosures as CartEnclosureConfig[],
   'club-car': clubcarEnclosures as CartEnclosureConfig[],
+  carryall: carryallConfig.enclosures,
   ezgo: ezgoEnclosures as CartEnclosureConfig[],
   yamaha: yamahaEnclosures as CartEnclosureConfig[],
+  umax: umaxConfig.enclosures,
 };
 
 export { enclosuresData, clubcarEnclosures, ezgoEnclosures, yamahaEnclosures };

@@ -38,6 +38,10 @@ import cartColorsPreview from '../assets/Cart_Colors.jpg';
 import enclosuresPreview from '../assets/Enclosures.jpg';
 import enclosureColorsPreview from '../assets/Enclosure_Colors.jpg';
 import wheelAndTires from '../assets/wheel_and_tires.webp';
+import xCompXt from '../assets/x_comp_xt.png';
+import xCompAt from '../assets/x_comp_at.png';
+import xCompHt from '../assets/x_comp_ht.png';
+import gladiatorAp from '../assets/gladiator_ap.png';
 import seats from '../assets/Seats.webp';
 import audio from '../assets/Audio.webp';
 import lithiumBatteries from '../assets/lithium_batteries.webp';
@@ -110,6 +114,10 @@ export const ALL_PRELOAD_IMAGES: string[] = [
   enclosuresPreview,
   enclosureColorsPreview,
   wheelAndTires,
+  xCompXt,
+  xCompAt,
+  xCompHt,
+  gladiatorAp,
   seats,
   audio,
   lithiumBatteries,

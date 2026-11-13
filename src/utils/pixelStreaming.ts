@@ -150,7 +150,7 @@ export function sendStartupSequence(
     if (initialColorId) {
       activeSubTimers.push(
         setTimeout(() => {
-          emitUIInteraction({ cart: initialColorId });
+          emitUIInteraction({ cart: applyActiveCartPrefix(initialColorId, cartName) });
         }, 400)
       );
     }
@@ -159,6 +159,27 @@ export function sendStartupSequence(
   return () => {
     // Intentionally kept safe so StrictMode doesn't kill in-flight startup delay
   };
+}
+
+export function resolveCartPrefix(rawCart?: string | null): string {
+  if (!rawCart) return 'ClubCar';
+  const lower = rawCart.trim().toLowerCase();
+  if (lower.includes('carryall')) return 'Carryall';
+  if (lower.includes('umax')) return 'Umax';
+  if (lower.includes('yamaha')) return 'Yamaha';
+  if (lower.includes('ezgo') || lower.includes('e-z-go')) return 'EZGO';
+  if (lower.includes('club')) return 'ClubCar';
+  return rawCart.replace(/\s+/g, '');
+}
+
+export function applyActiveCartPrefix(messageId: string, cartName?: string | null): string {
+  const effectiveCart = cartName ?? lastScheduledCart;
+  if (!effectiveCart) return messageId;
+  const activePrefix = resolveCartPrefix(effectiveCart);
+  if (/^(ClubCar|Yamaha|EZGO|Carryall|Umax)_/i.test(messageId)) {
+    return messageId.replace(/^(ClubCar|Yamaha|EZGO|Carryall|Umax)_/i, `${activePrefix}_`);
+  }
+  return messageId;
 }
 
 export function sendStartupMessage(): void {
@@ -175,24 +196,65 @@ export function sendCartMessage(cartName: string): void {
   emitUIInteraction({ cart: cartName });
 }
 
-export function sendColorMessage(colorId: string, _finish?: string, _colorName?: string): void {
+export function sendColorMessage(
+  colorId: string,
+  _finish?: string,
+  _colorName?: string,
+  cartName?: string
+): void {
   // Post message format: { cart: value }
-  emitUIInteraction({ cart: colorId });
+  emitUIInteraction({ cart: applyActiveCartPrefix(colorId, cartName) });
 }
 
-export function sendRimMessage(rimId: string, _rimName?: string): void {
-  emitUIInteraction({ cart: rimId });
+export function sendRimMessage(rimId: string, _rimName?: string, cartName?: string): void {
+  const cartPrefix = resolveCartPrefix(cartName ?? lastScheduledCart ?? _rimName);
+
+  // Wheel name mapping per spec: Standard, XComp_XT, XComp_AT, XComp_HT, Gladiator_AP
+  const WHEEL_NAME_MAP: Record<string, string> = {
+    standard: 'Standard',
+    'standard-wheel': 'Standard',
+    'standard-wheels': 'Standard',
+    'machined-black': 'Standard',
+    'x-comp-xt': 'XComp_XT',
+    'x_comp_xt': 'XComp_XT',
+    xcomp_xt: 'XComp_XT',
+    'x-comp-at': 'XComp_AT',
+    'x_comp_at': 'XComp_AT',
+    xcomp_at: 'XComp_AT',
+    'x-comp-ht': 'XComp_HT',
+    'x_comp_ht': 'XComp_HT',
+    xcomp_ht: 'XComp_HT',
+    'gladiator-ap': 'Gladiator_AP',
+    'gladiator_ap': 'Gladiator_AP',
+    gladiatorap: 'Gladiator_AP',
+  };
+
+  const cleanWheelId = rimId.trim();
+  const strippedWheelId = cleanWheelId.replace(
+    /^(ClubCar|Yamaha|EZGO|Carryall|Umax)_/i,
+    ''
+  );
+  const mappedWheel = WHEEL_NAME_MAP[strippedWheelId.toLowerCase()] || strippedWheelId;
+  emitUIInteraction({ cart: `${cartPrefix}_${mappedWheel}` });
 }
 
-export function sendInteriorMessage(interiorId: string, _interiorName?: string): void {
-  emitUIInteraction({ cart: interiorId });
+export function sendInteriorMessage(
+  interiorId: string,
+  _interiorName?: string,
+  cartName?: string
+): void {
+  emitUIInteraction({ cart: applyActiveCartPrefix(interiorId, cartName) });
 }
 
-export function sendEnclosureMessage(enclosureId?: string | null, _name?: string, _cartName?: string): void {
+export function sendEnclosureMessage(
+  enclosureId?: string | null,
+  _name?: string,
+  cartName?: string
+): void {
   if (!enclosureId || enclosureId.toLowerCase() === 'none') {
     return;
   }
-  emitUIInteraction({ cart: enclosureId });
+  emitUIInteraction({ cart: applyActiveCartPrefix(enclosureId, cartName) });
 }
 
 export function sendEnclosureColorMessage(
@@ -203,43 +265,38 @@ export function sendEnclosureColorMessage(
   brandName?: string
 ): void {
   const cleanSuffix = colorId.startsWith('_') ? colorId.slice(1) : colorId;
+  const activeCart = brandName ?? lastScheduledCart;
 
-  // If an active enclosure ID is provided (e.g. 'ClubCar_Precedent_Rail_Enclosure')
+  // If an active enclosure ID is provided (e.g. 'ClubCar_Precedent_Rail_Enclosure' or 'Carryall_Precedent_Rail_Enclosure')
   const isEnclosureId =
     Boolean(enclosureIdOrBrand) &&
-    !['yamaha', 'club car', 'clubcar', 'ezgo', 'e-z-go'].includes(
+    !['yamaha', 'club car', 'clubcar', 'ezgo', 'e-z-go', 'carryall', 'umax'].includes(
       enclosureIdOrBrand!.trim().toLowerCase()
     );
 
   if (isEnclosureId && enclosureIdOrBrand) {
-    if (colorId.startsWith(`${enclosureIdOrBrand}_`)) {
-      emitUIInteraction({ cart: colorId });
+    const prefixedEnclosure = applyActiveCartPrefix(enclosureIdOrBrand, activeCart);
+    const prefixedColor = applyActiveCartPrefix(colorId, activeCart);
+    if (prefixedColor.startsWith(`${prefixedEnclosure}_`)) {
+      emitUIInteraction({ cart: prefixedColor });
       return;
     }
-    const finalId = `${enclosureIdOrBrand}_${cleanSuffix}`;
-    emitUIInteraction({ cart: finalId });
+    emitUIInteraction({ cart: `${prefixedEnclosure}_${cleanSuffix}` });
     return;
   }
 
   // Fallback to brand-based format if specific enclosure ID is not provided
-  let brandPrefix = 'Yamaha';
   const rawCart =
-    brandName ||
+    activeCart ||
     enclosureIdOrBrand ||
     (_finish && !['metallic', 'gloss', 'matte', 'canvas', 'pattern'].includes(_finish.toLowerCase())
       ? _finish
       : undefined);
 
-  if (rawCart) {
-    const lower = rawCart.toLowerCase();
-    if (lower.includes('yamaha')) brandPrefix = 'Yamaha';
-    else if (lower.includes('club')) brandPrefix = 'ClubCar';
-    else if (lower.includes('ezgo') || lower.includes('e-z-go')) brandPrefix = 'EZGO';
-    else brandPrefix = rawCart.replace(/\s+/g, '');
-  }
+  const brandPrefix = resolveCartPrefix(rawCart);
 
-  let finalId = colorId;
-  if (!colorId.includes('_Enclosure_')) {
+  let finalId = applyActiveCartPrefix(colorId, rawCart);
+  if (!finalId.includes('_Enclosure_')) {
     finalId = `${brandPrefix}_Enclosure_${cleanSuffix}`;
   }
 

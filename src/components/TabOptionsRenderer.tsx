@@ -6,6 +6,7 @@ import {
   ENCLOSURE_IMAGE_MAP,
   SEAT_TAB_ICON_SRC,
   UPGRADE_CATEGORIES,
+  WHEEL_IMAGE_MAP,
   WHEEL_TAB_ICON_SRC,
   type TabType,
   type UpgradeTabType,
@@ -109,8 +110,8 @@ const SkewedOptionCard: React.FC<SkewedOptionCardProps> = ({
           <img
             src={imageSrc}
             alt={name}
-            className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
-            style={{ transform: 'skewX(20deg) scale(0.92)' }}
+            className="w-full h-full object-cover transition-transform duration-300"
+            style={{ transform: 'skewX(20deg) scale(1.26)' }}
           />
         )}
       </div>
@@ -377,52 +378,26 @@ export const TabOptionsRenderer: React.FC<TabOptionsRendererProps> = ({
         <>
           {wheelOptions.map((wh) => {
             const isSelected = selectedWheel.id === wh.id;
+            const wheelImg = WHEEL_IMAGE_MAP[wh.id] || WHEEL_TAB_ICON_SRC;
+            const lowerName = wh.name.toLowerCase();
+            const tag = lowerName.includes('gladiator')
+              ? 'GLADIATOR'
+              : lowerName.includes('x comp')
+                ? 'X COMP'
+                : brandName.toUpperCase();
+
             return (
-              <div
+              <SkewedOptionCard
                 key={wh.id}
-                data-item-id={wh.id}
-                data-selected={isSelected ? 'true' : 'false'}
-                className={`relative flex flex-col items-center shrink-0 origin-center transition-[transform,opacity] duration-200 ease-out will-change-transform ${
-                  isSelected ? 'z-30 scale-105' : 'z-10'
-                }`}
-              >
-                <button
-                  type="button"
-                  onClick={() => onSelectWheel(wh)}
-                  aria-label={`Select ${wh.name}`}
-                  className={`w-[52px] h-[52px] sm:w-[74px] sm:h-[74px] cursor-pointer transition-[border-color,box-shadow,ring-color] duration-150 relative bg-[#181a1f] flex items-center justify-center overflow-hidden ${isSelected
-                    ? 'border-[1px] border-[#fff] ring-2 ring-[#D1453E] ring-offset-2 ring-offset-[#1B1D20] shadow-[0_0_14px_rgba(209,69,62,0.6)]'
-                    : 'border-[1px] border-[#fff]/40 hover:border-white/80'
-                    }`}
-                >
-                  <div
-                    className="w-7 h-7 sm:w-10 sm:h-10 rounded-full border border-white/30 flex items-center justify-center shadow-inner"
-                    style={{ backgroundColor: wh.swatchHex }}
-                  >
-                    <img
-                      src={WHEEL_TAB_ICON_SRC}
-                      alt=""
-                      className="w-4 h-4 sm:w-6 sm:h-6 object-contain filter invert opacity-90"
-                    />
-                  </div>
-                  <span className="absolute top-1 left-1 text-[8px] sm:text-[9px] font-bold px-1 rounded-xs bg-black/85 text-white/90 leading-tight">
-                    {wh.size}
-                  </span>
-                  {wh.price > 0 && (
-                    <span className="absolute bottom-1 right-1 text-[8px] sm:text-[9px] font-bold px-1 rounded-xs bg-black/85 text-[#D1453E] leading-tight">
-                      +${wh.price}
-                    </span>
-                  )}
-                </button>
-                <div
-                  className={`absolute -bottom-7 left-1/2 -translate-x-1/2 z-30 pointer-events-none whitespace-nowrap text-center transition-opacity duration-200 ${isSelected ? 'opacity-100' : 'opacity-0 select-none'
-                    }`}
-                >
-                  <span className="text-white text-xs sm:text-[11px] tracking-wide drop-shadow-[0_2px_4px_rgba(0,0,0,0.9)]">
-                    {wh.name} {wh.price > 0 ? `(+${wh.price})` : '(Included)'}
-                  </span>
-                </div>
-              </div>
+                id={wh.id}
+                tag={tag}
+                name={wh.name}
+                priceLabel={wh.price > 0 ? `$${wh.price.toFixed(2)}` : 'Included'}
+                imageSrc={wheelImg}
+                isSelected={isSelected}
+                imageContain={wh.id !== 'standard'}
+                onClick={() => onSelectWheel(wh)}
+              />
             );
           })}
         </>

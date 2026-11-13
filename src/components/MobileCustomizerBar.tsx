@@ -3,6 +3,7 @@ import { ArrowLeft, ArrowRight, Check } from 'lucide-react';
 import { useDraggableScroll } from '../utils/useDraggableScroll';
 import {
   UPGRADE_CATEGORIES,
+  WHEEL_IMAGE_MAP,
   type TabType,
   type UpgradeTabType,
 } from '../data/customizerConfig';
@@ -71,6 +72,98 @@ export interface MobileCustomizerBarProps {
 const CHAMFER_CLIP_PATH =
   'polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px)';
 
+interface MobileSkewedOptionCardProps {
+  id: string;
+  tag: string;
+  name: string;
+  priceLabel: string;
+  imageSrc: string;
+  isSelected: boolean;
+  imageContain?: boolean;
+  onClick: () => void;
+}
+
+const MobileSkewedOptionCard: React.FC<MobileSkewedOptionCardProps> = ({
+  id,
+  tag,
+  name,
+  priceLabel,
+  imageSrc,
+  isSelected,
+  imageContain = false,
+  onClick,
+}) => (
+  <div
+    data-active={isSelected ? 'true' : 'false'}
+    data-item-id={id}
+    onClick={onClick}
+    className={`relative top-1 shrink-0 cursor-pointer select-none transition-all duration-300 ${
+      isSelected ? 'z-20' : 'z-10'
+    }`}
+  >
+    <div
+      className={`relative h-[78px] w-[235px] sm:w-[255px] flex overflow-visible rounded-[2px] transition-all duration-300 ${
+        isSelected
+          ? 'border border-[#B8312A] bg-gradient-to-r from-[#D2453E] via-[#D84B44] to-[#B8312A]'
+          : 'border border-[#444754] bg-gradient-to-r from-[#202227] via-[#272930] to-[#1E2024]'
+      }`}
+      style={{ transform: 'skewX(-20deg)' }}
+    >
+      <div
+        className={`w-[44%] relative -top-2 -left-2 h-[calc(85%+14px)] z-20 flex items-center justify-center border-r transition-all duration-300 overflow-hidden ${
+          isSelected ? 'bg-[#E2E4E9] border-r-[#26282E]' : 'bg-[#D5D7DC] border-r-[#383A43]'
+        }`}
+      >
+        {imageContain ? (
+          <div className="w-full h-full flex items-center justify-center p-1 overflow-hidden">
+            <img
+              src={imageSrc}
+              alt={name}
+              className="w-full h-full object-contain mix-blend-multiply transition-transform duration-300"
+              style={{ transform: 'skewX(20deg) scale(0.92)' }}
+            />
+          </div>
+        ) : (
+          <img
+            src={imageSrc}
+            alt={name}
+            className="w-full h-full object-cover transition-transform duration-300"
+            style={{ transform: 'skewX(20deg) scale(1.26)' }}
+          />
+        )}
+      </div>
+
+      <div
+        className="w-[56%] h-full flex flex-col justify-between py-2 px-2 transition-colors duration-300 bg-transparent"
+        style={{ transform: 'skewX(-1deg)' }}
+      >
+        <div className="flex flex-col justify-between gap-1 h-full w-full">
+          <span
+            className="text-[9px] uppercase font-['Kdam_Thmor_Pro'] tracking-widest leading-none text-white"
+            style={{ transform: 'skewX(11deg)' }}
+          >
+            {tag}
+          </span>
+          <span
+            style={{ transform: 'skewX(11deg)' }}
+            className="text-[11px] sm:text-[12px] font-['Kdam_Thmor_Pro'] text-white leading-tight line-clamp-2"
+          >
+            {name}
+          </span>
+          <div
+            className="flex items-center justify-between mt-auto pt-1"
+            style={{ transform: 'skewX(11deg)' }}
+          >
+            <span className="text-[12px] sm:text-[13px] font-['Kdam_Thmor_Pro'] text-white leading-none">
+              {priceLabel}
+            </span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+);
+
 export const MobileCustomizerBar: React.FC<MobileCustomizerBarProps> = ({
   showDetailDrawer,
   isDetailDrawerVisible,
@@ -116,11 +209,7 @@ export const MobileCustomizerBar: React.FC<MobileCustomizerBarProps> = ({
 
   if (!showDetailDrawer) return null;
 
-  const enabledTabs = tabsList.filter(
-    (t) =>
-      !t.disabled &&
-      (t.id === 'cartColor' || t.id === 'enclosure' || t.id === 'enclosureColors')
-  );
+  const enabledTabs = tabsList.filter((t) => !t.disabled);
   const currentTabIndex = enabledTabs.findIndex(
     (t) => t.id === (activeTab === 'color' ? 'cartColor' : activeTab)
   );
@@ -200,71 +289,22 @@ export const MobileCustomizerBar: React.FC<MobileCustomizerBarProps> = ({
             >
               {enclosureOptions.map((enc) => {
                 const isSelected = selectedEnclosure !== null && selectedEnclosure.id === enc.id;
+                const imageSrc =
+                  enclosureImageMap[enc.imageKey || ''] ||
+                  enclosureImageMap[enc.id] ||
+                  defaultEnclosureImg;
                 return (
-                  <div
+                  <MobileSkewedOptionCard
                     key={enc.id}
-                    data-active={isSelected ? 'true' : 'false'}
-                    data-item-id={enc.id}
+                    id={enc.id}
+                    tag={enc.brandTag || brandName.toUpperCase()}
+                    name={enc.name}
+                    priceLabel={`$${enc.price.toFixed(2)}`}
+                    imageSrc={imageSrc}
+                    isSelected={isSelected}
+                    imageContain={true}
                     onClick={() => onSelectMobileEnclosure(enc, isSelected)}
-                    className={`relative top-1 shrink-0 cursor-pointer select-none transition-all duration-300 ${
-                      isSelected ? 'z-20' : 'z-10'
-                    }`}
-                  >
-                    <div
-                      className={`relative h-[78px] w-[235px] sm:w-[255px] flex overflow-visible rounded-[2px] transition-all duration-300 ${
-                        isSelected
-                          ? 'border border-[#B8312A] bg-gradient-to-r from-[#D2453E] via-[#D84B44] to-[#B8312A]'
-                          : 'border border-[#444754] bg-gradient-to-r from-[#202227] via-[#272930] to-[#1E2024]'
-                      }`}
-                      style={{ transform: 'skewX(-20deg)' }}
-                    >
-                      <div
-                        className={`w-[44%] relative -top-2 -left-2 h-[calc(85%+14px)] z-20 flex items-center justify-center border-r transition-all duration-300 overflow-hidden ${
-                          isSelected ? 'bg-[#E2E4E9] border-r-[#26282E]' : 'bg-[#D5D7DC] border-r-[#383A43]'
-                        }`}
-                      >
-                        <div className="w-full h-full flex items-center justify-center p-1 overflow-hidden">
-                          <img
-                            src={
-                              enclosureImageMap[enc.imageKey || ''] ||
-                              enclosureImageMap[enc.id] ||
-                              defaultEnclosureImg
-                            }
-                            alt={enc.name}
-                            className="w-full h-full object-contain mix-blend-multiply transition-transform duration-300"
-                            style={{ transform: 'skewX(20deg) scale(0.92)' }}
-                          />
-                        </div>
-                      </div>
-
-                      <div
-                        className="w-[56%] h-full flex flex-col justify-between py-2 px-2 transition-colors duration-300 bg-transparent"
-                        style={{ transform: 'skewX(-1deg)' }}
-                      >
-                        <div className="flex flex-col justify-between gap-1 h-full w-full">
-                          <div className="flex items-center justify-between" style={{ transform: 'skewX(11deg)' }}>
-                            <span className="text-[9px] uppercase font-['Kdam_Thmor_Pro'] tracking-widest leading-none text-white">
-                              {enc.brandTag || brandName.toUpperCase()}
-                            </span>
-                          </div>
-                          <span
-                            style={{ transform: 'skewX(11deg)' }}
-                            className="text-[11px] sm:text-[12px] font-['Kdam_Thmor_Pro'] text-white leading-tight line-clamp-2"
-                          >
-                            {enc.name}
-                          </span>
-                          <div
-                            className="flex items-center justify-between mt-auto pt-1"
-                            style={{ transform: 'skewX(11deg)' }}
-                          >
-                            <span className="text-[13px] sm:text-[14px] font-['Kdam_Thmor_Pro'] text-white leading-none">
-                              ${enc.price.toFixed(2)}
-                            </span>
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
+                  />
                 );
               })}
             </div>
@@ -419,33 +459,31 @@ export const MobileCustomizerBar: React.FC<MobileCustomizerBarProps> = ({
           <div className="flex flex-col justify-center flex-1 w-full min-w-0 h-full overflow-hidden">
             <div
               ref={mobileSliderRef}
-              className="w-full flex items-center gap-2.5 sm:gap-3 flex-1 overflow-x-auto overflow-y-hidden touch-pan-x no-scrollbar py-1 px-3.5 justify-start"
+              className="w-full flex items-center gap-4 sm:gap-5 flex-1 overflow-x-auto overflow-y-hidden touch-pan-x no-scrollbar py-1 px-5 justify-start"
             >
               {wheelOptions.map((wh) => {
                 const isSelected = selectedWheel.id === wh.id;
+                const wheelImg = WHEEL_IMAGE_MAP[wh.id] || wheelTabIconSrc;
+                const lowerName = wh.name.toLowerCase();
+                const tag = lowerName.includes('gladiator')
+                  ? 'GLADIATOR'
+                  : lowerName.includes('x comp')
+                    ? 'X COMP'
+                    : brandName.toUpperCase();
                 return (
-                  <button
+                  <MobileSkewedOptionCard
                     key={wh.id}
-                    data-active={isSelected ? 'true' : 'false'}
-                    type="button"
+                    id={wh.id}
+                    tag={tag}
+                    name={wh.name}
+                    priceLabel={wh.price > 0 ? `$${wh.price.toFixed(2)}` : 'Included'}
+                    imageSrc={wheelImg}
+                    isSelected={isSelected}
+                    imageContain={wh.id !== 'standard'}
                     onClick={() => onSelectMobileWheel(wh)}
-                    className={`relative shrink-0 cursor-pointer flex items-center justify-center transition-all duration-200 ${
-                      isSelected
-                        ? 'w-12 h-12 sm:w-14 sm:h-14 border-2 border-[#D2453E] ring-2 ring-[#D2453E]/50 ring-offset-2 ring-offset-[#1B1D20] shadow-[0_0_12px_rgba(209,69,62,0.5)] z-10 scale-105'
-                        : 'w-11 h-11 sm:w-12 sm:h-12 border border-[#444751] hover:border-white/70 opacity-80'
-                    }`}
-                    style={{ backgroundColor: wh.swatchHex }}
-                  >
-                    <img src={wheelTabIconSrc} alt="" className="w-5 h-5 object-contain filter invert opacity-90" />
-                  </button>
+                  />
                 );
               })}
-            </div>
-            <div className="w-full text-center mt-1">
-              <span className="text-white text-xs sm:text-sm font-semibold tracking-wide drop-shadow-[0_1px_2px_rgba(0,0,0,0.8)]">
-                {selectedWheel.displayName || selectedWheel.name}{' '}
-                {selectedWheel.price > 0 ? `(+$${selectedWheel.price})` : ''}
-              </span>
             </div>
           </div>
         );
@@ -510,70 +548,18 @@ export const MobileCustomizerBar: React.FC<MobileCustomizerBarProps> = ({
               ref={mobileSliderRef}
               className="w-full flex items-center gap-4 sm:gap-5 flex-1 overflow-x-auto overflow-y-hidden touch-pan-x no-scrollbar py-1 px-5 justify-start"
             >
-              {categoryConfig.items.map((item) => {
-                const isSelected = selectedId === item.id;
-                return (
-                  <div
-                    key={item.id}
-                    data-active={isSelected ? 'true' : 'false'}
-                    data-item-id={item.id}
-                    onClick={() => onSelectUpgrade?.(activeTab, item.id)}
-                    className={`relative top-1 shrink-0 cursor-pointer select-none transition-all duration-300 ${
-                      isSelected ? 'z-20' : 'z-10'
-                    }`}
-                  >
-                    <div
-                      className={`relative h-[78px] w-[235px] sm:w-[255px] flex overflow-visible rounded-[2px] transition-all duration-300 ${
-                        isSelected
-                          ? 'border border-[#B8312A] bg-gradient-to-r from-[#D2453E] via-[#D84B44] to-[#B8312A]'
-                          : 'border border-[#444754] bg-gradient-to-r from-[#202227] via-[#272930] to-[#1E2024]'
-                      }`}
-                      style={{ transform: 'skewX(-20deg)' }}
-                    >
-                      <div
-                        className={`w-[44%] relative -top-2 -left-2 h-[calc(85%+14px)] z-20 flex items-center justify-center border-r transition-all duration-300 overflow-hidden ${
-                          isSelected ? 'bg-[#E2E4E9] border-r-[#26282E]' : 'bg-[#D5D7DC] border-r-[#383A43]'
-                        }`}
-                      >
-                        <img
-                          src={item.image}
-                          alt={item.name}
-                          className="w-full h-full object-cover transition-transform duration-300"
-                          style={{ transform: 'skewX(20deg) scale(0.92)' }}
-                        />
-                      </div>
-
-                      <div
-                        className="w-[56%] h-full flex flex-col justify-between py-2 px-2 transition-colors duration-300 bg-transparent"
-                        style={{ transform: 'skewX(-1deg)' }}
-                      >
-                        <div className="flex flex-col justify-between gap-1 h-full w-full">
-                          <span
-                            className="text-[9px] uppercase font-['Kdam_Thmor_Pro'] tracking-widest leading-none text-white"
-                            style={{ transform: 'skewX(11deg)' }}
-                          >
-                            {item.tag}
-                          </span>
-                          <span
-                            style={{ transform: 'skewX(11deg)' }}
-                            className="text-[11px] sm:text-[12px] font-['Kdam_Thmor_Pro'] text-white leading-tight line-clamp-2"
-                          >
-                            {item.name}
-                          </span>
-                          <div
-                            className="flex items-center justify-between mt-auto pt-1"
-                            style={{ transform: 'skewX(11deg)' }}
-                          >
-                            <span className="text-[12px] sm:text-[13px] font-['Kdam_Thmor_Pro'] text-white leading-none">
-                              {item.price > 0 ? `+$${item.price.toFixed(2)}` : 'Included'}
-                            </span>
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                );
-              })}
+              {categoryConfig.items.map((item) => (
+                <MobileSkewedOptionCard
+                  key={item.id}
+                  id={item.id}
+                  tag={item.tag}
+                  name={item.name}
+                  priceLabel={item.price > 0 ? `+$${item.price.toFixed(2)}` : 'Included'}
+                  imageSrc={item.image}
+                  isSelected={selectedId === item.id}
+                  onClick={() => onSelectUpgrade?.(activeTab, item.id)}
+                />
+              ))}
             </div>
           </div>
         );

@@ -30,6 +30,7 @@ import {
   SEAT_TAB_ICON_SRC,
   TABS_LIST,
   UPGRADE_CATEGORIES,
+  WHEEL_IMAGE_MAP,
   WHEEL_TAB_ICON_SRC,
   type TabType,
   type UpgradeTabType,
@@ -833,6 +834,10 @@ export const CustomizerPage: React.FC<CustomizerPageProps> = ({
   }, [activeTab, brand.id]);
 
   const emitEnclosureWithActiveColor = (enc: EnclosureOption) => {
+    // 1. Always send the base ("sada wala") enclosure message so Unreal Engine unhides/toggles the mesh
+    sendEnclosureMessage(enc.id, enc.name, brand.name);
+
+    // 2. If an enclosure color/pattern has been selected, also send the colored ("color wala") variant message
     if (hasSelectedEnclosureColorRef.current && activeTargetIdsRef.current.enclosureColor) {
       sendEnclosureColorMessage(
         activeTargetIdsRef.current.enclosureColor,
@@ -841,8 +846,6 @@ export const CustomizerPage: React.FC<CustomizerPageProps> = ({
         enc.id,
         brand.name
       );
-    } else {
-      sendEnclosureMessage(enc.id, enc.name);
     }
   };
 
@@ -908,11 +911,7 @@ export const CustomizerPage: React.FC<CustomizerPageProps> = ({
   };
 
   const handlePrevTab = () => {
-    const enabledTabs = TABS_LIST.filter(
-      (t) =>
-        !t.disabled &&
-        (t.id === 'cartColor' || t.id === 'enclosure' || t.id === 'enclosureColors')
-    );
+    const enabledTabs = TABS_LIST.filter((t) => !t.disabled);
     const normalizedActive = activeTab === 'color' ? 'cartColor' : activeTab;
     const currentIndex = enabledTabs.findIndex((t) => t.id === normalizedActive);
     if (currentIndex > 0) {
@@ -921,11 +920,7 @@ export const CustomizerPage: React.FC<CustomizerPageProps> = ({
   };
 
   const handleNextTab = () => {
-    const enabledTabs = TABS_LIST.filter(
-      (t) =>
-        !t.disabled &&
-        (t.id === 'cartColor' || t.id === 'enclosure' || t.id === 'enclosureColors')
-    );
+    const enabledTabs = TABS_LIST.filter((t) => !t.disabled);
     const normalizedActive = activeTab === 'color' ? 'cartColor' : activeTab;
     const currentIndex = enabledTabs.findIndex((t) => t.id === normalizedActive);
     if (currentIndex >= 0 && currentIndex < enabledTabs.length - 1) {
@@ -989,7 +984,7 @@ export const CustomizerPage: React.FC<CustomizerPageProps> = ({
       const prev = colorOptions[prevTrackIdx];
       activeTargetIdsRef.current.color = prev.id;
       setSelectedColor(prev);
-      sendColorMessage(prev.id, 'metallic', prev.name);
+      sendColorMessage(prev.id, 'metallic', prev.name, brand.name);
       centerColorTrackIndex(prevTrackIdx, false);
     } else if (activeTab === 'enclosureColors') {
       const N = enclosureColorOptions.length;
@@ -1013,7 +1008,7 @@ export const CustomizerPage: React.FC<CustomizerPageProps> = ({
       const prev = seatOptions[prevIdx];
       activeTargetIdsRef.current.seats = prev.id;
       setSelectedSeats(prev);
-      sendInteriorMessage(prev.id, prev.name);
+      sendInteriorMessage(prev.id, prev.name, brand.name);
       centerSelectedOption(prev.id);
     } else if (activeTab === 'wheels') {
       const currentId = activeTargetIdsRef.current.wheels;
@@ -1022,7 +1017,7 @@ export const CustomizerPage: React.FC<CustomizerPageProps> = ({
       const prev = wheelOptions[prevIdx];
       activeTargetIdsRef.current.wheels = prev.id;
       setSelectedWheel(prev);
-      sendRimMessage(prev.id, prev.name);
+      sendRimMessage(prev.id, prev.name, brand.name);
       centerSelectedOption(prev.id);
     } else if (activeTab === 'accessories') {
       const currentId = activeTargetIdsRef.current.accessories;
@@ -1063,7 +1058,7 @@ export const CustomizerPage: React.FC<CustomizerPageProps> = ({
       const next = colorOptions[nextTrackIdx];
       activeTargetIdsRef.current.color = next.id;
       setSelectedColor(next);
-      sendColorMessage(next.id, 'metallic', next.name);
+      sendColorMessage(next.id, 'metallic', next.name, brand.name);
       centerColorTrackIndex(nextTrackIdx, false);
     } else if (activeTab === 'enclosureColors') {
       const N = enclosureColorOptions.length;
@@ -1087,7 +1082,7 @@ export const CustomizerPage: React.FC<CustomizerPageProps> = ({
       const next = seatOptions[nextIdx];
       activeTargetIdsRef.current.seats = next.id;
       setSelectedSeats(next);
-      sendInteriorMessage(next.id, next.name);
+      sendInteriorMessage(next.id, next.name, brand.name);
       centerSelectedOption(next.id);
     } else if (activeTab === 'wheels') {
       const currentId = activeTargetIdsRef.current.wheels;
@@ -1096,7 +1091,7 @@ export const CustomizerPage: React.FC<CustomizerPageProps> = ({
       const next = wheelOptions[nextIdx];
       activeTargetIdsRef.current.wheels = next.id;
       setSelectedWheel(next);
-      sendRimMessage(next.id, next.name);
+      sendRimMessage(next.id, next.name, brand.name);
       centerSelectedOption(next.id);
     } else if (activeTab === 'accessories') {
       const currentId = activeTargetIdsRef.current.accessories;
@@ -1131,7 +1126,7 @@ export const CustomizerPage: React.FC<CustomizerPageProps> = ({
     setColorTrackIndex(trackIndex);
     activeTargetIdsRef.current.color = color.id;
     setSelectedColor(color);
-    sendColorMessage(color.id, 'metallic', color.name);
+    sendColorMessage(color.id, 'metallic', color.name, brand.name);
     centerColorTrackIndex(trackIndex, false);
   };
 
@@ -1277,7 +1272,7 @@ export const CustomizerPage: React.FC<CustomizerPageProps> = ({
       onRemove: () => {
         setSelectedSeats(seatOptions[0]);
         activeTargetIdsRef.current.seats = seatOptions[0].id;
-        sendInteriorMessage(seatOptions[0].id, seatOptions[0].name);
+        sendInteriorMessage(seatOptions[0].id, seatOptions[0].name, brand.name);
       },
     });
   }
@@ -1290,12 +1285,12 @@ export const CustomizerPage: React.FC<CustomizerPageProps> = ({
       value:
         selectedWheel.displayName ||
         (selectedWheel.name.includes('Alloy') ? 'Alloy Wheels' : selectedWheel.name),
-      image: PREVIEW_IMAGE_MAP.wheelAndTires,
+      image: WHEEL_IMAGE_MAP[selectedWheel.id] || PREVIEW_IMAGE_MAP.wheelAndTires,
       priceLabel: selectedWheel.price > 0 ? `+$${selectedWheel.price.toFixed(2)}` : undefined,
       onRemove: () => {
         setSelectedWheel(wheelOptions[0]);
         activeTargetIdsRef.current.wheels = wheelOptions[0].id;
-        sendRimMessage(wheelOptions[0].id, wheelOptions[0].name);
+        sendRimMessage(wheelOptions[0].id, wheelOptions[0].name, brand.name);
       },
     });
   }
@@ -1401,7 +1396,7 @@ export const CustomizerPage: React.FC<CustomizerPageProps> = ({
           onSelectSeat={(seat) => {
             activeTargetIdsRef.current.seats = seat.id;
             setSelectedSeats(seat);
-            sendInteriorMessage(seat.id, seat.name);
+            sendInteriorMessage(seat.id, seat.name, brand.name);
             centerSelectedOption(seat.id);
           }}
           wheelOptions={wheelOptions}
@@ -1409,7 +1404,7 @@ export const CustomizerPage: React.FC<CustomizerPageProps> = ({
           onSelectWheel={(wh) => {
             activeTargetIdsRef.current.wheels = wh.id;
             setSelectedWheel(wh);
-            sendRimMessage(wh.id, wh.name);
+            sendRimMessage(wh.id, wh.name, brand.name);
             centerSelectedOption(wh.id);
           }}
           selectedAccessories={selectedAccessories}
@@ -1468,7 +1463,7 @@ export const CustomizerPage: React.FC<CustomizerPageProps> = ({
           onSelectMobileSeat={(seat) => {
             activeTargetIdsRef.current.seats = seat.id;
             setSelectedSeats(seat);
-            sendInteriorMessage(seat.id, seat.name);
+            sendInteriorMessage(seat.id, seat.name, brand.name);
           }}
           seatTabIconSrc={SEAT_TAB_ICON_SRC}
           wheelOptions={wheelOptions}
@@ -1476,7 +1471,7 @@ export const CustomizerPage: React.FC<CustomizerPageProps> = ({
           onSelectMobileWheel={(wh) => {
             activeTargetIdsRef.current.wheels = wh.id;
             setSelectedWheel(wh);
-            sendRimMessage(wh.id, wh.name);
+            sendRimMessage(wh.id, wh.name, brand.name);
           }}
           wheelTabIconSrc={WHEEL_TAB_ICON_SRC}
           accessoryOptions={ACCESSORY_OPTIONS}

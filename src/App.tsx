@@ -42,8 +42,8 @@ function App() {
     if (modelParam.includes('yamaha')) return 'Yamaha';
     if (modelParam.includes('ezgo') || modelParam.includes('e-z-go')) return 'EZGO';
     if (modelParam.includes('club')) return 'Club Car';
-    if (modelParam.includes('evolution')) return 'Evolution';
-    if (modelParam.includes('icon')) return 'Icon';
+    if (modelParam.includes('carryall')) return 'Carryall';
+    if (modelParam.includes('umax')) return 'Umax';
     return '';
   }, [location.pathname]);
 

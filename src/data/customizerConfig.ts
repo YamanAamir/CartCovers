@@ -28,6 +28,10 @@ import cartColorsPreviewImg from '../assets/Cart_Colors.jpg';
 import enclosuresPreviewImg from '../assets/Enclosures.jpg';
 import enclosureColorsPreviewImg from '../assets/Enclosure_Colors.jpg';
 import wheelAndTiresImg from '../assets/wheel_and_tires.webp';
+import xCompXtImg from '../assets/x_comp_xt.png';
+import xCompAtImg from '../assets/x_comp_at.png';
+import xCompHtImg from '../assets/x_comp_ht.png';
+import gladiatorApImg from '../assets/gladiator_ap.png';
 import seatsImg from '../assets/Seats.webp';
 import audioImg from '../assets/Audio.webp';
 import lithiumBatteriesImg from '../assets/lithium_batteries.webp';
@@ -138,10 +142,19 @@ export const DEFAULT_ENCLOSURE_IMG = cartEnclosureImg;
 export const SEAT_TAB_ICON_SRC = tab03Img;
 export const WHEEL_TAB_ICON_SRC = tab04Img;
 
+export const WHEEL_IMAGE_MAP: Record<string, string> = {
+  standard: wheelAndTiresImg,
+  'x-comp-xt': xCompXtImg,
+  'x-comp-at': xCompAtImg,
+  'x-comp-ht': xCompHtImg,
+  'gladiator-ap': gladiatorApImg,
+};
+
 export const ENABLED_TAB_IDS: ReadonlySet<TabType> = new Set<TabType>([
   'cartColor',
   'enclosure',
   'enclosureColors',
+  'wheels',
 ]);
 
 export const TABS_LIST: TabConfigItem[] = customizerOptionsJson.tabs.map((tab) => {

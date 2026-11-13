@@ -203,36 +203,49 @@
   ],
   "wheels": [
     {
-      "id": "machined-black",
-      "name": "Gloss Black Machined Alloy",
-      "displayName": "Alloy Wheels",
+      "id": "standard",
+      "name": "Standard Wheels",
+      "displayName": "Standard Wheels",
+      "wheelName": "Standard",
       "size": "14\"",
       "price": 0,
       "swatchHex": "#1A1A1A"
     },
     {
-      "id": "all-terrain",
-      "name": "Gunmetal All-Terrain Off-Road",
-      "displayName": "All-Terrain Wheels",
-      "size": "12\"",
-      "price": 180,
+      "id": "x-comp-xt",
+      "name": "X Comp Golf X/T Golf Cart Tires",
+      "displayName": "X Comp Golf X/T",
+      "wheelName": "XComp_XT",
+      "size": "14\"",
+      "price": 70,
+      "swatchHex": "#2D3035"
+    },
+    {
+      "id": "x-comp-at",
+      "name": "X Comp Golf A/T Golf Cart Tires",
+      "displayName": "X Comp Golf A/T",
+      "wheelName": "XComp_AT",
+      "size": "14\"",
+      "price": 85,
+      "swatchHex": "#3A3D42"
+    },
+    {
+      "id": "x-comp-ht",
+      "name": "X Comp Golf H/T Golf Cart Tires",
+      "displayName": "X Comp Golf H/T",
+      "wheelName": "XComp_HT",
+      "size": "14\"",
+      "price": 77,
       "swatchHex": "#4A4D52"
     },
     {
-      "id": "bronze-beadlock",
-      "name": "Matte Bronze Trail Beadlock",
-      "displayName": "Trail Beadlock",
+      "id": "gladiator-ap",
+      "name": "Gladiator Golf A/P Golf Cart Tires",
+      "displayName": "Gladiator Golf A/P",
+      "wheelName": "Gladiator_AP",
       "size": "14\"",
-      "price": 290,
-      "swatchHex": "#826543"
-    },
-    {
-      "id": "chrome-custom",
-      "name": "Polished Mirror Chrome",
-      "displayName": "Mirror Chrome",
-      "size": "12\"",
-      "price": 220,
-      "swatchHex": "#D8DCE2"
+      "price": 58,
+      "swatchHex": "#23262A"
     }
   ],
   "accessories": [
@@ -272,7 +285,7 @@
     "enclosureId": null,
     "enclosureColorId": "_Beige",
     "seatId": "camel-tan",
-    "wheelId": "machined-black",
+    "wheelId": "standard",
     "accessoryIds": ["rear-seat"],
     "environment": "studio"
   }

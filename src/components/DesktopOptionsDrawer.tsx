@@ -70,18 +70,13 @@ export const DesktopOptionsDrawer: React.FC<DesktopOptionsDrawerProps> = ({
     activeTab === 'color' ||
     activeTab === 'enclosureColors' ||
     activeTab === 'seats' ||
-    activeTab === 'wheels' ||
     activeTab === 'accessories';
 
   const panelTitle =
     TAB_PANEL_TITLES[activeTab] ||
     (activeTab === 'color' ? 'Body color' : 'Customize');
 
-  const enabledTabs = tabsList.filter(
-    (t) =>
-      !t.disabled &&
-      (t.id === 'cartColor' || t.id === 'enclosure' || t.id === 'enclosureColors')
-  );
+  const enabledTabs = tabsList.filter((t) => !t.disabled);
   const currentTabIndex = enabledTabs.findIndex(
     (t) => t.id === (activeTab === 'color' ? 'cartColor' : activeTab)
   );

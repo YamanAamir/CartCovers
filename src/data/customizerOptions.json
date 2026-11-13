@@ -30,7 +30,7 @@
       "panelTitle": "Wheel Package",
       "iconKey": "tabWheels",
       "previewKey": "wheelAndTires",
-      "disabled": true
+      "disabled": false
     },
     {
       "id": "seats",
