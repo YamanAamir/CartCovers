@@ -63,6 +63,13 @@ let activeSubTimers: ReturnType<typeof setTimeout>[] = [];
 let lastScheduledCart: string | null = null;
 let lastDeviceSent: 'Desktop' | 'Mobile' | null = null;
 let resizeDebounceTimer: ReturnType<typeof setTimeout> | null = null;
+const activeXRimsByCart: Record<string, boolean> = {};
+
+/** Resets XRims/Rims group tracking back to standard wheels for the specified cart. */
+export function resetRimGroupState(cartName?: string | null): void {
+  if (!cartName) return;
+  activeXRimsByCart[resolveCartPrefix(cartName)] = false;
+}
 
 export function getDeviceType(deviceOverride?: 'Desktop' | 'Mobile'): 'Desktop' | 'Mobile' {
   if (deviceOverride) return deviceOverride;
@@ -105,6 +112,7 @@ export function sendStartupSequence(
     return () => { };
   }
   lastScheduledCart = cartName;
+  activeXRimsByCart[resolveCartPrefix(cartName)] = false;
 
   // Clear any previous brand timers if brand actually changed
   if (activeStartupTimer) {
@@ -235,6 +243,23 @@ export function sendRimMessage(rimId: string, _rimName?: string, cartName?: stri
     ''
   );
   const mappedWheel = WHEEL_NAME_MAP[strippedWheelId.toLowerCase()] || strippedWheelId;
+  const isStandard = mappedWheel === 'Standard';
+  const wasXRimsActive = Boolean(activeXRimsByCart[cartPrefix]);
+
+  // Only emit Rims/XRims on group transitions so XRims isn't toggled repeatedly across the 4 X-wheels
+  if (isStandard) {
+    if (wasXRimsActive) {
+      activeXRimsByCart[cartPrefix] = false;
+      emitUIInteraction({ cart: `${cartPrefix}_Rims` });
+    }
+    emitUIInteraction({ cart: `${cartPrefix}_Standard` });
+    return;
+  }
+
+  if (!wasXRimsActive) {
+    activeXRimsByCart[cartPrefix] = true;
+    emitUIInteraction({ cart: `${cartPrefix}_XRims` });
+  }
   emitUIInteraction({ cart: `${cartPrefix}_${mappedWheel}` });
 }
 

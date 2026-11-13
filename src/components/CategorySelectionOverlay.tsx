@@ -222,7 +222,7 @@ export const CategorySelectionOverlay: React.FC<CategorySelectionOverlayProps> =
           >
             {/* Modal Dialog Card with Chamfered Corners */}
             <div
-              className="relative w-full max-w-[360px] sm:max-w-[400px] bg-[#18191c] border border-[#383b42] p-6 sm:p-7 shadow-[0_25px_60px_rgba(0,0,0,0.85)] text-center transition-all animate-in zoom-in-95 duration-200"
+              className="relative w-full max-w-[360px] sm:max-w-[400px] bg-[#36373c] p-6 sm:p-7 shadow-[0_25px_60px_rgba(0,0,0,0.85)] text-center transition-all animate-in zoom-in-95 duration-200"
               style={{
                 clipPath:
                   'polygon(16px 0, 100% 0, 100% calc(100% - 16px), calc(100% - 16px) 100%, 0 100%, 0 16px)',
@@ -240,7 +240,7 @@ export const CategorySelectionOverlay: React.FC<CategorySelectionOverlayProps> =
               </button>
 
               {/* Glowing Minimal Lock Icon */}
-              <div className="w-14 h-14 rounded-full bg-[#22242a] border border-[#D2453E]/50 text-[#D2453E] flex items-center justify-center mx-auto mb-4 shadow-[0_0_24px_rgba(210,69,62,0.3)]">
+              <div className="w-14 h-14 rounded-full bg-[#cb3f41] text-[#fff] flex items-center justify-center mx-auto mb-4 ">
                 <Lock className="w-6 h-6 stroke-[2.2]" />
               </div>
 

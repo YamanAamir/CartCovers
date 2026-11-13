@@ -43,6 +43,7 @@ import {
   sendStartupSequence,
   sendColorMessage,
   sendRimMessage,
+  resetRimGroupState,
   sendInteriorMessage,
   sendEnclosureMessage,
   sendEnclosureColorMessage,
@@ -318,6 +319,7 @@ export const CustomizerPage: React.FC<CustomizerPageProps> = ({
     setSelectedEnclosure(defEnclosure);
     setSelectedSeats(defSeats);
     setSelectedWheel(defWheel);
+    resetRimGroupState(brand.name);
     setSelectedAccessories(config.defaults.accessoryIds);
   }, [brand.id]);
 
