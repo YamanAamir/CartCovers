@@ -1,11 +1,15 @@
 import yamahaData from './yamaha.json';
+import umaxData from './umax.json';
 import ezgoData from './ezgo.json';
 import clubcarData from './clubcar.json';
+import carryallData from './carryall.json';
 import enclosuresData from './enclosures.json';
 
 import clubcarEnclosures from './enclosures/clubcar.json';
+import carryallEnclosures from './enclosures/carryall.json';
 import ezgoEnclosures from './enclosures/ezgo.json';
 import yamahaEnclosures from './enclosures/yamaha.json';
+import umaxEnclosures from './enclosures/umax.json';
 
 // TrueTimber Camo & Pattern WebP Assets for Enclosure Colors
 // import ateraPatternImg from '../assets/TrueTimber_Camo/webp/ATERA_Pattern.webp';
@@ -342,60 +346,13 @@ export interface ModelConfig {
   };
 }
 
-const replaceLeadingCartPrefix = (id: string, cartPrefix: string): string =>
-  id.replace(/^(ClubCar|Yamaha|EZGO|Carryall|Umax)_/i, `${cartPrefix}_`);
-
-const withCartPrefix = (
-  baseConfig: ModelConfig,
-  cartPrefix: string,
-  brandId: string,
-  modelName: string
-): ModelConfig => ({
-  ...baseConfig,
-  brand: {
-    ...baseConfig.brand,
-    id: brandId,
-    name: cartPrefix,
-    modelName,
-  },
-  colors: baseConfig.colors.map((c) => ({
-    ...c,
-    id: replaceLeadingCartPrefix(c.id, cartPrefix),
-  })),
-  enclosures: baseConfig.enclosures.map((enc) => ({
-    ...enc,
-    id: replaceLeadingCartPrefix(enc.id, cartPrefix),
-  })),
-  defaults: {
-    ...baseConfig.defaults,
-    colorId: replaceLeadingCartPrefix(baseConfig.defaults.colorId, cartPrefix),
-    enclosureId: baseConfig.defaults.enclosureId
-      ? replaceLeadingCartPrefix(baseConfig.defaults.enclosureId, cartPrefix)
-      : baseConfig.defaults.enclosureId,
-  },
-});
-
-const carryallConfig = withCartPrefix(
-  clubcarData as ModelConfig,
-  'Carryall',
-  'carryall',
-  'Club Car Carryall'
-);
-
-const umaxConfig = withCartPrefix(
-  yamahaData as ModelConfig,
-  'Umax',
-  'umax',
-  'Yamaha Umax'
-);
-
 export const MODEL_CONFIGS: Record<string, ModelConfig> = {
   yamaha: yamahaData as ModelConfig,
-  umax: umaxConfig,
+  umax: umaxData as ModelConfig,
   ezgo: ezgoData as ModelConfig,
   'club-car': clubcarData as ModelConfig,
   clubcar: clubcarData as ModelConfig,
-  carryall: carryallConfig,
+  carryall: carryallData as ModelConfig,
 };
 
 export function getModelConfig(brandIdOrParam?: string | null): ModelConfig {
@@ -411,12 +368,19 @@ export function getModelConfig(brandIdOrParam?: string | null): ModelConfig {
 export const enclosuresByBrand: Record<string, CartEnclosureConfig[]> = {
   clubcar: clubcarEnclosures as CartEnclosureConfig[],
   'club-car': clubcarEnclosures as CartEnclosureConfig[],
-  carryall: carryallConfig.enclosures,
+  carryall: carryallEnclosures as CartEnclosureConfig[],
   ezgo: ezgoEnclosures as CartEnclosureConfig[],
   yamaha: yamahaEnclosures as CartEnclosureConfig[],
-  umax: umaxConfig.enclosures,
+  umax: umaxEnclosures as CartEnclosureConfig[],
 };
 
-export { enclosuresData, clubcarEnclosures, ezgoEnclosures, yamahaEnclosures };
+export {
+  enclosuresData,
+  clubcarEnclosures,
+  carryallEnclosures,
+  ezgoEnclosures,
+  yamahaEnclosures,
+  umaxEnclosures,
+};
 
-export { yamahaData, ezgoData, clubcarData };
+export { yamahaData, umaxData, ezgoData, clubcarData, carryallData };

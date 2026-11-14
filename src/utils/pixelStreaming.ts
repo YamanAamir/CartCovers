@@ -63,12 +63,12 @@ let activeSubTimers: ReturnType<typeof setTimeout>[] = [];
 let lastScheduledCart: string | null = null;
 let lastDeviceSent: 'Desktop' | 'Mobile' | null = null;
 let resizeDebounceTimer: ReturnType<typeof setTimeout> | null = null;
-const activeXRimsByCart: Record<string, boolean> = {};
+const activeWheelByCart: Record<string, string> = {};
 
-/** Resets XRims/Rims group tracking back to standard wheels for the specified cart. */
+/** Resets wheel and rim group tracking back to default Standard wheel + Rims for the specified cart. */
 export function resetRimGroupState(cartName?: string | null): void {
   if (!cartName) return;
-  activeXRimsByCart[resolveCartPrefix(cartName)] = false;
+  activeWheelByCart[resolveCartPrefix(cartName)] = 'Standard';
 }
 
 export function getDeviceType(deviceOverride?: 'Desktop' | 'Mobile'): 'Desktop' | 'Mobile' {
@@ -112,7 +112,7 @@ export function sendStartupSequence(
     return () => { };
   }
   lastScheduledCart = cartName;
-  activeXRimsByCart[resolveCartPrefix(cartName)] = false;
+  activeWheelByCart[resolveCartPrefix(cartName)] = 'Standard';
 
   // Clear any previous brand timers if brand actually changed
   if (activeStartupTimer) {
@@ -214,53 +214,55 @@ export function sendColorMessage(
   emitUIInteraction({ cart: applyActiveCartPrefix(colorId, cartName) });
 }
 
+const WHEEL_NAME_MAP: Record<string, string> = {
+  standard: 'Standard',
+  'standard-wheel': 'Standard',
+  'standard-wheels': 'Standard',
+  'machined-black': 'Standard',
+  'x-comp-xt': 'XComp_XT',
+  'x_comp_xt': 'XComp_XT',
+  xcomp_xt: 'XComp_XT',
+  'x-comp-at': 'XComp_AT',
+  'x_comp_at': 'XComp_AT',
+  xcomp_at: 'XComp_AT',
+  'x-comp-ht': 'XComp_HT',
+  'x_comp_ht': 'XComp_HT',
+  xcomp_ht: 'XComp_HT',
+  'gladiator-ap': 'Gladiator_AP',
+  'gladiator_ap': 'Gladiator_AP',
+  gladiatorap: 'Gladiator_AP',
+};
+
+const getRimGroup = (wheelName: string): 'Rims' | 'XRims' =>
+  wheelName === 'Standard' ? 'Rims' : 'XRims';
+
 export function sendRimMessage(rimId: string, _rimName?: string, cartName?: string): void {
   const cartPrefix = resolveCartPrefix(cartName ?? lastScheduledCart ?? _rimName);
-
-  // Wheel name mapping per spec: Standard, XComp_XT, XComp_AT, XComp_HT, Gladiator_AP
-  const WHEEL_NAME_MAP: Record<string, string> = {
-    standard: 'Standard',
-    'standard-wheel': 'Standard',
-    'standard-wheels': 'Standard',
-    'machined-black': 'Standard',
-    'x-comp-xt': 'XComp_XT',
-    'x_comp_xt': 'XComp_XT',
-    xcomp_xt: 'XComp_XT',
-    'x-comp-at': 'XComp_AT',
-    'x_comp_at': 'XComp_AT',
-    xcomp_at: 'XComp_AT',
-    'x-comp-ht': 'XComp_HT',
-    'x_comp_ht': 'XComp_HT',
-    xcomp_ht: 'XComp_HT',
-    'gladiator-ap': 'Gladiator_AP',
-    'gladiator_ap': 'Gladiator_AP',
-    gladiatorap: 'Gladiator_AP',
-  };
-
   const cleanWheelId = rimId.trim();
   const strippedWheelId = cleanWheelId.replace(
     /^(ClubCar|Yamaha|EZGO|Carryall|Umax)_/i,
     ''
   );
-  const mappedWheel = WHEEL_NAME_MAP[strippedWheelId.toLowerCase()] || strippedWheelId;
-  const isStandard = mappedWheel === 'Standard';
-  const wasXRimsActive = Boolean(activeXRimsByCart[cartPrefix]);
+  const nextWheel = WHEEL_NAME_MAP[strippedWheelId.toLowerCase()] || strippedWheelId;
+  const prevWheel = activeWheelByCart[cartPrefix] || 'Standard';
 
-  // Only emit Rims/XRims on group transitions so XRims isn't toggled repeatedly across the 4 X-wheels
-  if (isStandard) {
-    if (wasXRimsActive) {
-      activeXRimsByCart[cartPrefix] = false;
-      emitUIInteraction({ cart: `${cartPrefix}_Rims` });
-    }
-    emitUIInteraction({ cart: `${cartPrefix}_Standard` });
+  // Skip re-emitting the same wheel so Unreal toggle visibility does not hide the active tire
+  if (prevWheel === nextWheel) {
     return;
   }
 
-  if (!wasXRimsActive) {
-    activeXRimsByCart[cartPrefix] = true;
-    emitUIInteraction({ cart: `${cartPrefix}_XRims` });
+  const prevRimGroup = getRimGroup(prevWheel);
+  const nextRimGroup = getRimGroup(nextWheel);
+
+  // Unreal toggles both wheel and rim visibility: turn off previous wheel (and old rim group on Rims <-> XRims switches) first
+  emitUIInteraction({ cart: `${cartPrefix}_${prevWheel}` });
+  if (prevRimGroup !== nextRimGroup) {
+    emitUIInteraction({ cart: `${cartPrefix}_${prevRimGroup}` });
+    emitUIInteraction({ cart: `${cartPrefix}_${nextRimGroup}` });
   }
-  emitUIInteraction({ cart: `${cartPrefix}_${mappedWheel}` });
+  emitUIInteraction({ cart: `${cartPrefix}_${nextWheel}` });
+
+  activeWheelByCart[cartPrefix] = nextWheel;
 }
 
 export function sendInteriorMessage(
