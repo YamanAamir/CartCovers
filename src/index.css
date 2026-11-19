@@ -1,36 +1,28 @@
 @import "tailwindcss";
 
-@font-face {
-  font-family: 'Kdam Thmor Pro';
-  src: url('./assets/kdam-thmor-pro/KdamThmorPro-Regular.ttf') format('truetype');
-  font-weight: 400;
-  font-style: normal;
-  font-display: swap;
-}
-
 @theme {
-  --font-sans: 'Kdam Thmor Pro', sans-serif;
-  --font-display: 'Kdam Thmor Pro', sans-serif;
-  --font-body: 'Kdam Thmor Pro', sans-serif;
-  --color-brand-red: #D1453E;
-  --color-brand-red-hover: #b73028;
-  --color-brand-red-active: #a32720;
+  --font-sans: 'Poppins', sans-serif;
+  --font-display: 'Poppins', sans-serif;
+  --font-body: 'Poppins', sans-serif;
+  --color-brand-red: #70AC1F;
+  --color-brand-red-hover: #5e9418;
+  --color-brand-red-active: #4e7c12;
   --color-brand-dark: #111418;
   --color-brand-muted: #4b525d;
   --color-brand-border: #bfbfc5;
 }
 
 :root {
-  --font-sans: 'Kdam Thmor Pro', sans-serif;
-  --font-display: 'Kdam Thmor Pro', sans-serif;
-  --font-body: 'Kdam Thmor Pro', sans-serif;
-  font-family: 'Kdam Thmor Pro', sans-serif;
+  --font-sans: 'Poppins', sans-serif;
+  --font-display: 'Poppins', sans-serif;
+  --font-body: 'Poppins', sans-serif;
+  font-family: 'Poppins', sans-serif;
 }
 
 *,
 *::before,
 *::after {
-  font-family: 'Kdam Thmor Pro', sans-serif;
+  font-family: 'Poppins', sans-serif;
 }
 
 html,
@@ -42,11 +34,12 @@ body,
   margin: 0;
   padding: 0;
   overflow: hidden;
-  font-family: 'Kdam Thmor Pro', sans-serif;
+  font-family: 'Poppins', sans-serif;
   /* Guarantee zero vertical scroll on any page while fitting all mobile viewports */
 }
 
 @supports (height: 100dvh) {
+
   html,
   body,
   #root {
@@ -76,6 +69,24 @@ textarea {
 .no-scrollbar {
   -ms-overflow-style: none;
   scrollbar-width: none;
+}
+
+.thin-scrollbar::-webkit-scrollbar {
+  width: 5px;
+}
+
+.thin-scrollbar::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.thin-scrollbar::-webkit-scrollbar-thumb {
+  background-color: rgba(17, 20, 24, 0.16);
+  border-radius: 9999px;
+}
+
+.thin-scrollbar {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(17, 20, 24, 0.16) transparent;
 }
 
 /* Instantaneous teleportation without transition flash */

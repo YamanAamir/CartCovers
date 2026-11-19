@@ -25,22 +25,22 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onStartBuild }) => {
         {/* Top Hero Typography Section (Centered) */}
         <section className="relative z-20 flex flex-col items-center text-center w-full max-w-[340px] pt-1">
           {/* Tagline + Red Horizontal Indicator Line */}
-          <span className="font-['Kdam_Thmor_Pro',sans-serif] text-[12px] sm:text-base font-normal uppercase tracking-[2.5px] text-[#111418]">
+          <span className="font-['Poppins',sans-serif] text-[12px] sm:text-base font-normal uppercase tracking-[2.5px] text-[#111418]">
             3D CONFIGURATOR
           </span>
           <div
-            className="w-10 sm:w-12 h-1 bg-[#CB3F41] rounded-full mt-2 mb-2"
+            className="w-10 sm:w-12 h-1 bg-[#70AC1F] rounded-full mt-2 mb-2"
             aria-hidden="true"
           />
 
           {/* Main Headline */}
-          <h1 className="font-['Kdam_Thmor_Pro',sans-serif] text-[35px]  leading-[1.2] tracking-tight text-[#111418] mb-2 sm:mb-2.5">
+          <h1 className="font-['Poppins',sans-serif] text-[35px]  leading-[1.2] tracking-tight text-[#111418] mb-2 sm:mb-2.5">
             <span className="block">Customize your</span>
-            <span className="block text-[#CB3F41]">Golf Cart</span>
+            <span className="block text-[#70AC1F]">Golf Cart</span>
           </h1>
 
           {/* Subtitle Description */}
-          <p className="font-['Kdam_Thmor_Pro',sans-serif] text-[12px] text-[#2c2f35] leading-snug max-w-[270px] sm:max-w-[300px] mx-auto font-normal">
+          <p className="font-['Poppins',sans-serif] text-[12px] text-[#2c2f35] leading-snug max-w-[270px] sm:max-w-[300px] mx-auto font-normal">
             Design, customize, and visualize your golf cart in 3D with real options, colors, and accessories.
           </p>
         </section>
@@ -52,11 +52,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onStartBuild }) => {
             type="button"
             onClick={onStartBuild}
             id="btn-start-build-mob"
-            style={{
-              clipPath:
-                'polygon(14px 0, 100% 0, 100% calc(100% - 14px), calc(100% - 14px) 100%, 0 100%, 0 14px)',
-            }}
-            className="relative inline-flex items-center justify-between gap-5 bg-[#CB3F41] hover:bg-[#b83335] active:bg-[#a22b2d] text-white px-7 sm:px-8 py-3 text-base sm:text-lg font-['Kdam_Thmor_Pro',sans-serif] font-normal transition-all duration-200 cursor-pointer shadow-[0_4px_16px_rgba(203,63,65,0.35)] active:scale-[0.98] select-none"
+            className="relative inline-flex items-center justify-between gap-5 rounded-[6px] bg-[#70AC1F] hover:bg-[#5e9418] active:bg-[#4e7c12] text-white px-7 sm:px-8 py-3 text-base sm:text-lg font-['Poppins',sans-serif] font-normal transition-all duration-200 cursor-pointer shadow-[0_4px_16px_rgba(112,172,31,0.35)] active:scale-[0.98] select-none"
           >
             <span>Start Build</span>
             <ArrowRight className="w-5 h-5 stroke-[2.5]" />
@@ -87,37 +83,33 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onStartBuild }) => {
         <div className="relative z-20 flex-1 flex flex-col justify-center px-8 xl:px-12 2xl:px-28 max-w-[820px]">
           {/* 3D Configurator Tagline + Red Horizontal Indicator */}
           <div className="flex items-center gap-4 mb-3.5">
-            <span className="font-['Kdam_Thmor_Pro',sans-serif] text-sm lg:text-[15px] 2xl:text-[18px] font-normal uppercase tracking-[2.5px] text-[#111418]">
+            <span className="font-['Poppins',sans-serif] text-sm lg:text-[15px] 2xl:text-[18px] font-normal uppercase tracking-[2.5px] text-[#111418]">
               3D CONFIGURATOR
             </span>
             <span
-              className="w-12 h-1.5 bg-[#CB3F41] rounded-full inline-block"
+              className="w-12 h-1.5 bg-[#70AC1F] rounded-full inline-block"
               aria-hidden="true"
             />
           </div>
 
           {/* Main Headline */}
-          <h1 className="font-['Kdam_Thmor_Pro',sans-serif] text-5xl md:text-[45px] xl:text-[60px] 2xl:text-[78px] leading-[1.04] tracking-tight text-[#111418] mb-5">
+          <h1 className="font-['Poppins',sans-serif] text-5xl md:text-[45px] xl:text-[60px] 2xl:text-[78px] leading-[1.04] tracking-tight text-[#111418] mb-5">
             <span className="block">Customize your</span>
-            <span className="block text-[#CB3F41]">Golf Cart</span>
+            <span className="block text-[#70AC1F]">Golf Cart</span>
           </h1>
 
           {/* Subtitle Description */}
-          <p className="font-['Kdam_Thmor_Pro',sans-serif] text-sm md:text-base lg:text-[14px] 2xl:text-[17px] text-[#2c2f35] leading-relaxed max-w-[380px] lg:max-w-[400px] mb-8 md:mb-9 font-normal">
+          <p className="font-['Poppins',sans-serif] text-sm md:text-base lg:text-[14px] 2xl:text-[17px] text-[#2c2f35] leading-relaxed max-w-[380px] lg:max-w-[400px] mb-8 md:mb-9 font-normal">
             Design, customize, and visualize your golf cart in 3D with real options, colors, and
             accessories.
           </p>
 
-          {/* Start Build Button with Chamfered Corners */}
+          {/* Start Build Button with Rounded Corners */}
           <button
             type="button"
             onClick={onStartBuild}
             id="btn-start-build"
-            style={{
-              clipPath:
-                'polygon(16px 0, 100% 0, 100% calc(100% - 16px), calc(100% - 16px) 100%, 0 100%, 0 16px)',
-            }}
-            className="relative inline-flex items-center justify-between gap-6 bg-[#CB3F41] hover:bg-[#b83335] active:bg-[#a22b2d] text-white px-9 py-3.5 text-lg lg:text-xl font-['Kdam_Thmor_Pro',sans-serif] font-normal transition-all duration-200 cursor-pointer shadow-[0_4px_16px_rgba(203,63,65,0.35)] hover:shadow-[0_6px_22px_rgba(203,63,65,0.45)] hover:-translate-y-0.5 active:translate-y-0 active:scale-[0.99] group select-none w-fit"
+            className="relative inline-flex items-center justify-between gap-6 rounded-[6px] bg-[#70AC1F] hover:bg-[#5e9418] active:bg-[#4e7c12] text-white px-9 py-3.5 text-lg lg:text-xl font-['Poppins',sans-serif] font-normal transition-all duration-200 cursor-pointer shadow-[0_4px_16px_rgba(112,172,31,0.35)] hover:shadow-[0_6px_22px_rgba(112,172,31,0.45)] hover:-translate-y-0.5 active:translate-y-0 active:scale-[0.99] group select-none w-fit"
           >
             <span>Start Build</span>
             <ArrowRight className="w-6 h-6 stroke-[2.5] transition-transform duration-200 group-hover:translate-x-1" />

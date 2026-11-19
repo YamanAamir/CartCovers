@@ -78,15 +78,15 @@ export const MobileGolfTrackSvg: React.FC<MobileGolfTrackSvgProps> = ({
               opacity="0.2"
               filter="blur(4px)"
             />
-            {/* Red Front & Rear Bumpers */}
+            {/* Black Front & Rear Bumpers (Black & White Cart) */}
             <rect
               x="22"
               y="-20"
               width="24"
               height="40"
               rx="8"
-              fill="#D2453E"
-              stroke="#18181b"
+              fill="#111418"
+              stroke="#111418"
               strokeWidth="2.6"
             />
             <rect
@@ -95,15 +95,15 @@ export const MobileGolfTrackSvg: React.FC<MobileGolfTrackSvgProps> = ({
               width="24"
               height="40"
               rx="8"
-              fill="#D2453E"
-              stroke="#18181b"
+              fill="#111418"
+              stroke="#111418"
               strokeWidth="2.6"
             />
             {/* 4 Corner Black Tires */}
-            <rect x="-32" y="-31" width="20" height="9" rx="4" fill="#111317" />
-            <rect x="12" y="-31" width="20" height="9" rx="4" fill="#111317" />
-            <rect x="-32" y="22" width="20" height="9" rx="4" fill="#111317" />
-            <rect x="12" y="22" width="20" height="9" rx="4" fill="#111317" />
+            <rect x="-32" y="-31" width="20" height="9" rx="4" fill="#111418" />
+            <rect x="12" y="-31" width="20" height="9" rx="4" fill="#111418" />
+            <rect x="-32" y="22" width="20" height="9" rx="4" fill="#111418" />
+            <rect x="12" y="22" width="20" height="9" rx="4" fill="#111418" />
 
             {/* White Center Cart Body / Roof */}
             <rect
@@ -113,7 +113,7 @@ export const MobileGolfTrackSvg: React.FC<MobileGolfTrackSvgProps> = ({
               height="48"
               rx="8"
               fill="#FFFFFF"
-              stroke="#18181b"
+              stroke="#111418"
               strokeWidth="3"
             />
             <rect
@@ -208,12 +208,12 @@ export const MobileGolfTrackSvg: React.FC<MobileGolfTrackSvgProps> = ({
           pointerEvents="none"
         />
 
-        {/* Mobile Animated Red Stroke matching the reference curve */}
+        {/* Mobile Animated Light Green Stroke matching the reference curve */}
         <path
           ref={mobileStrokePathRef}
           d={mobileCenterlineD}
           fill="none"
-          stroke="#D2453E"
+          stroke="#94D43D"
           strokeWidth="8.5"
           strokeLinecap="round"
           strokeLinejoin="round"
@@ -233,7 +233,7 @@ export const MobileGolfTrackSvg: React.FC<MobileGolfTrackSvgProps> = ({
             stroke="#374151"
             strokeWidth="1.6"
           />
-          <circle cx="0" cy="0" r="4.5" fill="#D2453E" />
+          <circle cx="0" cy="0" r="4.5" fill="#94D43D" />
         </g>
 
         {/* Mobile Finish Badge at top-right (313, 144) */}
@@ -242,17 +242,17 @@ export const MobileGolfTrackSvg: React.FC<MobileGolfTrackSvgProps> = ({
             cx="0"
             cy="0"
             r="28"
-            fill="#D2453E"
-            stroke="#D2453E"
+            fill="#94D43D"
+            stroke="#94D43D"
             strokeWidth="1"
           />
-          <circle cx="0" cy="0" r="21" fill="#080808" />
+          <circle cx="0" cy="0" r="21" fill="#111418" />
           <text
             ref={mobilePercentageTextRef}
             x="0"
             y="1"
             fill="#FFFFFF"
-            fontFamily="'Kdam Thmor Pro', sans-serif"
+            fontFamily="'Poppins', sans-serif"
             fontSize="13"
             fontWeight="700"
             textAnchor="middle"

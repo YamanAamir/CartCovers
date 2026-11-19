@@ -13,9 +13,6 @@ import cart04 from '../assets/cart4.webp';
 import cart05 from '../assets/cart5.webp';
 import frontPageBg from '../assets/frontPageBg.webp';
 
-const CHAMFER_CLIP_PATH =
-  'polygon(12px 0, 100% 0, 100% calc(100% - 12px), calc(100% - 12px) 100%, 0 100%, 0 12px)';
-
 export interface BrandOption {
   id: string;
   name: string;
@@ -286,9 +283,8 @@ export const BrandSelector: React.FC<BrandSelectorProps> = ({
             <React.Fragment key={group.id}>
               {idx > 0 && (
                 <span
-                  className={`${
-                    isMobile ? 'w-[1px] h-5 sm:h-6' : 'w-[1.5px] min-w-[1px] h-8 sm:h-9'
-                  } bg-[#26282e]/55 shrink-0`}
+                  className={`${isMobile ? 'w-[1px] h-5 sm:h-6' : 'w-[1.5px] min-w-[1px] h-8 sm:h-9'
+                    } bg-[#26282e]/55 shrink-0`}
                   aria-hidden="true"
                 />
               )}
@@ -298,24 +294,21 @@ export const BrandSelector: React.FC<BrandSelectorProps> = ({
                   setActiveBrandId(group.id);
                   setMobileModelIndex(0);
                 }}
-                className={`relative border-0 bg-transparent transition-all duration-300 cursor-pointer outline-none focus:outline-none focus-visible:outline-none focus:ring-0 ${
-                  isMobile ? 'p-1' : 'p-1.5 sm:p-2'
-                } ${
-                  isActive
+                className={`relative border-0 bg-transparent transition-all duration-300 cursor-pointer outline-none focus:outline-none focus-visible:outline-none focus:ring-0 ${isMobile ? 'p-1' : 'p-1.5 sm:p-2'
+                  } ${isActive
                     ? 'opacity-100 scale-105 sm:scale-110'
                     : 'opacity-35 hover:opacity-75 scale-100'
-                }`}
+                  }`}
                 aria-label={`Select ${group.displayName}`}
                 aria-pressed={isActive}
               >
                 <img
                   src={group.logo}
                   alt={`${group.displayName} logo`}
-                  className={`object-contain transition-transform duration-300 contrast-105 ${
-                    isMobile
-                      ? 'max-h-[22px] sm:max-h-[26px] max-w-[95px] sm:max-w-[120px]'
-                      : getLogoSizeClass(group.id)
-                  }`}
+                  className={`object-contain transition-transform duration-300 contrast-105 ${isMobile
+                    ? 'max-h-[22px] sm:max-h-[26px] max-w-[95px] sm:max-w-[120px]'
+                    : getLogoSizeClass(group.id)
+                    }`}
                 />
               </button>
             </React.Fragment>
@@ -334,7 +327,7 @@ export const BrandSelector: React.FC<BrandSelectorProps> = ({
       <button
         type="button"
         onClick={() => navigate('/')}
-        className="hidden lg:inline-flex absolute top-6 left-6 z-40 items-center gap-1.5 text-sm xl:text-base text-[#4b525d] hover:text-[#111418] font-['Kdam_Thmor_Pro',sans-serif] transition-colors cursor-pointer group py-1 px-2 rounded-xs"
+        className="hidden lg:inline-flex absolute top-6 left-6 z-40 items-center gap-1.5 text-sm xl:text-base text-[#4b525d] hover:text-[#111418] font-['Poppins',sans-serif] transition-colors cursor-pointer group py-1 px-2 rounded-xs"
         title="Back to Home"
         aria-label="Back to Home"
       >
@@ -354,7 +347,7 @@ export const BrandSelector: React.FC<BrandSelectorProps> = ({
           <button
             type="button"
             onClick={() => navigate('/')}
-            className="inline-flex items-center gap-1.5 text-xs sm:text-sm text-[#4b525d] hover:text-[#111418] font-['Kdam_Thmor_Pro',sans-serif] transition-colors cursor-pointer py-1 px-1 rounded-xs"
+            className="inline-flex items-center gap-1.5 text-xs sm:text-sm text-[#4b525d] hover:text-[#111418] font-['Poppins',sans-serif] transition-colors cursor-pointer py-1 px-1 rounded-xs"
             title="Back to Home"
             aria-label="Back to Home"
           >
@@ -366,16 +359,16 @@ export const BrandSelector: React.FC<BrandSelectorProps> = ({
         {/* Mobile Hero Section */}
         <section className="relative z-2 text-center shrink-0 w-full pt-0.5">
           <div className="flex flex-col items-center mb-0.5 justify-center">
-            <span className="font-['Kdam_Thmor_Pro',sans-serif] text-[10px] sm:text-[11px] font-medium text-[#D1453E] tracking-[2px] uppercase">
+            <span className="font-['Poppins',sans-serif] text-[10px] sm:text-[11px] font-medium text-[#70AC1F] tracking-[2px] uppercase">
               START YOUR BUILD
             </span>
-            <div className="w-[28px] h-[2px] bg-[#D1453E] mt-0.5 rounded-full" aria-hidden="true" />
+            <div className="w-[28px] h-[2px] bg-[#70AC1F] mt-0.5 rounded-full" aria-hidden="true" />
           </div>
 
-          <h1 className="font-['Kdam_Thmor_Pro',sans-serif] text-[22px] sm:text-[28px] text-[#111418] tracking-tight my-0.5 leading-tight">
+          <h1 className="font-['Poppins',sans-serif] text-[22px] sm:text-[28px] text-[#111418] tracking-tight my-0.5 leading-tight">
             Choose your cart brand
           </h1>
-          <p className="font-['Kdam_Thmor_Pro',sans-serif] text-[11px] sm:text-xs text-[#4b525d] mt-0.5 font-normal tracking-wide px-4 max-w-[320px] mx-auto">
+          <p className="font-['Poppins',sans-serif] text-[11px] sm:text-xs text-[#4b525d] mt-0.5 font-normal tracking-wide px-4 max-w-[320px] mx-auto">
             Select your brand to find the right enclosure for your cart.
           </p>
         </section>
@@ -394,19 +387,18 @@ export const BrandSelector: React.FC<BrandSelectorProps> = ({
             alt={activeMobileModel.altText}
             className="w-auto max-w-full max-h-full sm:max-h-[280px] object-contain select-none pointer-events-none drop-shadow-md transition-all duration-300"
           />
-          <h2 className="font-['Kdam_Thmor_Pro',sans-serif] text-xs sm:text-sm text-[#111418] tracking-[1.5px] uppercase font-medium mt-2 text-center">
+          <h2 className="font-['Poppins',sans-serif] text-xs sm:text-sm text-[#111418] tracking-[1.5px] uppercase font-medium mt-2 text-center">
             {activeMobileModel.modelTitle}
           </h2>
         </div>
 
-        {/* Mobile Action Controls: [<] [ Select -> ] [>] with Chamfered Shape */}
+        {/* Mobile Action Controls: [<] [ Select -> ] [>] with Rounded Borders */}
         <div className="w-full max-w-[360px] mx-auto flex items-center justify-center gap-2.5 pt-1 pb-1 sm:pb-2 px-1 shrink-0">
           {/* Prev Brand/Model Button */}
           <button
             type="button"
             onClick={handlePrevMobile}
-            style={{ clipPath: CHAMFER_CLIP_PATH }}
-            className="h-11 sm:h-12 w-12 sm:w-14 bg-[#D1453E] hover:bg-[#b73028] active:bg-[#a32720] text-white flex items-center justify-center cursor-pointer shadow-md transition-all active:scale-95 shrink-0"
+            className="h-11 sm:h-12 w-12 sm:w-14 rounded-[6px] bg-[#70AC1F] hover:bg-[#5e9418] active:bg-[#4e7c12] text-white flex items-center justify-center cursor-pointer shadow-md transition-all active:scale-95 shrink-0"
             aria-label="Previous cart"
           >
             <ChevronLeft className="w-5 h-5 sm:w-6 sm:h-6 stroke-[2.5]" />
@@ -415,8 +407,7 @@ export const BrandSelector: React.FC<BrandSelectorProps> = ({
           {/* Select CTA Button */}
           <button
             type="button"
-            style={{ clipPath: CHAMFER_CLIP_PATH }}
-            className="flex-1 h-11 sm:h-12 bg-[#D1453E] hover:bg-[#b73028] active:bg-[#a32720] text-white font-['Kdam_Thmor_Pro',sans-serif] text-sm sm:text-base font-medium flex items-center justify-center gap-2 cursor-pointer shadow-md transition-all active:scale-98"
+            className="flex-1 h-11 sm:h-12 rounded-[6px] bg-[#70AC1F] hover:bg-[#5e9418] active:bg-[#4e7c12] text-white font-['Poppins',sans-serif] text-sm sm:text-base font-medium flex items-center justify-center gap-2 cursor-pointer shadow-md transition-all active:scale-98"
             id={`btn-select-mobile-${activeMobileModel.id}`}
             onClick={() => handleSelect(activeMobileModel)}
           >
@@ -428,8 +419,7 @@ export const BrandSelector: React.FC<BrandSelectorProps> = ({
           <button
             type="button"
             onClick={handleNextMobile}
-            style={{ clipPath: CHAMFER_CLIP_PATH }}
-            className="h-11 sm:h-12 w-12 sm:w-14 bg-[#D1453E] hover:bg-[#b73028] active:bg-[#a32720] text-white flex items-center justify-center cursor-pointer shadow-md transition-all active:scale-95 shrink-0"
+            className="h-11 sm:h-12 w-12 sm:w-14 rounded-[6px] bg-[#70AC1F] hover:bg-[#5e9418] active:bg-[#4e7c12] text-white flex items-center justify-center cursor-pointer shadow-md transition-all active:scale-95 shrink-0"
             aria-label="Next cart"
           >
             <ChevronRight className="w-5 h-5 sm:w-6 sm:h-6 stroke-[2.5]" />
@@ -442,16 +432,16 @@ export const BrandSelector: React.FC<BrandSelectorProps> = ({
         {/* Hero Section */}
         <section className="relative z-2 text-center shrink-0 max-w-[900px] mt-1">
           <div className="flex flex-col items-center mb-1">
-            <span className="font-['Kdam_Thmor_Pro',sans-serif] text-[13px] sm:text-[15px] font-medium text-[#DC4B40] tracking-[3px] uppercase">
+            <span className="font-['Poppins',sans-serif] text-[13px] sm:text-[15px] font-medium text-[#70AC1F] tracking-[3px] uppercase">
               START YOUR BUILD
             </span>
-            <div className="w-[42px] h-[2px] bg-[#DC4B40]/80 mt-1.5 rounded-full" aria-hidden="true" />
+            <div className="w-[42px] h-[2px] bg-[#70AC1F]/80 mt-1.5 rounded-full" aria-hidden="true" />
           </div>
 
-          <h1 className="font-['Kdam_Thmor_Pro',sans-serif] text-3xl sm:text-4xl md:text-[44px] lg:text-[3.2rem] text-[#111418] tracking-tight my-1 leading-tight">
+          <h1 className="font-['Poppins',sans-serif] text-3xl sm:text-4xl md:text-[44px] lg:text-[3.2rem] text-[#111418] tracking-tight my-1 leading-tight">
             Choose your cart brand
           </h1>
-          <p className="font-['Kdam_Thmor_Pro',sans-serif] text-xs sm:text-sm md:text-[14px] text-[#4b525d] m-0 mt-1.5 font-normal tracking-wide">
+          <p className="font-['Poppins',sans-serif] text-xs sm:text-sm md:text-[14px] text-[#4b525d] m-0 mt-1.5 font-normal tracking-wide">
             Select your brand to find the right enclosure for your cart.
           </p>
 
@@ -465,11 +455,10 @@ export const BrandSelector: React.FC<BrandSelectorProps> = ({
           aria-label={`${activeGroup.displayName} Cart Models`}
         >
           <div
-            className={`w-full max-w-[1300px] flex items-center justify-center transition-all duration-500 ${
-              activeGroup.models.length === 1
-                ? 'max-w-[560px]'
-                : 'gap-8 md:gap-14 lg:gap-20'
-            }`}
+            className={`w-full max-w-[1300px] flex items-center justify-center transition-all duration-500 ${activeGroup.models.length === 1
+              ? 'max-w-[560px]'
+              : 'gap-8 md:gap-14 lg:gap-20'
+              }`}
           >
             {activeGroup.models.map((model) => (
               <article
@@ -496,19 +485,18 @@ export const BrandSelector: React.FC<BrandSelectorProps> = ({
                 </div>
 
                 {/* Model Title */}
-                <h2 className="font-['Kdam_Thmor_Pro',sans-serif] text-sm sm:text-base md:text-[17px] text-[#111418] tracking-[1.5px] uppercase font-medium mt-3 mb-2.5 text-center">
+                <h2 className="font-['Poppins',sans-serif] text-sm sm:text-base md:text-[17px] text-[#111418] tracking-[1.5px] uppercase font-medium mt-3 mb-2.5 text-center">
                   {model.modelTitle}
                 </h2>
 
-                {/* Chamfered Red Select Button (Image 2 style) */}
+                {/* Rounded Green Select Button */}
                 <button
                   type="button"
-                  style={{ clipPath: CHAMFER_CLIP_PATH }}
                   onClick={(e) => {
                     e.stopPropagation();
                     handleSelect(model);
                   }}
-                  className="w-[180px] sm:w-[210px] md:w-[230px] h-10 sm:h-11 bg-[#D1453E] hover:bg-[#b73028] active:bg-[#a32720] text-white font-['Kdam_Thmor_Pro',sans-serif] text-sm sm:text-base font-medium flex items-center justify-center gap-2 cursor-pointer shadow-md hover:shadow-lg transition-all active:scale-98"
+                  className="w-[180px] sm:w-[210px] md:w-[230px] h-10 sm:h-11 rounded-[6px] bg-[#70AC1F] hover:bg-[#5e9418] active:bg-[#4e7c12] text-white font-['Poppins',sans-serif] text-sm sm:text-base font-medium flex items-center justify-center gap-2 cursor-pointer shadow-md hover:shadow-lg transition-all active:scale-98"
                   id={`btn-select-${model.id}`}
                 >
                   <span>Select</span>

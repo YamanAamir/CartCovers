@@ -104,15 +104,15 @@ export const DesktopGolfTrackSvg: React.FC<DesktopGolfTrackSvgProps> = ({
               opacity="0.2"
               filter="blur(4px)"
             />
-            {/* Red Front & Rear Bumpers */}
+            {/* Black Front & Rear Bumpers (Black & White Cart) */}
             <rect
               x="16"
               y="-20"
               width="24"
               height="40"
               rx="8"
-              fill="#D2453E"
-              stroke="#18181b"
+              fill="#111418"
+              stroke="#111418"
               strokeWidth="2.6"
             />
             <rect
@@ -121,15 +121,15 @@ export const DesktopGolfTrackSvg: React.FC<DesktopGolfTrackSvgProps> = ({
               width="24"
               height="40"
               rx="8"
-              fill="#D2453E"
-              stroke="#18181b"
+              fill="#111418"
+              stroke="#111418"
               strokeWidth="2.6"
             />
             {/* 4 Corner Black Tires */}
-            <rect x="-32" y="-31" width="20" height="9" rx="4" fill="#111317" />
-            <rect x="12" y="-31" width="20" height="9" rx="4" fill="#111317" />
-            <rect x="-32" y="22" width="20" height="9" rx="4" fill="#111317" />
-            <rect x="12" y="22" width="20" height="9" rx="4" fill="#111317" />
+            <rect x="-32" y="-31" width="20" height="9" rx="4" fill="#111418" />
+            <rect x="12" y="-31" width="20" height="9" rx="4" fill="#111418" />
+            <rect x="-32" y="22" width="20" height="9" rx="4" fill="#111418" />
+            <rect x="12" y="22" width="20" height="9" rx="4" fill="#111418" />
 
             {/* White Center Cart Body / Roof */}
             <rect
@@ -139,7 +139,7 @@ export const DesktopGolfTrackSvg: React.FC<DesktopGolfTrackSvgProps> = ({
               height="48"
               rx="8"
               fill="#FFFFFF"
-              stroke="#18181b"
+              stroke="#111418"
               strokeWidth="3"
             />
             {/* Subtle Inner Roof Frame Line */}
@@ -340,11 +340,11 @@ export const DesktopGolfTrackSvg: React.FC<DesktopGolfTrackSvgProps> = ({
           pointerEvents="none"
         />
 
-        {/* Animated Red Stroke */}
+        {/* Animated Light Green Stroke */}
         <path
           d={redStrokeD}
-          fill="#D2453E"
-          stroke="#D2453E"
+          fill="#94D43D"
+          stroke="#94D43D"
           strokeWidth="2"
           strokeLinejoin="round"
           mask="url(#red-stroke-mask-desktop)"
@@ -368,7 +368,7 @@ export const DesktopGolfTrackSvg: React.FC<DesktopGolfTrackSvgProps> = ({
           />
           <path
             d="M60.4963 74.6546C70.9574 72.0464 77.3234 61.4515 74.7152 50.9904C72.1069 40.5292 61.5121 34.1632 51.0509 36.7715C40.5898 39.3797 34.2238 49.9746 36.832 60.4357C39.4403 70.8968 50.0351 77.2629 60.4963 74.6546Z"
-            fill="#D2453E"
+            fill="#94D43D"
           />
         </g>
 
@@ -381,20 +381,20 @@ export const DesktopGolfTrackSvg: React.FC<DesktopGolfTrackSvgProps> = ({
           >
             <path
               d="M249 123.5C249 191.707 193.259 247 124.5 247C55.7405 247 0 191.707 0 123.5C0 55.2928 55.7405 0 124.5 0C193.259 0 249 55.2928 249 123.5Z"
-              fill="#D2453E"
-              stroke="#D2453E"
+              fill="#94D43D"
+              stroke="#94D43D"
               strokeWidth="2.5"
             />
             <path
               d="M124.821 213.897C174.739 213.897 215.205 173.431 215.205 123.513C215.205 73.5953 174.739 33.1289 124.821 33.1289C74.9029 33.1289 34.4365 73.5953 34.4365 123.513C34.4365 173.431 74.9029 213.897 124.821 213.897Z"
-              fill="#080808"
+              fill="#111418"
             />
             <text
               ref={desktopPercentageTextRef}
               x="124.5"
               y="130"
               fill="#FFFFFF"
-              fontFamily="'Kdam Thmor Pro', sans-serif"
+              fontFamily="'Poppins', sans-serif"
               fontSize="48"
               fontWeight="500"
               textAnchor="middle"
@@ -419,20 +419,20 @@ export const DesktopGolfTrackSvg: React.FC<DesktopGolfTrackSvgProps> = ({
             <g transform="translate(36, -88) scale(0.74)">
               <path
                 d="M249 123.5C249 191.707 193.259 247 124.5 247C55.7405 247 0 191.707 0 123.5C0 55.2928 55.7405 0 124.5 0C193.259 0 249 55.2928 249 123.5Z"
-                fill="#D2453E"
+                fill="#94D43D"
                 stroke="#18181b"
                 strokeWidth="3.5"
               />
               <path
                 d="M124.821 213.897C174.739 213.897 215.205 173.431 215.205 123.513C215.205 73.5953 174.739 33.1289 124.821 33.1289C74.9029 33.1289 34.4365 73.5953 34.4365 123.513C34.4365 173.431 74.9029 213.897 124.821 213.897Z"
-                fill="#080808"
+                fill="#111418"
               />
               <text
                 ref={desktopPercentageTextRef}
                 x="124.5"
                 y="138"
                 fill="#FFFFFF"
-                fontFamily="'Kdam Thmor Pro', sans-serif"
+                fontFamily="'Poppins', sans-serif"
                 fontSize="56"
                 fontWeight="700"
                 textAnchor="middle"

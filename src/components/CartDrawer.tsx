@@ -162,8 +162,6 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
       onClearCart();
     }
   };
-  const CHAMFER_CLIP_PATH =
-    'polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px)';
 
   const displayEnclosureTitle = enclosureTitle || `${brand.name} Custom Enclosure`;
   const displayEnclosureImg = enclosureImage || cartEnclosureImg;
@@ -180,15 +178,13 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
 
       {/* Slide-In Side Drawer (Bottom 68vh Sheet on Mobile, Full-Height Side Drawer on Desktop) */}
       <aside
-        className={`fixed bottom-0 left-0 right-0 h-[68vh] max-h-[70vh] w-full rounded-t-2xl border-t border-[#2e313b] sm:rounded-none sm:border-t-0 sm:border-l sm:top-0 sm:bottom-auto sm:left-auto sm:right-0 sm:h-full sm:max-h-none sm:max-w-[420px] bg-[#1a1c20] text-white z-50 shadow-[0_-10px_30px_rgba(0,0,0,0.6)] sm:shadow-[-10px_0_30px_rgba(0,0,0,0.6)] flex flex-col transform ${
-          isDragging
+        className={`fixed bottom-0 left-0 right-0 h-[68vh] max-h-[70vh] w-full rounded-t-2xl border-t border-[#e5e7eb] sm:rounded-none sm:border-t-0 sm:border-l sm:top-0 sm:bottom-auto sm:left-auto sm:right-0 sm:h-full sm:max-h-none sm:max-w-[420px] bg-white text-[#111418] z-50 shadow-[0_-10px_30px_rgba(0,0,0,0.16)] sm:shadow-[-10px_0_30px_rgba(0,0,0,0.15)] flex flex-col transform ${isDragging
             ? 'transition-none'
             : 'transition-transform duration-300 ease-[cubic-bezier(0.16,1,0.3,1)]'
-        } ${
-          isOpen
+          } ${isOpen
             ? 'translate-y-0 sm:translate-x-0'
             : 'translate-y-full sm:translate-y-0 sm:translate-x-full'
-        }`}
+          }`}
         style={
           isOpen && dragOffsetY > 0
             ? { transform: `translateY(${dragOffsetY}px)` }
@@ -211,20 +207,20 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
           className="shrink-0 select-none touch-none sm:touch-auto cursor-grab active:cursor-grabbing sm:cursor-default"
         >
           {/* Mobile Top Grab Handle */}
-          <div className="w-10 h-1 bg-white/25 rounded-full mx-auto mt-2.5 mb-0.5 sm:hidden shrink-0" />
+          <div className="w-10 h-1 bg-[#d1d5db] rounded-full mx-auto mt-2.5 mb-0.5 sm:hidden shrink-0" />
 
-          {/* Header: Back arrow in Red + "Your Cart" */}
-          <div className="flex items-center gap-3 px-5 py-3 sm:py-4 border-b border-[#2e313b] shrink-0">
+          {/* Header: Back arrow in Green + "Your Cart" */}
+          <div className="flex items-center gap-3 px-5 py-3 sm:py-4 border-b border-[#e5e7eb] shrink-0">
             <button
               type="button"
               onClick={onClose}
-              className="p-1 -ml-1 text-[#D1453E] hover:text-[#e8534b] transition-transform duration-150 hover:-translate-x-0.5 cursor-pointer"
+              className="p-1 -ml-1 text-[#70AC1F] hover:text-[#5e9418] transition-transform duration-150 hover:-translate-x-0.5 cursor-pointer"
               aria-label="Back / Close Cart"
               id="btn-close-cart-drawer"
             >
               <ArrowLeft className="w-5 h-5 stroke-[2.5]" />
             </button>
-            <h2 className="text-lg font-medium tracking-tight text-white m-0 font-['Kdam_Thmor_Pro']">
+            <h2 className="text-lg font-medium tracking-tight text-[#111418] m-0 font-['Poppins',sans-serif]">
               Your Cart
             </h2>
           </div>
@@ -250,11 +246,11 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
           {selectedEnclosure ? (
             <div className="flex items-start gap-3.5">
               {/* Enclosure Thumbnail */}
-              <div className="w-[84px] h-[72px] sm:w-[92px] sm:h-[78px] shrink-0 flex items-center justify-center overflow-hidden">
+              <div className="w-[84px] h-[72px] sm:w-[92px] sm:h-[78px] shrink-0 flex items-center justify-center overflow-hidden rounded-[6px] bg-[#f3f4f6] border border-[#e5e7eb] p-1">
                 <img
                   src={displayEnclosureImg}
                   alt={displayEnclosureTitle}
-                  className="w-full h-full object-cover mix-blend-lighten"
+                  className="w-full h-full object-contain"
                 />
               </div>
 
@@ -262,13 +258,13 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
               <div className="flex-1 min-w-0 flex flex-col justify-between self-stretch">
                 <div className="flex items-start justify-between gap-2">
                   <div className="min-w-0">
-                    <span className="text-[10px] text-gray-400 uppercase tracking-widest block font-['Kdam_Thmor_Pro']">
+                    <span className="text-[10px] text-[#6b7280] uppercase tracking-widest block font-['Poppins',sans-serif]">
                       {brand.name} Enclosure
                     </span>
-                    <h3 className="text-sm font-medium text-white tracking-tight leading-tight truncate mt-0.5 font-['Kdam_Thmor_Pro']">
+                    <h3 className="text-sm font-medium text-[#111418] tracking-tight leading-tight truncate mt-0.5 font-['Poppins',sans-serif]">
                       {displayEnclosureTitle}
                     </h3>
-                    <p className="text-sm font-medium text-[#D1453E] mt-1.5 font-['Kdam_Thmor_Pro']">
+                    <p className="text-sm font-medium text-[#70AC1F] mt-1.5 font-['Poppins',sans-serif]">
                       ${totalPrice.toLocaleString()}
                     </p>
                   </div>
@@ -276,7 +272,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
                     <button
                       type="button"
                       onClick={handleTrashEnclosure}
-                      className="text-gray-400 hover:text-[#D1453E] transition-colors p-1 cursor-pointer shrink-0"
+                      className="text-[#6b7280] hover:text-[#70AC1F] transition-colors p-1 cursor-pointer shrink-0"
                       title="Remove Enclosure"
                       aria-label="Remove Enclosure"
                     >
@@ -288,7 +284,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
             </div>
           ) : (
             <div className="flex flex-row items-center justify-between">
-              <h3 className="text-sm font-medium text-white tracking-tight font-['Kdam_Thmor_Pro']">
+              <h3 className="text-sm font-medium text-[#111418] tracking-tight font-['Poppins',sans-serif]">
                 No Enclosure Selected
               </h3>
               {onSelectTab && (
@@ -298,8 +294,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
                     onClose();
                     onSelectTab('enclosure');
                   }}
-                  
-                  className="bg-[#D1453E] hover:bg-[#b8312a] text-white text-xs font-medium py-1.5 px-3.5 transition-all duration-150 active:scale-95 cursor-pointer font-['Kdam_Thmor_Pro']"
+                  className="bg-[#70AC1F] hover:bg-[#5e9418] text-white text-xs font-medium py-1.5 px-3.5 rounded-[4px] transition-all duration-150 active:scale-95 cursor-pointer font-['Poppins',sans-serif]"
                 >
                   Select Enclosure
                 </button>
@@ -308,7 +303,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
           )}
 
           {/* Divider */}
-          <div className="h-px bg-[#2e313b] w-full" />
+          <div className="h-px bg-[#e5e7eb] w-full" />
 
           {/* Configuration Summary Section */}
           <div>
@@ -316,17 +311,17 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
               <img
                 src={checkoutImg2}
                 alt="Configuration Summary"
-                className="w-5 h-5 object-contain shrink-0"
+                className="w-5 h-5 object-contain shrink-0 brightness-0 opacity-75"
               />
-              <span className="text-xs sm:text-sm font-medium text-gray-100 tracking-wide font-['Kdam_Thmor_Pro']">
+              <span className="text-xs sm:text-sm font-medium text-[#111418] tracking-wide font-['Poppins',sans-serif]">
                 Configuration Summary
               </span>
             </div>
 
             {/* Configuration Items Table with Thumbnail / Swatch for Every Item */}
-            <div className="divide-y divide-[#2a2d36] text-xs">
+            <div className="divide-y divide-[#e5e7eb] text-xs">
               {configurationItems.length === 0 ? (
-                <div className="py-4 text-center text-gray-400 text-xs font-normal font-['Kdam_Thmor_Pro']">
+                <div className="py-4 text-center text-[#6b7280] text-xs font-normal font-['Poppins',sans-serif]">
                   No active options selected.
                 </div>
               ) : (
@@ -336,7 +331,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
                     className="flex items-center justify-between py-2.5 gap-3 group"
                   >
                     {/* Item Image / Swatch Thumbnail */}
-                    <div className="w-8 h-8 rounded-[2px] bg-[#14161a] border border-[#3b3e48] shrink-0 flex items-center justify-center overflow-hidden">
+                    <div className="w-8 h-8 rounded-[4px] bg-[#f3f4f6] border border-[#e5e7eb] shrink-0 flex items-center justify-center overflow-hidden">
                       {item.image ? (
                         <img
                           src={item.image}
@@ -349,23 +344,23 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
                           style={{ backgroundColor: item.colorHex }}
                         />
                       ) : (
-                        <div className="w-full h-full bg-[#2a2d36]" />
+                        <div className="w-full h-full bg-[#e5e7eb]" />
                       )}
                     </div>
 
                     {/* Label & Value */}
                     <div className="flex-1 min-w-0 flex flex-col justify-center">
-                      <span className="text-gray-400 text-[11px] font-normal leading-none truncate font-['Kdam_Thmor_Pro']">
+                      <span className="text-[#6b7280] text-[11px] font-normal leading-none truncate font-['Poppins',sans-serif]">
                         {item.label}
                       </span>
-                      <span className="text-gray-200 text-xs font-medium leading-tight truncate mt-1">
+                      <span className="text-[#111418] text-xs font-medium leading-tight truncate mt-1">
                         {item.value}
                       </span>
                     </div>
 
                     {/* Optional Price Label */}
                     {item.priceLabel && (
-                      <span className="text-[#D1453E] text-[11px] font-normal shrink-0 font-['Kdam_Thmor_Pro']">
+                      <span className="text-[#5a8c18] text-[11px] font-medium shrink-0 font-['Poppins',sans-serif]">
                         {item.priceLabel}
                       </span>
                     )}
@@ -377,7 +372,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
                         onClick={item.onRemove}
                         title={`Remove ${item.label}`}
                         aria-label={`Remove or reset ${item.label}`}
-                        className="text-gray-400 hover:text-[#D1453E] hover:bg-white/5 transition-colors p-1 cursor-pointer shrink-0 rounded-[2px]"
+                        className="text-[#6b7280] hover:text-[#70AC1F] hover:bg-[#f3f4f6] transition-colors p-1 cursor-pointer shrink-0 rounded-[4px]"
                       >
                         <X className="w-3.5 h-3.5 stroke-[2]" />
                       </button>
@@ -389,23 +384,23 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
         </div>
 
         {/* Footer: Subtotal, Shipping Note & Proceed Button */}
-        <div className="shrink-0 px-5 pt-3 pb-4 sm:pt-4 sm:pb-5 border-t border-[#2e313b] bg-[#1a1c20] space-y-2.5 sm:space-y-3">
+        <div className="shrink-0 px-5 pt-3 pb-4 sm:pt-4 sm:pb-5 border-t border-[#e5e7eb] bg-white space-y-2.5 sm:space-y-3">
           {/* Subtotal */}
           <div className="flex items-center justify-between">
-            <span className="text-base sm:text-lg font-medium text-white tracking-tight font-['Kdam_Thmor_Pro']">
+            <span className="text-base sm:text-lg font-medium text-[#111418] tracking-tight font-['Poppins',sans-serif]">
               Subtotal
             </span>
-            <span className="text-base sm:text-lg font-medium text-white tracking-tight font-['Kdam_Thmor_Pro']">
+            <span className="text-base sm:text-lg font-medium text-[#111418] tracking-tight font-['Poppins',sans-serif]">
               ${totalPrice.toLocaleString()}
             </span>
           </div>
 
           {/* Delivery / Shipping Line */}
-          <div className="flex items-center gap-2.5 text-gray-400 text-xs py-1">
+          <div className="flex items-center gap-2.5 text-[#6b7280] text-xs py-1">
             <img
               src={checkoutImg1}
               alt="Shipping"
-              className="w-5 h-4 object-contain shrink-0"
+              className="w-5 h-4 object-contain shrink-0 brightness-0 opacity-60"
             />
             <span className="text-[11.5px] leading-tight font-normal">
               Shipping &amp; tax calculated at checkout
@@ -417,8 +412,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
             type="button"
             onClick={onProceedToCheckout}
             id="btn-proceed-to-checkout"
-            style={{ clipPath: CHAMFER_CLIP_PATH }}
-            className="w-full bg-[#D1453E] hover:bg-[#b8312a] text-white py-3 sm:py-3.5 px-4 font-medium text-sm tracking-wide flex items-center justify-center gap-2 transition-all duration-200 active:scale-[0.99] cursor-pointer shadow-lg group font-['Kdam_Thmor_Pro']"
+            className="w-full rounded-[6px] bg-[#70AC1F] hover:bg-[#5e9418] active:bg-[#4e7c12] text-white py-3 sm:py-3.5 px-4 font-medium text-sm tracking-wide flex items-center justify-center gap-2 transition-all duration-200 active:scale-[0.99] cursor-pointer shadow-md group font-['Poppins',sans-serif]"
           >
             <span>Proceed to Checkout</span>
             <ArrowRight className="w-4 h-4 stroke-[2.5] transition-transform duration-200 group-hover:translate-x-1" />

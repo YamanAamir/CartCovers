@@ -34,6 +34,8 @@ function App() {
   };
 
   const isLoadingRoute = location.pathname === '/loading';
+  const isCustomizerRoute =
+    location.pathname.startsWith('/product') || location.pathname.startsWith('/customizer');
 
   // Extract active brand name if currently on a product customizer route
   const activeBrandName = useMemo(() => {
@@ -49,7 +51,7 @@ function App() {
 
   return (
     <div className="flex flex-col h-full min-h-0 w-full overflow-hidden bg-[#f6f5f3]">
-      {!isLoadingRoute && (
+      {!isLoadingRoute && !isCustomizerRoute && (
         <Header
           onSaveBuild={handleSaveBuild}
           onContactUs={handleContactUs}

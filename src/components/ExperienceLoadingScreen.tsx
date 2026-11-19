@@ -66,7 +66,7 @@ export const ExperienceLoadingScreen: React.FC<ExperienceLoadingScreenProps> = (
       {/* 2. Central Content Area */}
       <div className="w-full flex-1 flex flex-col items-center justify-center px-4 sm:px-8 md:px-14 max-w-6xl mx-auto py-2 sm:py-3">
         {/* PREPARING YOUR EXPERIENCE */}
-        <p className="text-xs sm:text-sm md:text-[15px] font-bold tracking-[0.25em] sm:tracking-[0.28em] text-[#D1453E] uppercase text-center font-sans mb-1 sm:mb-2 md:mb-3 max-w-[260px] sm:max-w-none leading-relaxed">
+        <p className="text-xs sm:text-sm md:text-[15px] font-bold tracking-[0.25em] sm:tracking-[0.28em] text-[#84C431] uppercase text-center font-sans mb-1 sm:mb-2 md:mb-3 max-w-[260px] sm:max-w-none leading-relaxed">
           PREPARING YOUR EXPERIENCE
         </p>
 

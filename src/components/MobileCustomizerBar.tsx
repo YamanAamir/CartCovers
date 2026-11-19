@@ -97,22 +97,19 @@ const MobileSkewedOptionCard: React.FC<MobileSkewedOptionCardProps> = ({
     data-active={isSelected ? 'true' : 'false'}
     data-item-id={id}
     onClick={onClick}
-    className={`relative top-1 shrink-0 cursor-pointer select-none transition-all duration-300 ${
-      isSelected ? 'z-20' : 'z-10'
-    }`}
+    className={`relative top-1 shrink-0 cursor-pointer select-none transition-all duration-300 ${isSelected ? 'z-20' : 'z-10'
+      }`}
   >
     <div
-      className={`relative h-[78px] w-[235px] sm:w-[255px] flex overflow-visible rounded-[2px] transition-all duration-300 ${
-        isSelected
-          ? 'border border-[#B8312A] bg-gradient-to-r from-[#D2453E] via-[#D84B44] to-[#B8312A]'
-          : 'border border-[#444754] bg-gradient-to-r from-[#202227] via-[#272930] to-[#1E2024]'
-      }`}
+      className={`relative h-[78px] w-[235px] sm:w-[255px] flex overflow-visible rounded-[2px] transition-all duration-300 ${isSelected
+          ? 'border border-[#70AC1F] bg-[#70AC1F]'
+          : 'border border-[#e2e5ea] bg-white'
+        }`}
       style={{ transform: 'skewX(-20deg)' }}
     >
       <div
-        className={`w-[44%] relative -top-2 -left-2 h-[calc(85%+14px)] z-20 flex items-center justify-center border-r transition-all duration-300 overflow-hidden ${
-          isSelected ? 'bg-[#E2E4E9] border-r-[#26282E]' : 'bg-[#D5D7DC] border-r-[#383A43]'
-        }`}
+        className={`w-[44%] relative -top-2 -left-2 h-[calc(85%+14px)] z-20 flex items-center justify-center border-r transition-all duration-300 overflow-hidden ${isSelected ? 'bg-[#eef8e1] border-r-[#70AC1F]' : 'bg-[#f3f4f6] border-r-[#e2e5ea]'
+          }`}
       >
         {imageContain ? (
           <div className="w-full h-full flex items-center justify-center p-1 overflow-hidden">
@@ -139,14 +136,14 @@ const MobileSkewedOptionCard: React.FC<MobileSkewedOptionCardProps> = ({
       >
         <div className="flex flex-col justify-between gap-1 h-full w-full">
           <span
-            className="text-[9px] uppercase font-['Kdam_Thmor_Pro'] tracking-widest leading-none text-white"
+            className={`text-[9px] uppercase font-['Poppins',sans-serif] tracking-widest leading-none ${isSelected ? 'text-white/90' : 'text-[#70AC1F]'}`}
             style={{ transform: 'skewX(11deg)' }}
           >
             {tag}
           </span>
           <span
             style={{ transform: 'skewX(11deg)' }}
-            className="text-[11px] sm:text-[12px] font-['Kdam_Thmor_Pro'] text-white leading-tight line-clamp-2"
+            className={`text-[11px] sm:text-[12px] font-['Poppins',sans-serif] leading-tight line-clamp-2 ${isSelected ? 'text-white' : 'text-[#111418]'}`}
           >
             {name}
           </span>
@@ -154,7 +151,7 @@ const MobileSkewedOptionCard: React.FC<MobileSkewedOptionCardProps> = ({
             className="flex items-center justify-between mt-auto pt-1"
             style={{ transform: 'skewX(11deg)' }}
           >
-            <span className="text-[12px] sm:text-[13px] font-['Kdam_Thmor_Pro'] text-white leading-none">
+            <span className={`text-[12px] sm:text-[13px] font-['Poppins',sans-serif] leading-none ${isSelected ? 'text-white' : 'text-[#4b525d]'}`}>
               {priceLabel}
             </span>
           </div>
@@ -232,9 +229,8 @@ export const MobileCustomizerBar: React.FC<MobileCustomizerBarProps> = ({
                     key={color.id}
                     data-active={isSelected ? 'true' : 'false'}
                     data-item-id={color.id}
-                    className={`relative z-10 flex flex-col items-center shrink-0 origin-center transition-[transform,opacity] duration-200 ease-out will-change-transform ${
-                      isSelected ? 'z-30 scale-105' : 'z-10'
-                    }`}
+                    className={`relative z-10 flex flex-col items-center shrink-0 origin-center transition-[transform,opacity] duration-200 ease-out will-change-transform ${isSelected ? 'z-30 scale-105' : 'z-10'
+                      }`}
                   >
                     <button
                       type="button"
@@ -245,11 +241,10 @@ export const MobileCustomizerBar: React.FC<MobileCustomizerBarProps> = ({
                         }
                       }}
                       aria-label={`Select ${color.name}`}
-                      className={`w-[56px] h-[42px] sm:w-[64px] sm:h-[48px] cursor-pointer transition-[border-color,box-shadow,ring-color] duration-150 relative ${
-                        isSelected
-                          ? 'border-[#fff] ring-2 ring-[#D1453E] ring-offset-2 ring-offset-[#1B1D20] shadow-[0_0_14px_rgba(209,69,62,0.6)]'
-                          : 'border-[#fff]/40 hover:border-white/80 opacity-90'
-                      }`}
+                      className={`w-[56px] h-[42px] sm:w-[64px] sm:h-[48px] cursor-pointer transition-[border-color,box-shadow,ring-color] duration-150 relative ${isSelected
+                          ? 'border-[#fff] ring-2 ring-[#70AC1F] ring-offset-2 ring-offset-white shadow-[0_0_14px_rgba(112,172,31,0.45)]'
+                          : 'border-[#e2e5ea] hover:border-[#70AC1F]/60 opacity-90'
+                        }`}
                       style={{
                         backgroundColor: color.hex,
                         clipPath: CHAMFER_CLIP_PATH,
@@ -259,21 +254,20 @@ export const MobileCustomizerBar: React.FC<MobileCustomizerBarProps> = ({
                     <div
                       style={{
                         clipPath: CHAMFER_CLIP_PATH,
-                        backgroundColor: isSelected ? 'rgba(210, 69, 62, 1)' : color.hex,
+                        backgroundColor: isSelected ? 'rgba(112, 172, 31, 1)' : color.hex,
                         backgroundImage: isSelected
                           ? 'none'
-                          : 'linear-gradient(rgba(0, 0, 0, 0.6), rgba(0, 0, 0, 0.6))',
+                          : 'linear-gradient(rgba(0, 0, 0, 0.25), rgba(0, 0, 0, 0.25))',
                       }}
-                      className={`w-[56px] h-[42px] sm:w-[64px] sm:h-[48px] absolute -z-10 left-1.5 top-1.5 ${
-                        isSelected ? '' : 'shadow-xl'
-                      }`}
+                      className={`w-[56px] h-[42px] sm:w-[64px] sm:h-[48px] absolute -z-10 left-1.5 top-1.5 ${isSelected ? '' : 'shadow-md'
+                        }`}
                     />
                   </div>
                 );
               })}
             </div>
             <div className="w-full text-center mt-1.5">
-              <span className="text-white text-xs sm:text-sm font-['Kdam_Thmor_Pro'] tracking-wide drop-shadow-[0_2px_4px_rgba(0,0,0,0.9)]">
+              <span className="text-[#111418] text-xs sm:text-sm font-['Poppins',sans-serif] tracking-wide">
                 {selectedColor.name}
               </span>
             </div>
@@ -319,11 +313,11 @@ export const MobileCustomizerBar: React.FC<MobileCustomizerBarProps> = ({
                 <div className="flex items-center gap-2.5 min-w-0 flex-1">
                   <div className="flex flex-col min-w-0">
                     <div className="flex items-center gap-2">
-                      <span className="text-white text-xs font-['Kdam_Thmor_Pro'] tracking-wider uppercase truncate">
+                      <span className="text-[#111418] text-xs font-['Poppins',sans-serif] tracking-wider uppercase truncate">
                         Enclosure Required
                       </span>
                     </div>
-                    <p className="text-[#A1A5B0] text-[10px] leading-tight pt-1">
+                    <p className="text-[#4b525d] text-[10px] leading-tight pt-1">
                       Select an enclosure first to customize its colors.
                     </p>
                   </div>
@@ -331,8 +325,7 @@ export const MobileCustomizerBar: React.FC<MobileCustomizerBarProps> = ({
                 <button
                   type="button"
                   onClick={() => handleSelectTab('enclosure')}
-                  style={{ clipPath: CHAMFER_CLIP_PATH }}
-                  className="ml-2 shrink-0 bg-[#D2453E] hover:bg-[#ad2b24] text-white text-[10px] font-['Kdam_Thmor_Pro'] uppercase tracking-wider px-2.5 py-1.5 transition-all active:scale-95 cursor-pointer flex items-center gap-1"
+                  className="ml-2 shrink-0 rounded-[6px] bg-[#70AC1F] hover:bg-[#5e9418] text-white text-[10px] font-['Poppins',sans-serif] uppercase tracking-wider px-2.5 py-1.5 transition-all active:scale-95 cursor-pointer flex items-center gap-1"
                 >
                   <span>Select</span>
                   <ArrowRight className="w-3 h-3" />
@@ -351,9 +344,8 @@ export const MobileCustomizerBar: React.FC<MobileCustomizerBarProps> = ({
                         key={color.id}
                         data-active={isSelected ? 'true' : 'false'}
                         data-item-id={color.id}
-                        className={`relative z-10 flex flex-col items-center shrink-0 origin-center transition-[transform,opacity] duration-200 ease-out will-change-transform ${
-                          isSelected ? 'z-30 scale-105' : 'z-10'
-                        }`}
+                        className={`relative z-10 flex flex-col items-center shrink-0 origin-center transition-[transform,opacity] duration-200 ease-out will-change-transform ${isSelected ? 'z-30 scale-105' : 'z-10'
+                          }`}
                       >
                         <button
                           type="button"
@@ -364,11 +356,10 @@ export const MobileCustomizerBar: React.FC<MobileCustomizerBarProps> = ({
                             }
                           }}
                           aria-label={`Select ${color.name}`}
-                          className={`w-[56px] h-[42px] sm:w-[64px] sm:h-[48px] cursor-pointer transition-[border-color,box-shadow,ring-color] duration-150 relative overflow-hidden ${
-                            isSelected
-                              ? 'border-[#fff] ring-2 ring-[#D1453E] ring-offset-2 ring-offset-[#1B1D20] shadow-[0_0_14px_rgba(209,69,62,0.6)]'
-                              : 'border-[#fff]/40 hover:border-white/80 opacity-90'
-                          }`}
+                          className={`w-[56px] h-[42px] sm:w-[64px] sm:h-[48px] cursor-pointer transition-[border-color,box-shadow,ring-color] duration-150 relative overflow-hidden ${isSelected
+                              ? 'border-[#fff] ring-2 ring-[#70AC1F] ring-offset-2 ring-offset-white shadow-[0_0_14px_rgba(112,172,31,0.45)]'
+                              : 'border-[#e2e5ea] hover:border-[#70AC1F]/60 opacity-90'
+                            }`}
                           style={{
                             background: color.patternCss || color.hex,
                             backgroundColor: color.hex,
@@ -389,22 +380,21 @@ export const MobileCustomizerBar: React.FC<MobileCustomizerBarProps> = ({
                           style={{
                             clipPath: CHAMFER_CLIP_PATH,
                             backgroundColor: isSelected
-                              ? 'rgba(210, 69, 62, 1)'
-                              : color.hex || '#18181A',
+                              ? 'rgba(112, 172, 31, 1)'
+                              : color.hex || '#e5e7eb',
                             backgroundImage: isSelected
                               ? 'none'
-                              : 'linear-gradient(rgba(0, 0, 0, 0.6), rgba(0, 0, 0, 0.6))',
+                              : 'linear-gradient(rgba(0, 0, 0, 0.25), rgba(0, 0, 0, 0.25))',
                           }}
-                          className={`w-[56px] h-[42px] sm:w-[64px] sm:h-[48px] absolute -z-10 left-1.5 top-1.5 ${
-                            isSelected ? '' : 'shadow-xl'
-                          }`}
+                          className={`w-[56px] h-[42px] sm:w-[64px] sm:h-[48px] absolute -z-10 left-1.5 top-1.5 ${isSelected ? '' : 'shadow-md'
+                            }`}
                         />
                       </div>
                     );
                   })}
                 </div>
                 <div className="w-full text-center mt-1.5">
-                  <span className="text-white text-xs sm:text-sm font-['Kdam_Thmor_Pro'] tracking-wide drop-shadow-[0_2px_4px_rgba(0,0,0,0.9)]">
+                  <span className="text-[#111418] text-xs sm:text-sm font-['Poppins',sans-serif] tracking-wide">
                     {selectedEnclosureColor.name}
                   </span>
                 </div>
@@ -428,11 +418,10 @@ export const MobileCustomizerBar: React.FC<MobileCustomizerBarProps> = ({
                     data-active={isSelected ? 'true' : 'false'}
                     type="button"
                     onClick={() => onSelectMobileSeat(seat)}
-                    className={`relative shrink-0 cursor-pointer flex items-center justify-center transition-all duration-200 ${
-                      isSelected
-                        ? 'w-12 h-12 sm:w-14 sm:h-14 border-2 border-[#D2453E] ring-2 ring-[#D2453E]/50 ring-offset-2 ring-offset-[#1B1D20] shadow-[0_0_12px_rgba(209,69,62,0.5)] z-10 scale-105'
-                        : 'w-11 h-11 sm:w-12 sm:h-12 border border-[#444751] hover:border-white/70 opacity-80'
-                    }`}
+                    className={`relative shrink-0 cursor-pointer flex items-center justify-center transition-all duration-200 ${isSelected
+                        ? 'w-12 h-12 sm:w-14 sm:h-14 border-2 border-[#70AC1F] ring-2 ring-[#70AC1F]/50 ring-offset-2 ring-offset-white shadow-[0_0_12px_rgba(112,172,31,0.4)] z-10 scale-105'
+                        : 'w-11 h-11 sm:w-12 sm:h-12 border border-[#e2e5ea] hover:border-[#70AC1F]/60 opacity-85'
+                      }`}
                     style={{
                       background:
                         seat.id === 'crimson-black'
@@ -446,7 +435,7 @@ export const MobileCustomizerBar: React.FC<MobileCustomizerBarProps> = ({
               })}
             </div>
             <div className="w-full text-center mt-1">
-              <span className="text-white text-xs sm:text-sm font-semibold tracking-wide drop-shadow-[0_1px_2px_rgba(0,0,0,0.8)]">
+              <span className="text-[#111418] text-xs sm:text-sm font-semibold tracking-wide">
                 {selectedSeats.displayName || selectedSeats.colorName}{' '}
                 {selectedSeats.price > 0 ? `(+$${selectedSeats.price})` : ''}
               </span>
@@ -504,15 +493,14 @@ export const MobileCustomizerBar: React.FC<MobileCustomizerBarProps> = ({
                     data-active={isChecked ? 'true' : 'false'}
                     type="button"
                     onClick={() => toggleAccessory(acc.id)}
-                    className={`relative shrink-0 cursor-pointer flex items-center justify-center bg-[#1c1e24] transition-all duration-200 ${
-                      isChecked
-                        ? 'w-12 h-12 sm:w-14 sm:h-14 border-2 border-[#D2453E] ring-2 ring-[#D2453E]/50 ring-offset-2 ring-offset-[#1B1D20] shadow-[0_0_12px_rgba(209,69,62,0.5)] z-10 scale-105'
-                        : 'w-11 h-11 sm:w-12 sm:h-12 border border-[#444751] hover:border-white/70 opacity-80'
-                    }`}
+                    className={`relative shrink-0 cursor-pointer flex items-center justify-center bg-[#f3f4f6] transition-all duration-200 ${isChecked
+                        ? 'w-12 h-12 sm:w-14 sm:h-14 border-2 border-[#70AC1F] ring-2 ring-[#70AC1F]/50 ring-offset-2 ring-offset-white shadow-[0_0_12px_rgba(112,172,31,0.4)] z-10 scale-105'
+                        : 'w-11 h-11 sm:w-12 sm:h-12 border border-[#e2e5ea] hover:border-[#70AC1F]/60 opacity-85'
+                      }`}
                   >
-                    <AccIcon className="w-5 h-5 sm:w-6 sm:h-6 text-white" />
+                    <AccIcon className={`w-5 h-5 sm:w-6 sm:h-6 ${isChecked ? 'text-[#70AC1F]' : 'text-[#4b525d]'}`} />
                     {isChecked && (
-                      <span className="absolute top-1 left-1 w-3.5 h-3.5 bg-[#D2453E] text-white flex items-center justify-center text-[9px] shadow-sm">
+                      <span className="absolute top-1 left-1 w-3.5 h-3.5 bg-[#70AC1F] text-white flex items-center justify-center text-[9px] shadow-sm">
                         <Check className="w-2.5 h-2.5 stroke-[3]" />
                       </span>
                     )}
@@ -525,7 +513,7 @@ export const MobileCustomizerBar: React.FC<MobileCustomizerBarProps> = ({
                 const focusedAcc =
                   accessoryOptions.find((a) => a.id === focusedAccessoryId) || accessoryOptions[0];
                 return (
-                  <span className="text-white text-xs sm:text-sm font-semibold tracking-wide drop-shadow-[0_1px_2px_rgba(0,0,0,0.8)]">
+                  <span className="text-[#111418] text-xs sm:text-sm font-semibold tracking-wide">
                     {focusedAcc.name} (+${focusedAcc.price})
                   </span>
                 );
@@ -572,23 +560,22 @@ export const MobileCustomizerBar: React.FC<MobileCustomizerBarProps> = ({
 
   return (
     <div
-      className={`flex md:hidden flex-col items-center w-full transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] ${
-        isDetailDrawerVisible
+      className={`flex md:hidden flex-col items-center w-full transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] ${isDetailDrawerVisible
           ? 'opacity-100 translate-y-0 scale-100 pointer-events-auto'
           : 'opacity-0 translate-y-6 scale-[0.98] pointer-events-none'
-      }`}
+        }`}
     >
       {/* Mobile Studio / Golf Course Toggle with Sliding Chamfered Indicator */}
       <div className="flex md:hidden pointer-events-auto mb-1.5 z-30 select-none shadow-xl">
         <div
-          className="relative flex items-center h-[34px] w-[108px] overflow-hidden bg-[#222428] shadow-lg"
+          className="relative flex items-center h-[34px] w-[108px] overflow-hidden bg-white border border-[#e2e5ea] shadow-lg"
           role="group"
           aria-label="Toggle Environment Mobile"
           style={{ clipPath: CHAMFER_CLIP_PATH }}
         >
-          {/* Sliding Solid Red Chamfered Active Background Indicator */}
+          {/* Sliding Solid Green Chamfered Active Background Indicator */}
           <div
-            className="absolute top-0 bottom-0 left-0 w-1/2 bg-[#D2453E] transition-[transform,background-color] duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] will-change-transform pointer-events-none"
+            className="absolute top-0 bottom-0 left-0 w-1/2 bg-[#70AC1F] transition-[transform,background-color] duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] will-change-transform pointer-events-none"
             style={{
               clipPath: CHAMFER_CLIP_PATH,
               transform:
@@ -601,18 +588,16 @@ export const MobileCustomizerBar: React.FC<MobileCustomizerBarProps> = ({
             type="button"
             onClick={() => handleEnvToggle(false)}
             aria-pressed={selectedOption === 'studio'}
-            className={`group relative z-10 w-1/2 h-full flex items-center justify-center px-2.5 cursor-pointer select-none transition-colors duration-200 active:scale-[0.98] ${
-              selectedOption === 'studio' ? 'text-white' : 'text-[#8b919d] hover:text-white'
-            }`}
+            className={`group relative z-10 w-1/2 h-full flex items-center justify-center px-2.5 cursor-pointer select-none transition-colors duration-200 active:scale-[0.98] ${selectedOption === 'studio' ? 'text-white' : 'text-[#111418]'
+              }`}
           >
             <img
               src={studioIconSrc}
               alt="Studio"
-              className={`w-4 h-4 object-contain shrink-0 transition-all duration-200 ${
-                selectedOption === 'studio'
-                  ? 'brightness-100 opacity-100 filter drop-shadow-[0_1px_3px_rgba(0,0,0,0.4)]'
-                  : 'opacity-65 group-hover:opacity-100 brightness-90'
-              }`}
+              className={`w-4 h-4 object-contain shrink-0 transition-all duration-200 ${selectedOption === 'studio'
+                  ? 'brightness-100 opacity-100'
+                  : 'brightness-0 opacity-75 group-hover:opacity-100'
+                }`}
             />
           </button>
 
@@ -621,35 +606,23 @@ export const MobileCustomizerBar: React.FC<MobileCustomizerBarProps> = ({
             type="button"
             onClick={() => handleEnvToggle(true)}
             aria-pressed={selectedOption === 'environment'}
-            className={`group relative z-10 w-1/2 h-full flex items-center justify-center px-2.5 cursor-pointer select-none transition-colors duration-200 active:scale-[0.98] ${
-              selectedOption === 'environment' ? 'text-white' : 'text-[#8b919d] hover:text-white'
-            }`}
+            className={`group relative z-10 w-1/2 h-full flex items-center justify-center px-2.5 cursor-pointer select-none transition-colors duration-200 active:scale-[0.98] ${selectedOption === 'environment' ? 'text-white' : 'text-[#111418]'
+              }`}
           >
             <img
               src={envIconSrc}
               alt="Golf Course"
-              className={`w-5 h-5 object-contain shrink-0 transition-all duration-200 ${
-                selectedOption === 'environment'
-                  ? 'brightness-100 opacity-100 filter drop-shadow-[0_1px_3px_rgba(0,0,0,0.4)]'
-                  : 'opacity-65 group-hover:opacity-100 brightness-90'
-              }`}
+              className={`w-5 h-5 object-contain shrink-0 transition-all duration-200 ${selectedOption === 'environment'
+                  ? 'brightness-100 opacity-100'
+                  : 'brightness-0 opacity-75 group-hover:opacity-100'
+                }`}
             />
           </button>
         </div>
       </div>
 
       {/* Mobile Dedicated Customizer Bar */}
-      <div className="relative flex md:hidden flex-col w-full h-[166px] min-h-[166px] max-h-[166px] bg-[#1B1D20] border-t border-[#262832] shadow-[0_-8px_30px_rgba(0,0,0,0.6)] pointer-events-auto overflow-hidden">
-        {/* Floating Close Button */}
-        {/* <button
-          type="button"
-          onClick={onCloseDrawer}
-          aria-label="Close customizer"
-          className="absolute top-2 right-2.5 z-30 p-1.5 text-white/70 hover:text-white bg-[#141518]/60 hover:bg-[#202227] rounded-full cursor-pointer transition-colors"
-        >
-          <X className="w-4 h-4 text-white hover:text-[#D2453E]" />
-        </button> */}
-
+      <div className="relative flex md:hidden flex-col w-full h-[166px] min-h-[166px] max-h-[166px] bg-white border-t border-[#e2e5ea] shadow-[0_-8px_30px_rgba(0,0,0,0.12)] pointer-events-auto overflow-hidden">
         {/* 2. Middle Options Slider */}
         <div className="w-full pt-2 pb-1 flex flex-col justify-center h-[110px] min-h-[110px] max-h-[110px] overflow-hidden">
           <div className="flex items-center w-full h-full min-w-0 overflow-hidden">
@@ -657,14 +630,13 @@ export const MobileCustomizerBar: React.FC<MobileCustomizerBarProps> = ({
           </div>
         </div>
 
-        {/* 3. Prev / Next Buttons (Only Next on Tab Index 0, Chamfered shape + #D2453E / hover:#ad2b24) */}
+        {/* 3. Prev / Next Buttons */}
         <div className="px-3 pb-3 pt-1 flex items-center gap-2 h-[56px] min-h-[56px] max-h-[56px] shrink-0">
           {!isFirstTab && (
             <button
               type="button"
               onClick={handlePrevTab}
-              style={{ clipPath: CHAMFER_CLIP_PATH }}
-              className="w-1/2 h-[42px] bg-[#D2453E] hover:bg-[#ad2b24] text-white px-4 uppercase text-sm tracking-wide flex items-center justify-between gap-2 transition-all duration-200 cursor-pointer group"
+              className="w-1/2 h-[42px] rounded-[6px] bg-white hover:bg-[#f3f4f6] border border-[#d1d5db] text-[#111418] px-4 uppercase text-sm tracking-wide flex items-center justify-between gap-2 transition-all duration-200 cursor-pointer group"
             >
               <ArrowLeft className="w-4 h-4 stroke-[2.5] transition-transform duration-200 group-hover:-translate-x-1" />
               <span>Prev</span>
@@ -673,10 +645,8 @@ export const MobileCustomizerBar: React.FC<MobileCustomizerBarProps> = ({
           <button
             type="button"
             onClick={handleNextTab}
-            style={{ clipPath: CHAMFER_CLIP_PATH }}
-            className={`${
-              isFirstTab ? 'w-full justify-center' : 'w-1/2 justify-between'
-            } h-[42px] bg-[#D2453E] hover:bg-[#ad2b24] text-white px-4 uppercase text-sm tracking-wide flex items-center gap-2 transition-all duration-200 cursor-pointer group`}
+            className={`${isFirstTab ? 'w-full justify-center' : 'w-1/2 justify-between'
+              } h-[42px] rounded-[6px] bg-[#70AC1F] hover:bg-[#5e9418] text-white px-4 uppercase text-sm tracking-wide flex items-center gap-2 transition-all duration-200 cursor-pointer group`}
           >
             <span>Next</span>
             <ArrowRight className="w-4 h-4 stroke-[2.5] transition-transform duration-200 group-hover:translate-x-1" />
