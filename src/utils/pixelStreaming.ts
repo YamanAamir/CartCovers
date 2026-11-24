@@ -1,26 +1,115 @@
 // StreamPixel and Unreal Engine Pixel Streaming communication utility
 
-type StreamListener = (data: any) => void;
+type StreamListener = (data: unknown) => void;
 const listeners: Set<StreamListener> = new Set();
 
-// Listen for messages from StreamPixel iframe
+const IGNORED_MESSAGE_SOURCES = ['react-devtools', 'vue-devtools', 'metamask'];
+
+const isNoiseMessage = (data: unknown): boolean => {
+  if (!data || typeof data !== 'object') return false;
+  const record = data as Record<string, unknown>;
+  const source = typeof record.source === 'string' ? record.source.toLowerCase() : '';
+  const type = typeof record.type === 'string' ? record.type.toLowerCase() : '';
+  if (IGNORED_MESSAGE_SOURCES.some((s) => source.includes(s))) return true;
+  if (type.startsWith('vite:') || type.startsWith('webpack')) return true;
+  if (record.target === 'metamask-inpage') return true;
+  return false;
+};
+
+// Listen for messages from StreamPixel / Unreal iframe (both JSON objects and plain strings)
 if (typeof window !== 'undefined') {
   window.addEventListener('message', (event) => {
     try {
-      const data = typeof event.data === 'string' ? JSON.parse(event.data) : event.data;
-      if (data) {
-        listeners.forEach((cb) => {
-          try {
-            cb(data);
-          } catch (e) {
-            console.error('Error in stream listener:', e);
-          }
-        });
+      let data: unknown = event.data;
+      if (typeof data === 'string') {
+        const trimmed = data.trim();
+        if (!trimmed) return;
+        try {
+          data = JSON.parse(trimmed);
+        } catch {
+          data = trimmed;
+        }
       }
+      if (data === undefined || data === null || isNoiseMessage(data)) return;
+
+      listeners.forEach((cb) => {
+        try {
+          cb(data);
+        } catch (e) {
+          console.error('Error in stream listener:', e);
+        }
+      });
     } catch {
-      // ignore
+      // ignore malformed messages
     }
   });
+}
+
+const STREAM_READY_TOKENS = new Set([
+  'ready',
+  'streamready',
+  'stream ready',
+  'stream is ready',
+  'unreal ready',
+  'videoinitialized',
+  'video initialized',
+  'playing',
+  'streaming',
+  'videostreamstarted',
+  'video stream started',
+  'stream started',
+  'webrtc connected',
+  'connected',
+]);
+
+const STREAM_NOT_READY_TOKENS = ['not ready', 'unready', 'loading', 'connecting', 'error', 'fail', 'disconnect'];
+
+const normalizeToken = (val: string): string =>
+  val.toLowerCase().trim().replace(/[_-]+/g, ' ').replace(/\s+/g, ' ');
+
+/**
+ * Checks whether an incoming postMessage payload from StreamPixel / Unreal Engine
+ * indicates the 3D stream is initialized and ready for interaction commands.
+ */
+export function isStreamReadyMessage(data: unknown): boolean {
+  if (!data || isNoiseMessage(data)) return false;
+
+  if (typeof data === 'string') {
+    const normalized = normalizeToken(data);
+    if (!normalized || STREAM_NOT_READY_TOKENS.some((bad) => normalized.includes(bad))) {
+      return false;
+    }
+    return STREAM_READY_TOKENS.has(normalized) || normalized.includes('stream is ready') || normalized.includes('stream ready');
+  }
+
+  if (typeof data === 'object') {
+    const obj = data as Record<string, unknown>;
+    if (obj.ready === true || obj.isReady === true || obj.streamReady === true || obj.stream_is_ready === true) {
+      return true;
+    }
+    const candidateKeys = [
+      'stage',
+      'state',
+      'status',
+      'type',
+      'event',
+      'message',
+      'action',
+      'command',
+      'descriptor',
+      'cart',
+      'data',
+      'value',
+    ];
+    for (const key of candidateKeys) {
+      const v = obj[key];
+      if (typeof v === 'string' && isStreamReadyMessage(v)) {
+        return true;
+      }
+    }
+  }
+
+  return false;
 }
 
 export function addStreamMessageListener(callback: StreamListener): () => void {
@@ -101,6 +190,64 @@ if (typeof window !== 'undefined') {
   window.addEventListener('orientationchange', handleWindowResize);
 }
 
+/** Cancels any pending scheduled startup/sub timers cleanly (used when switching carts or receiving early stream-ready). */
+export function cancelStartupSequence(): void {
+  if (activeStartupTimer) {
+    clearTimeout(activeStartupTimer);
+    activeStartupTimer = null;
+  }
+  activeSubTimers.forEach((t) => clearTimeout(t));
+  activeSubTimers = [];
+  lastScheduledCart = null;
+}
+
+/** Immediately emits the ordered Unreal/StreamPixel startup sequence for the active cart prefix. */
+export function dispatchStartupSequenceNow(
+  cartName: string,
+  initialColorId?: string,
+  deviceOverride?: 'Desktop' | 'Mobile'
+): void {
+  cancelStartupSequence();
+  lastScheduledCart = cartName;
+  activeWheelByCart[resolveCartPrefix(cartName)] = 'Standard';
+
+  // 1. Startup postMessage
+  emitUIInteraction({ cart: 'Startup' });
+
+  // 2. Desktop ya Mobile postMessage (using cart key) based on current screen width at time of sending
+  const currentDevice = getDeviceType(deviceOverride);
+  lastDeviceSent = currentDevice;
+
+  activeSubTimers.push(
+    setTimeout(() => {
+      emitUIInteraction({ cart: currentDevice });
+    }, 100)
+  );
+
+  // 3. Studio environment postMessage
+  activeSubTimers.push(
+    setTimeout(() => {
+      emitUIInteraction({ cart: 'Studio' });
+    }, 200)
+  );
+
+  // 4. Selected cart ka name postMessage
+  activeSubTimers.push(
+    setTimeout(() => {
+      emitUIInteraction({ cart: cartName });
+    }, 300)
+  );
+
+  // 5. Initial selected color postMessage if provided
+  if (initialColorId) {
+    activeSubTimers.push(
+      setTimeout(() => {
+        emitUIInteraction({ cart: applyActiveCartPrefix(initialColorId, cartName) });
+      }, 400)
+    );
+  }
+}
+
 export function sendStartupSequence(
   cartName: string,
   initialColorId?: string,
@@ -109,59 +256,17 @@ export function sendStartupSequence(
 ): () => void {
   // If already pending for this cartName, don't restart or cancel it (avoids React StrictMode cancellation)
   if (lastScheduledCart === cartName && activeStartupTimer !== null) {
-    return () => { };
+    return () => {};
   }
+  cancelStartupSequence();
   lastScheduledCart = cartName;
   activeWheelByCart[resolveCartPrefix(cartName)] = 'Standard';
-
-  // Clear any previous brand timers if brand actually changed
-  if (activeStartupTimer) {
-    clearTimeout(activeStartupTimer);
-    activeStartupTimer = null;
-  }
-  activeSubTimers.forEach((t) => clearTimeout(t));
-  activeSubTimers = [];
 
   console.log(`[StreamPixel] Waiting ${delayMs / 1000}s delay before sending startup post messages...`);
 
   activeStartupTimer = setTimeout(() => {
     activeStartupTimer = null;
-
-    // 1. Startup postMessage
-    emitUIInteraction({ cart: 'Startup' });
-
-    // 2. Desktop ya Mobile postMessage (using cart key) based on current screen width at time of sending
-    const currentDevice = getDeviceType(deviceOverride);
-    lastDeviceSent = currentDevice;
-
-    activeSubTimers.push(
-      setTimeout(() => {
-        emitUIInteraction({ cart: currentDevice });
-      }, 100)
-    );
-
-    // 3. Studio environment postMessage
-    activeSubTimers.push(
-      setTimeout(() => {
-        emitUIInteraction({ cart: 'Studio' });
-      }, 200)
-    );
-
-    // 4. Selected cart ka name postMessage
-    activeSubTimers.push(
-      setTimeout(() => {
-        emitUIInteraction({ cart: cartName });
-      }, 300)
-    );
-
-    // 5. Initial selected color postMessage if provided
-    if (initialColorId) {
-      activeSubTimers.push(
-        setTimeout(() => {
-          emitUIInteraction({ cart: applyActiveCartPrefix(initialColorId, cartName) });
-        }, 400)
-      );
-    }
+    dispatchStartupSequenceNow(cartName, initialColorId, deviceOverride);
   }, delayMs);
 
   return () => {

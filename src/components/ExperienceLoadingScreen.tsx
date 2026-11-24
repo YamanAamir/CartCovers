@@ -49,15 +49,15 @@ export const ExperienceLoadingScreen: React.FC<ExperienceLoadingScreenProps> = (
           <Header />
         </div>
 
-        <div className="md:hidden w-full h-[52px] bg-white border-b border-[#e5e5e5] px-4 flex items-center justify-between z-50">
+        <div className="md:hidden w-full h-[52px] bg-[#3c4d3f] border-b border-white/10 px-4 flex items-center justify-between z-50">
           <div className="flex items-center">
             <img
               src={mainLogo}
-              alt="Golf Carts Modified"
+              alt="CartCovers.com"
               className="h-6 sm:h-7 w-auto object-contain block"
             />
           </div>
-          <span className="text-[11px] sm:text-xs font-bold tracking-[0.22em] text-[#6B7280] uppercase select-none font-sans">
+          <span className="text-[11px] sm:text-xs font-semibold tracking-[0.22em] text-white/85 uppercase select-none font-sans">
             3D CONFIGURATOR
           </span>
         </div>

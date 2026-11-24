@@ -34,6 +34,7 @@ function App() {
   };
 
   const isLoadingRoute = location.pathname === '/loading';
+  const isLandingRoute = location.pathname === '/';
   const isCustomizerRoute =
     location.pathname.startsWith('/product') || location.pathname.startsWith('/customizer');
 
@@ -53,6 +54,7 @@ function App() {
     <div className="flex flex-col h-full min-h-0 w-full overflow-hidden bg-[#f6f5f3]">
       {!isLoadingRoute && !isCustomizerRoute && (
         <Header
+          variant={isLandingRoute ? 'landing' : 'default'}
           onSaveBuild={handleSaveBuild}
           onContactUs={handleContactUs}
         />

@@ -196,7 +196,7 @@ export const TabOptionsRenderer: React.FC<TabOptionsRendererProps> = ({
                     isSelected ? 'text-[#5a8c18]' : 'text-[#6b7280]'
                   }`}
                 >
-                  {item.color.price > 0 ? `+$${item.color.price.toFixed(2)}` : 'Included'}
+                  Included
                 </span>
               </button>
             );

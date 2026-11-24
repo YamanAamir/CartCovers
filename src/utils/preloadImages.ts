@@ -12,12 +12,14 @@ import cart3 from '../assets/cart3.webp';
 import cart4 from '../assets/cart4.webp';
 import cart5 from '../assets/cart5.webp';
 import frontPageBg from '../assets/frontPageBg.webp';
-import mainPageBgImg from '../assets/mainPageBgImg.png';
+import mainPageBgImg from '../assets/mainPageBgImg.webp';
 import mainPageBgImgMob from '../assets/mainPageBgImgMob.png';
+import brandPageBgImage from '../assets/brandPageBgImage.webp';
 import bottomLeftEffect from '../assets/bottomLeftEffect.svg';
 
 // Main UI assets
 import mainLogo from '../assets/mainLogo.webp';
+import mainLogoOld from '../assets/mainLogoOld.webp';
 import cart01 from '../assets/cart01.webp';
 import iframeDummyImg from '../assets/iframeDummyImg.webp';
 import golfCourseBg from '../assets/golf-course-bg.jpg';
@@ -77,6 +79,7 @@ export const ALL_PRELOAD_IMAGES: string[] = [
   // Landing Page & Hero
   mainPageBgImg,
   mainPageBgImgMob,
+  brandPageBgImage,
   bottomLeftEffect,
 
   // Brand selection & Hero
@@ -94,6 +97,7 @@ export const ALL_PRELOAD_IMAGES: string[] = [
 
   // Main UI
   mainLogo,
+  mainLogoOld,
   cart01,
   iframeDummyImg,
   golfCourseBg,

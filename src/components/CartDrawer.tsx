@@ -17,6 +17,12 @@ export interface ConfigurationSummaryItem {
   onRemove?: () => void;
 }
 
+const formatUsd = (amount: number): string =>
+  `$${amount.toLocaleString('en-US', {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  })}`;
+
 interface CartDrawerProps {
   isOpen: boolean;
   onClose: () => void;
@@ -265,7 +271,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
                       {displayEnclosureTitle}
                     </h3>
                     <p className="text-sm font-medium text-[#70AC1F] mt-1.5 font-['Poppins',sans-serif]">
-                      ${totalPrice.toLocaleString()}
+                      {formatUsd(selectedEnclosure.price)}
                     </p>
                   </div>
                   {onRemoveEnclosure && (
@@ -391,7 +397,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
               Subtotal
             </span>
             <span className="text-base sm:text-lg font-medium text-[#111418] tracking-tight font-['Poppins',sans-serif]">
-              ${totalPrice.toLocaleString()}
+              {formatUsd(totalPrice)}
             </span>
           </div>
 

@@ -1,8 +1,6 @@
 import React, { useEffect } from 'react';
 import { ArrowRight } from 'lucide-react';
-import mainPageBgImg from '../assets/mainPageBgImg.png';
-import mainPageBgImgMob from '../assets/mainPageBgImgMob.png';
-import bottomLeftEffect from '../assets/bottomLeftEffect.svg';
+import mainPageBgImg from '../assets/mainPageBgImg.webp';
 
 export interface LandingPageProps {
   onStartBuild: () => void;
@@ -10,119 +8,99 @@ export interface LandingPageProps {
 
 export const LandingPage: React.FC<LandingPageProps> = ({ onStartBuild }) => {
   useEffect(() => {
-    document.title = 'Customize your Golf Cart | Golf Carts Modified';
+    document.title = 'Customize Your Golf Cart | CartCovers';
   }, []);
 
   return (
-    <main className="relative flex-1 min-h-0 h-full w-full overflow-hidden select-none bg-[#eae8e5]">
+    <main className="relative flex-1 min-h-0 h-full w-full overflow-hidden select-none bg-[#1c261d]">
       {/* =========================================================================
-          Mobile / Tablet View (< lg) matching mobile screenshot
+          Mobile View (< md)
           ========================================================================= */}
       <div
-        className="flex md:hidden relative w-full h-full flex-col justify-between items-center bg-cover bg-center bg-no-repeat py-14 px-4 z-10"
-        style={{ backgroundImage: `url(${mainPageBgImgMob})` }}
+        className="flex md:hidden relative w-full h-full flex-col justify-between items-center bg-cover bg-[74%_center] bg-no-repeat py-12 px-5 z-10"
+        style={{ backgroundImage: `url(${mainPageBgImg})` }}
       >
-        {/* Top Hero Typography Section (Centered) */}
+        {/* Top Hero Typography Section */}
         <section className="relative z-20 flex flex-col items-center text-center w-full max-w-[340px] pt-1">
-          {/* Tagline + Red Horizontal Indicator Line */}
-          <span className="font-['Poppins',sans-serif] text-[12px] sm:text-base font-normal uppercase tracking-[2.5px] text-[#111418]">
-            3D CONFIGURATOR
-          </span>
-          <div
-            className="w-10 sm:w-12 h-1 bg-[#70AC1F] rounded-full mt-2 mb-2"
-            aria-hidden="true"
-          />
+          <div className="flex items-center justify-center gap-3 mb-2">
+            <span className="font-['Poppins',sans-serif] text-[11px] font-normal uppercase tracking-[0.28em] text-white/95">
+              3D CONFIGURATOR
+            </span>
+            <span className="w-8 h-[1.5px] bg-white/85 inline-block" aria-hidden="true" />
+          </div>
 
-          {/* Main Headline */}
-          <h1 className="font-['Poppins',sans-serif] text-[35px]  leading-[1.2] tracking-tight text-[#111418] mb-2 sm:mb-2.5">
-            <span className="block">Customize your</span>
-            <span className="block text-[#70AC1F]">Golf Cart</span>
+          <h1 className="font-['Poppins',sans-serif] text-[36px] font-light leading-[1.12] tracking-tight mb-2.5">
+            <span className="block text-white">Customize Your</span>
+            <span className="block text-[#B0E31E]">Golf Cart</span>
           </h1>
 
-          {/* Subtitle Description */}
-          <p className="font-['Poppins',sans-serif] text-[12px] text-[#2c2f35] leading-snug max-w-[270px] sm:max-w-[300px] mx-auto font-normal">
-            Design, customize, and visualize your golf cart in 3D with real options, colors, and accessories.
+          <p className="font-['Poppins',sans-serif] text-xs text-white/95 leading-relaxed max-w-[300px] mx-auto font-normal">
+            Design, customize, and visualize your golf cart in 3D with real options, colors, and
+            accessories.
           </p>
         </section>
 
-
-        {/* Bottom CTA Button Section (Centered right over the floor reflection) */}
+        {/* Bottom CTA Button */}
         <div className="relative z-20 w-full flex justify-center">
           <button
             type="button"
             onClick={onStartBuild}
             id="btn-start-build-mob"
-            className="relative inline-flex items-center justify-between gap-5 rounded-[6px] bg-[#70AC1F] hover:bg-[#5e9418] active:bg-[#4e7c12] text-white px-7 sm:px-8 py-3 text-base sm:text-lg font-['Poppins',sans-serif] font-normal transition-all duration-200 cursor-pointer shadow-[0_4px_16px_rgba(112,172,31,0.35)] active:scale-[0.98] select-none"
+            className="relative inline-flex items-center justify-center gap-4 rounded-[6px] bg-[#B0E31E] hover:bg-[#9ed018] active:bg-[#8cb814] text-[#111418] px-7 py-3.5 text-[15px] font-['Poppins',sans-serif] font-medium transition-all duration-200 cursor-pointer shadow-[0_6px_20px_rgba(0,0,0,0.28)] active:scale-[0.98] select-none"
           >
-            <span>Start Build</span>
-            <ArrowRight className="w-5 h-5 stroke-[2.5]" />
+            <span>Start Building</span>
+            <ArrowRight className="w-4 h-4 stroke-[2.2]" />
           </button>
         </div>
-
-        {/* Bottom-Left Corner Graphic Effect */}
-        <img
-          src={bottomLeftEffect}
-          alt=""
-          aria-hidden="true"
-          className="absolute bottom-0 left-0 w-[46%] sm:w-[35%] max-w-[200px] object-contain pointer-events-none select-none z-10"
-        />
       </div>
 
       {/* =========================================================================
-          Desktop View (>= lg)
+          Desktop View (>= md)
           ========================================================================= */}
-      <div className="hidden md:flex relative w-full h-full flex-col justify-between overflow-hidden">
-        {/* Studio Background Image with Golf Cart */}
+      <div className="hidden md:flex relative w-full h-full flex-col justify-end overflow-hidden">
+        {/* Full-bleed Golf Course Background Image (includes built-in left opacity scrim) */}
         <div
-          className="absolute inset-0 w-full h-full bg-cover bg-no-repeat bg-[center_right_35%] pointer-events-none"
+          className="absolute inset-0 w-full h-full bg-cover bg-center bg-no-repeat pointer-events-none"
           style={{ backgroundImage: `url(${mainPageBgImg})` }}
           aria-hidden="true"
         />
 
-        {/* Hero Typography & CTA Section (Left-aligned) */}
-        <div className="relative z-20 flex-1 flex flex-col justify-center px-8 xl:px-12 2xl:px-28 max-w-[820px]">
-          {/* 3D Configurator Tagline + Red Horizontal Indicator */}
-          <div className="flex items-center gap-4 mb-3.5">
-            <span className="font-['Poppins',sans-serif] text-sm lg:text-[15px] 2xl:text-[18px] font-normal uppercase tracking-[2.5px] text-[#111418]">
+        {/* Hero Typography & CTA Section (Lower-Left Aligned matching reference) */}
+        <div className="relative z-20 flex flex-col justify-end px-6 md:px-10 lg:px-12 pb-10 md:pb-12 lg:pb-14 xl:pb-16 max-w-[920px]">
+          {/* 3D Configurator Tagline + Thin White Horizontal Line */}
+          <div className="flex items-center gap-4 mb-4">
+            <span className="font-['Poppins',sans-serif] text-xs md:text-[13px] lg:text-[15px] xl:text-[16px] 2xl:text-[17px] font-normal uppercase tracking-[0.26em] text-white/95">
               3D CONFIGURATOR
             </span>
             <span
-              className="w-12 h-1.5 bg-[#70AC1F] rounded-full inline-block"
+              className="w-16 lg:w-24 xl:w-28 h-[1.5px] bg-white/85 inline-block"
               aria-hidden="true"
             />
           </div>
 
           {/* Main Headline */}
-          <h1 className="font-['Poppins',sans-serif] text-5xl md:text-[45px] xl:text-[60px] 2xl:text-[78px] leading-[1.04] tracking-tight text-[#111418] mb-5">
-            <span className="block">Customize your</span>
-            <span className="block text-[#70AC1F]">Golf Cart</span>
+          <h1 className="font-['Poppins',sans-serif] text-5xl md:text-[58px] lg:text-[68px] xl:text-[78px] 2xl:text-[88px] font-light leading-[1.06] tracking-tight mb-5">
+            <span className="block text-white">Customize Your</span>
+            <span className="block text-[#B0E31E]">Golf Cart</span>
           </h1>
 
           {/* Subtitle Description */}
-          <p className="font-['Poppins',sans-serif] text-sm md:text-base lg:text-[14px] 2xl:text-[17px] text-[#2c2f35] leading-relaxed max-w-[380px] lg:max-w-[400px] mb-8 md:mb-9 font-normal">
+          <p className="font-['Poppins',sans-serif] text-sm md:text-[15px] lg:text-[17px] xl:text-[18px] 2xl:text-[20px] text-white/95 leading-relaxed max-w-[430px] lg:max-w-[470px] xl:max-w-[500px] mb-8 lg:mb-9 font-normal">
             Design, customize, and visualize your golf cart in 3D with real options, colors, and
             accessories.
           </p>
 
-          {/* Start Build Button with Rounded Corners */}
+          {/* Start Building Button */}
           <button
             type="button"
             onClick={onStartBuild}
             id="btn-start-build"
-            className="relative inline-flex items-center justify-between gap-6 rounded-[6px] bg-[#70AC1F] hover:bg-[#5e9418] active:bg-[#4e7c12] text-white px-9 py-3.5 text-lg lg:text-xl font-['Poppins',sans-serif] font-normal transition-all duration-200 cursor-pointer shadow-[0_4px_16px_rgba(112,172,31,0.35)] hover:shadow-[0_6px_22px_rgba(112,172,31,0.45)] hover:-translate-y-0.5 active:translate-y-0 active:scale-[0.99] group select-none w-fit"
+            className="relative inline-flex items-center justify-center gap-4 rounded-[6px] bg-[#B0E31E] hover:bg-[#9ed018] active:bg-[#8cb814] text-[#111418] px-7 py-3.5 lg:px-8 lg:py-4 text-[15px] lg:text-base font-['Poppins',sans-serif] font-medium transition-all duration-200 cursor-pointer shadow-[0_6px_22px_rgba(0,0,0,0.25)] hover:-translate-y-0.5 active:translate-y-0 active:scale-[0.99] group select-none w-fit"
           >
-            <span>Start Build</span>
-            <ArrowRight className="w-6 h-6 stroke-[2.5] transition-transform duration-200 group-hover:translate-x-1" />
+            <span>Start Building</span>
+            <ArrowRight className="w-[18px] h-[18px] stroke-[2.2] transition-transform duration-200 group-hover:translate-x-1" />
           </button>
         </div>
-
-        {/* Bottom Left Corner Graphic Effect */}
-        <img
-          src={bottomLeftEffect}
-          alt=""
-          aria-hidden="true"
-          className="absolute bottom-0 left-0 w-[20%] object-contain pointer-events-none select-none z-10"
-        />
       </div>
     </main>
   );

@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { ArrowLeft, ArrowRight, ChevronRight, Lock, Sparkles, X } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Check, ChevronRight, Lock, Sparkles, X } from 'lucide-react';
 import {
   ENABLED_TAB_IDS,
   ENCLOSURE_IMAGE_MAP,
@@ -11,6 +11,7 @@ import {
   type TabType,
 } from '../data/customizerConfig';
 import TabOptionsRenderer, { type TabOptionsRendererProps } from './TabOptionsRenderer';
+import type { CartModelItem } from './BrandSelector';
 import type {
   CartColorConfig,
   EnclosureColorConfig,
@@ -18,6 +19,10 @@ import type {
 
 export interface CustomizerSidebarProps extends TabOptionsRendererProps {
   brandDisplayTitle: string;
+  currentModelId: string;
+  brandModels: CartModelItem[];
+  onSwitchModel: (model: CartModelItem) => void;
+  isSwitchingCart?: boolean;
   tabsList: TabConfigItem[];
   isDetailDrawerOpen: boolean;
   selectedOverlayCategory: TabType | null;
@@ -44,6 +49,10 @@ const CATEGORY_ROW_TITLES: Partial<Record<TabType, string>> = {
 
 export const CustomizerSidebar: React.FC<CustomizerSidebarProps> = ({
   brandDisplayTitle,
+  currentModelId,
+  brandModels,
+  onSwitchModel,
+  isSwitchingCart = false,
   tabsList,
   isDetailDrawerOpen,
   selectedOverlayCategory,
@@ -191,9 +200,67 @@ export const CustomizerSidebar: React.FC<CustomizerSidebarProps> = ({
               <p className="text-xs sm:text-[13px] text-[#6b7280] mt-0.5 sm:mt-1">
                 Build and personalize your golf cart.
               </p>
+
+              {/* Model / Cart Switcher within Active Brand */}
+              {brandModels.length > 0 && (
+                <div className="mt-3 pt-2.5 border-t border-[#eceef1]" id="cart-model-switcher">
+                  <span className="text-[10px] font-semibold tracking-[1.2px] uppercase text-[#6b7280] block mb-1.5">
+                    {brandModels.length > 1 ? 'Select Cart Model' : 'Cart Model'}
+                  </span>
+                  <div
+                    className={`grid gap-2 ${
+                      brandModels.length > 1 ? 'grid-cols-2' : 'grid-cols-1'
+                    }`}
+                  >
+                    {brandModels.map((modelItem) => {
+                      const isModelActive =
+                        modelItem.id.toLowerCase() === currentModelId.toLowerCase();
+                      const label = modelItem.shortLabel || modelItem.name;
+                      return (
+                        <button
+                          key={modelItem.id}
+                          type="button"
+                          id={`btn-switch-model-${modelItem.id}`}
+                          data-model-id={modelItem.id}
+                          aria-pressed={isModelActive}
+                          disabled={isSwitchingCart || brandModels.length === 1}
+                          onClick={() => {
+                            if (!isModelActive && !isSwitchingCart) {
+                              onSwitchModel(modelItem);
+                            }
+                          }}
+                          className={`flex items-center gap-2 px-2.5 py-2 rounded-[8px] text-left transition-all duration-150 ${
+                            isModelActive
+                              ? 'border-[1.5px] border-[#70AC1F] bg-[#eef8e1] text-[#111418] shadow-xs'
+                              : 'border border-[#e2e5ea] bg-white hover:border-[#70AC1F]/60 hover:bg-[#f9fafb] text-[#4b525d] cursor-pointer'
+                          } ${isSwitchingCart ? 'opacity-65 cursor-wait' : ''}`}
+                        >
+                          <img
+                            src={modelItem.cartImage}
+                            alt={label}
+                            className="w-8 h-6 object-contain shrink-0 rounded-[3px]"
+                          />
+                          <span className="text-xs font-semibold leading-tight truncate flex-1">
+                            {label}
+                          </span>
+                          {isModelActive && (
+                            <span className="w-4 h-4 rounded-full bg-[#70AC1F] text-white flex items-center justify-center shrink-0">
+                              <Check className="w-2.5 h-2.5 stroke-[3]" />
+                            </span>
+                          )}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              )}
             </div>
 
-            <div className="flex-1 min-h-0 overflow-y-auto thin-scrollbar px-4 sm:px-6 py-1.5 sm:py-2 space-y-2.5">
+            <div
+              className={`flex-1 min-h-0 overflow-y-auto thin-scrollbar px-4 sm:px-6 py-1.5 sm:py-2 space-y-2.5 transition-opacity ${
+                isSwitchingCart ? 'pointer-events-none opacity-60' : ''
+              }`}
+            >
               {tabsList.map((tab) => {
                 const isLocked = Boolean(tab.disabled);
                 const isHighlighted = !isLocked && highlightedCategoryId === tab.id;
@@ -252,7 +319,11 @@ export const CustomizerSidebar: React.FC<CustomizerSidebarProps> = ({
               })}
             </div>
 
-            <div className="shrink-0 px-4 py-3 sm:px-6 sm:py-4 border-t border-[#e5e7eb] bg-white flex items-center gap-2.5 sm:gap-3">
+            <div
+              className={`shrink-0 px-4 py-3 sm:px-6 sm:py-4 border-t border-[#e5e7eb] bg-white flex items-center gap-2.5 sm:gap-3 transition-opacity ${
+                isSwitchingCart ? 'pointer-events-none opacity-60' : ''
+              }`}
+            >
               <button
                 type="button"
                 onClick={onBackToBrands}
@@ -289,7 +360,22 @@ export const CustomizerSidebar: React.FC<CustomizerSidebarProps> = ({
              VIEW 2: Active Category Options View
              ================================================================ */
           <>
-            <div className="px-4 pt-3.5 pb-3 sm:px-6 sm:pt-5 sm:pb-3.5 border-b border-[#e5e7eb] shrink-0 bg-white">
+            <div className="px-4 pt-3 pb-3 sm:px-6 sm:pt-4 sm:pb-3.5 border-b border-[#e5e7eb] shrink-0 bg-white">
+              <button
+                type="button"
+                id="btn-sidebar-back-to-categories"
+                onClick={onBackToCategories}
+                disabled={isSwitchingCart}
+                className="group inline-flex items-center gap-1.5 px-2.5 py-1 mb-2.5 rounded-[6px] border border-[#e2e5ea] bg-[#f9fafb] hover:bg-[#eef8e1] hover:border-[#70AC1F]/50 text-[#111418] text-xs font-medium transition-all duration-150 cursor-pointer disabled:pointer-events-none disabled:opacity-60"
+                aria-label="Back to categories"
+              >
+                <ArrowLeft
+                  className="w-3.5 h-3.5 text-[#4b525d] group-hover:text-[#70AC1F] transition-transform duration-150 group-hover:-translate-x-0.5"
+                  strokeWidth={2.3}
+                />
+                <span>Back to Categories</span>
+              </button>
+
               <span className="text-[10px] sm:text-[11px] font-semibold tracking-[1.5px] uppercase text-[#6b7280] block mb-0.5">
                 CUSTOMIZE YOUR CART
               </span>
@@ -337,7 +423,11 @@ export const CustomizerSidebar: React.FC<CustomizerSidebarProps> = ({
               )}
             </div>
 
-            <div className="shrink-0 px-4 py-3 sm:px-6 sm:py-4 border-t border-[#e5e7eb] bg-white flex items-center gap-2.5 sm:gap-3">
+            <div
+              className={`shrink-0 px-4 py-3 sm:px-6 sm:py-4 border-t border-[#e5e7eb] bg-white flex items-center gap-2.5 sm:gap-3 transition-opacity ${
+                isSwitchingCart ? 'pointer-events-none opacity-60' : ''
+              }`}
+            >
               <button
                 type="button"
                 onClick={() => {
