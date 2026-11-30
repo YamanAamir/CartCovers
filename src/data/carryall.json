@@ -86,8 +86,8 @@
       "name": "Carryall 502 Hoodie Enclosure",
       "brandTag": "CARRYALL",
       "sides": "3 Sided",
-      "price": 399,
-      "msrp": 399,
+      "price": 395,
+      "msrp": 450,
       "imageKey": "clubcar_enclosure",
       "description": "This 4-sided enclosure provides all-weather protection for your Club Car Carryall golf cart. It features marine-grade fabric, a patented windshield extrusion system for a tight seal, and jam cleat bungee hooks for easy installation. The side panels roll up into a Zipper Storage Valance and are compatible with the Club Pro Cabana.",
       "features": [
@@ -107,8 +107,8 @@
       "name": "Carryall Hoodie Enclosure",
       "brandTag": "CARRYALL",
       "sides": "3 Sided",
-      "price": 430,
-      "msrp": 430,
+      "price": 395,
+      "msrp": 450,
       "imageKey": "clubcar_enclosure",
       "description": "This 3-sided enclosure provides all-weather protection for your Club Car Carryall golf cart. It features marine-grade fabric, a patented windshield extrusion system for a tight seal, and jam cleat bungee hooks for easy installation. The side panels roll up into a Zipper Storage Valance and are compatible with the Club Pro Cabana.",
       "features": [
@@ -238,14 +238,12 @@
     }
   ],
   "defaults": {
-    "colorId": "Carryall_MetallicCashmere",
+    "colorId": "Carryall_MatteBlueOnyx",
     "enclosureId": null,
     "enclosureColorId": "_Beige",
     "seatId": "camel-tan",
     "wheelId": "standard",
-    "accessoryIds": [
-      "rear-seat"
-    ],
+    "accessoryIds": [],
     "environment": "studio"
   }
 }

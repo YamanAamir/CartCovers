@@ -1,7 +1,67 @@
 // StreamPixel and Unreal Engine Pixel Streaming communication utility
 
-type StreamListener = (data: unknown) => void;
+export interface ReceivedUnrealMessage {
+  timestamp: string;
+  origin: string;
+  source: MessageEventSource | null;
+  raw: unknown;
+  parsed: unknown;
+}
+
+export interface ActiveStreamTransport {
+  send: (payload: Record<string, unknown> | string) => boolean;
+  setHoverMouse?: (enabled: boolean) => void;
+}
+
+type StreamListener = (data: unknown, meta?: ReceivedUnrealMessage) => void;
 const listeners: Set<StreamListener> = new Set();
+const receivedStreamMessages: ReceivedUnrealMessage[] = [];
+const MAX_STORED_MESSAGES = 200;
+
+let activeStreamTransport: ActiveStreamTransport | null = null;
+const pendingSdkMessages: Array<Record<string, unknown> | string> = [];
+const MAX_PENDING_SDK_MESSAGES = 20;
+
+export function extractStreamPixelAppId(url: string): string | null {
+  if (!url) return null;
+  try {
+    const parsed = new URL(url.trim());
+    const host = parsed.hostname.toLowerCase();
+    if (!host.endsWith('streampixel.io')) return null;
+    const segments = parsed.pathname.split('/').filter(Boolean);
+    const candidate = segments[segments.length - 1];
+    if (candidate && /^[a-f0-9]{16,64}$/i.test(candidate)) {
+      return candidate;
+    }
+    return null;
+  } catch {
+    return null;
+  }
+}
+
+export function setActiveStreamTransport(transport: ActiveStreamTransport | null): void {
+  activeStreamTransport = transport;
+  if (!transport) {
+    pendingSdkMessages.length = 0;
+  }
+}
+
+export function clearActiveStreamTransport(transport?: ActiveStreamTransport): void {
+  if (!transport || activeStreamTransport === transport) {
+    activeStreamTransport = null;
+    pendingSdkMessages.length = 0;
+  }
+}
+
+export function flushPendingSdkMessages(): void {
+  if (!activeStreamTransport || pendingSdkMessages.length === 0) return;
+  while (pendingSdkMessages.length > 0) {
+    const next = pendingSdkMessages[0];
+    const sent = activeStreamTransport.send(next);
+    if (!sent) break;
+    pendingSdkMessages.shift();
+  }
+}
 
 const IGNORED_MESSAGE_SOURCES = ['react-devtools', 'vue-devtools', 'metamask'];
 
@@ -16,29 +76,62 @@ const isNoiseMessage = (data: unknown): boolean => {
   return false;
 };
 
+export function dispatchIncomingStreamMessage(
+  rawData: unknown,
+  origin = 'streampixel-sdk',
+  source: MessageEventSource | null = null
+): void {
+  if (rawData === undefined || rawData === null || isNoiseMessage(rawData)) {
+    return;
+  }
+
+  let parsedData: unknown = rawData;
+  if (typeof rawData === 'string') {
+    const trimmed = rawData.trim();
+    if (!trimmed) return;
+    try {
+      parsedData = JSON.parse(trimmed);
+    } catch {
+      parsedData = trimmed;
+    }
+  }
+
+  if (parsedData === undefined || parsedData === null || isNoiseMessage(parsedData)) {
+    return;
+  }
+
+  const entry: ReceivedUnrealMessage = {
+    timestamp: new Date().toISOString(),
+    origin,
+    source,
+    raw: rawData,
+    parsed: parsedData,
+  };
+
+  receivedStreamMessages.push(entry);
+  if (receivedStreamMessages.length > MAX_STORED_MESSAGES) {
+    receivedStreamMessages.shift();
+  }
+
+  console.log('[StreamPixel] ← Received from Unreal:', parsedData, {
+    origin: entry.origin,
+    raw: entry.raw,
+  });
+
+  listeners.forEach((cb) => {
+    try {
+      cb(parsedData, entry);
+    } catch (e) {
+      console.error('Error in stream listener:', e);
+    }
+  });
+}
+
 // Listen for messages from StreamPixel / Unreal iframe (both JSON objects and plain strings)
 if (typeof window !== 'undefined') {
-  window.addEventListener('message', (event) => {
+  window.addEventListener('message', (event: MessageEvent) => {
     try {
-      let data: unknown = event.data;
-      if (typeof data === 'string') {
-        const trimmed = data.trim();
-        if (!trimmed) return;
-        try {
-          data = JSON.parse(trimmed);
-        } catch {
-          data = trimmed;
-        }
-      }
-      if (data === undefined || data === null || isNoiseMessage(data)) return;
-
-      listeners.forEach((cb) => {
-        try {
-          cb(data);
-        } catch (e) {
-          console.error('Error in stream listener:', e);
-        }
-      });
+      dispatchIncomingStreamMessage(event.data, event.origin || 'unknown', event.source);
     } catch {
       // ignore malformed messages
     }
@@ -60,6 +153,8 @@ const STREAM_READY_TOKENS = new Set([
   'stream started',
   'webrtc connected',
   'connected',
+  'loadingcomplete',
+  'loading complete',
 ]);
 
 const STREAM_NOT_READY_TOKENS = ['not ready', 'unready', 'loading', 'connecting', 'error', 'fail', 'disconnect'];
@@ -76,10 +171,20 @@ export function isStreamReadyMessage(data: unknown): boolean {
 
   if (typeof data === 'string') {
     const normalized = normalizeToken(data);
-    if (!normalized || STREAM_NOT_READY_TOKENS.some((bad) => normalized.includes(bad))) {
+    if (!normalized) return false;
+    if (
+      STREAM_READY_TOKENS.has(normalized) ||
+      normalized.includes('loadingcomplete') ||
+      normalized.includes('loading complete') ||
+      normalized.includes('stream is ready') ||
+      normalized.includes('stream ready')
+    ) {
+      return true;
+    }
+    if (STREAM_NOT_READY_TOKENS.some((bad) => normalized.includes(bad))) {
       return false;
     }
-    return STREAM_READY_TOKENS.has(normalized) || normalized.includes('stream is ready') || normalized.includes('stream ready');
+    return false;
   }
 
   if (typeof data === 'object') {
@@ -123,14 +228,26 @@ export function emitUIInteraction(descriptor: Record<string, unknown> | string):
   try {
     console.log('[StreamPixel] →', descriptor);
 
-    // 1. If running with Unreal Engine client wrapper
+    // 1. Direct @streampixel/web-sdk DataChannel transport (same-origin, no iframe)
+    if (activeStreamTransport) {
+      const sent = activeStreamTransport.send(descriptor);
+      if (!sent) {
+        if (pendingSdkMessages.length >= MAX_PENDING_SDK_MESSAGES) {
+          pendingSdkMessages.shift();
+        }
+        pendingSdkMessages.push(descriptor);
+      }
+      return;
+    }
+
+    // 2. If running with Unreal Engine client wrapper
     if (window.unrealClient?.emitUIInteraction) {
       window.unrealClient.emitUIInteraction(
         typeof descriptor === 'string' ? { command: descriptor } : descriptor
       );
     }
 
-    // 2. PostMessage to any iframe on the page
+    // 3. Fallback: PostMessage to any iframe on the page
     const iframes = document.querySelectorAll('iframe');
     iframes.forEach((iframe) => {
       try {
@@ -153,11 +270,14 @@ let lastScheduledCart: string | null = null;
 let lastDeviceSent: 'Desktop' | 'Mobile' | null = null;
 let resizeDebounceTimer: ReturnType<typeof setTimeout> | null = null;
 const activeWheelByCart: Record<string, string> = {};
+const activeCoverByCart: Record<string, 'StandardCover' | 'AddonCover' | null> = {};
 
-/** Resets wheel and rim group tracking back to default Standard wheel + Rims for the specified cart. */
+/** Resets wheel, rim group, and cover tracking back to defaults for the specified cart. */
 export function resetRimGroupState(cartName?: string | null): void {
   if (!cartName) return;
-  activeWheelByCart[resolveCartPrefix(cartName)] = 'Standard';
+  const prefix = resolveCartPrefix(cartName);
+  activeWheelByCart[prefix] = 'Standard';
+  activeCoverByCart[prefix] = null;
 }
 
 export function getDeviceType(deviceOverride?: 'Desktop' | 'Mobile'): 'Desktop' | 'Mobile' {
@@ -198,7 +318,9 @@ export function cancelStartupSequence(): void {
   }
   activeSubTimers.forEach((t) => clearTimeout(t));
   activeSubTimers = [];
+  pendingSdkMessages.length = 0;
   lastScheduledCart = null;
+  lastDeviceSent = null;
 }
 
 /** Immediately emits the ordered Unreal/StreamPixel startup sequence for the active cart prefix. */
@@ -209,41 +331,42 @@ export function dispatchStartupSequenceNow(
 ): void {
   cancelStartupSequence();
   lastScheduledCart = cartName;
-  activeWheelByCart[resolveCartPrefix(cartName)] = 'Standard';
+  const cartPrefix = resolveCartPrefix(cartName);
+  activeWheelByCart[cartPrefix] = 'Standard';
+  activeCoverByCart[cartPrefix] = null;
 
   // 1. Startup postMessage
   emitUIInteraction({ cart: 'Startup' });
 
-  // 2. Desktop ya Mobile postMessage (using cart key) based on current screen width at time of sending
-  const currentDevice = getDeviceType(deviceOverride);
-  lastDeviceSent = currentDevice;
-
+  // 2. Desktop ya Mobile postMessage (+250ms after Startup) computed from live viewport width
   activeSubTimers.push(
     setTimeout(() => {
+      const currentDevice = getDeviceType(deviceOverride);
+      lastDeviceSent = currentDevice;
       emitUIInteraction({ cart: currentDevice });
-    }, 100)
+    }, 250)
   );
 
-  // 3. Studio environment postMessage
+  // 3. Studio environment postMessage (+500ms)
   activeSubTimers.push(
     setTimeout(() => {
       emitUIInteraction({ cart: 'Studio' });
-    }, 200)
+    }, 500)
   );
 
-  // 4. Selected cart ka name postMessage
+  // 4. Selected cart ka name postMessage (+750ms)
   activeSubTimers.push(
     setTimeout(() => {
       emitUIInteraction({ cart: cartName });
-    }, 300)
+    }, 750)
   );
 
-  // 5. Initial selected color postMessage if provided
+  // 5. Initial selected color postMessage (+1000ms)
   if (initialColorId) {
     activeSubTimers.push(
       setTimeout(() => {
         emitUIInteraction({ cart: applyActiveCartPrefix(initialColorId, cartName) });
-      }, 400)
+      }, 1000)
     );
   }
 }
@@ -252,17 +375,22 @@ export function sendStartupSequence(
   cartName: string,
   initialColorId?: string,
   deviceOverride?: 'Desktop' | 'Mobile',
-  delayMs = 15000
+  delayMs = 2500,
+  forceRestart = false
 ): () => void {
-  // If already pending for this cartName, don't restart or cancel it (avoids React StrictMode cancellation)
-  if (lastScheduledCart === cartName && activeStartupTimer !== null) {
+  // If already pending for this cartName and not forced, don't restart or cancel it (avoids React StrictMode cancellation)
+  if (!forceRestart && lastScheduledCart === cartName && activeStartupTimer !== null) {
     return () => {};
   }
   cancelStartupSequence();
   lastScheduledCart = cartName;
-  activeWheelByCart[resolveCartPrefix(cartName)] = 'Standard';
+  const cartPrefix = resolveCartPrefix(cartName);
+  activeWheelByCart[cartPrefix] = 'Standard';
+  activeCoverByCart[cartPrefix] = null;
 
-  console.log(`[StreamPixel] Waiting ${delayMs / 1000}s delay before sending startup post messages...`);
+  console.log(
+    `[StreamPixel] Waiting ${delayMs}ms after loadingComplete before sending startup postMessages for ${cartName}...`
+  );
 
   activeStartupTimer = setTimeout(() => {
     activeStartupTimer = null;
@@ -279,6 +407,7 @@ export function resolveCartPrefix(rawCart?: string | null): string {
   const lower = rawCart.trim().toLowerCase();
   if (lower.includes('carryall')) return 'Carryall';
   if (lower.includes('umax')) return 'Umax';
+  if (lower.includes('liberty')) return 'Liberty';
   if (lower.includes('yamaha')) return 'Yamaha';
   if (lower.includes('ezgo') || lower.includes('e-z-go')) return 'EZGO';
   if (lower.includes('club')) return 'ClubCar';
@@ -289,8 +418,8 @@ export function applyActiveCartPrefix(messageId: string, cartName?: string | nul
   const effectiveCart = cartName ?? lastScheduledCart;
   if (!effectiveCart) return messageId;
   const activePrefix = resolveCartPrefix(effectiveCart);
-  if (/^(ClubCar|Yamaha|EZGO|Carryall|Umax)_/i.test(messageId)) {
-    return messageId.replace(/^(ClubCar|Yamaha|EZGO|Carryall|Umax)_/i, `${activePrefix}_`);
+  if (/^(ClubCar|Yamaha|EZGO|Carryall|Umax|Liberty)_/i.test(messageId)) {
+    return messageId.replace(/^(ClubCar|Yamaha|EZGO|Carryall|Umax|Liberty)_/i, `${activePrefix}_`);
   }
   return messageId;
 }
@@ -341,11 +470,21 @@ const WHEEL_NAME_MAP: Record<string, string> = {
 const getRimGroup = (wheelName: string): 'Rims' | 'XRims' =>
   wheelName === 'Standard' ? 'Rims' : 'XRims';
 
+const getCoverVariantForWheel = (wheelName: string): 'StandardCover' | 'AddonCover' =>
+  wheelName === 'Standard' ? 'StandardCover' : 'AddonCover';
+
+const normalizeWheelName = (rimId: string): string => {
+  const stripped = rimId
+    .trim()
+    .replace(/^(ClubCar|Yamaha|EZGO|Carryall|Umax|Liberty)_/i, '');
+  return WHEEL_NAME_MAP[stripped.toLowerCase()] || stripped;
+};
+
 export function sendRimMessage(rimId: string, _rimName?: string, cartName?: string): void {
   const cartPrefix = resolveCartPrefix(cartName ?? lastScheduledCart ?? _rimName);
   const cleanWheelId = rimId.trim();
   const strippedWheelId = cleanWheelId.replace(
-    /^(ClubCar|Yamaha|EZGO|Carryall|Umax)_/i,
+    /^(ClubCar|Yamaha|EZGO|Carryall|Umax|Liberty)_/i,
     ''
   );
   const nextWheel = WHEEL_NAME_MAP[strippedWheelId.toLowerCase()] || strippedWheelId;
@@ -368,6 +507,17 @@ export function sendRimMessage(rimId: string, _rimName?: string, cartName?: stri
   emitUIInteraction({ cart: `${cartPrefix}_${nextWheel}` });
 
   activeWheelByCart[cartPrefix] = nextWheel;
+
+  // If Cover is currently ON and tire type crossed Standard <-> Aftermarket, swap StandardCover <-> AddonCover automatically
+  const activeCover = activeCoverByCart[cartPrefix];
+  if (activeCover) {
+    const nextCoverVariant = getCoverVariantForWheel(nextWheel);
+    if (activeCover !== nextCoverVariant) {
+      emitUIInteraction({ cart: `${cartPrefix}_${activeCover}` });
+      emitUIInteraction({ cart: `${cartPrefix}_${nextCoverVariant}` });
+      activeCoverByCart[cartPrefix] = nextCoverVariant;
+    }
+  }
 }
 
 export function sendInteriorMessage(
@@ -399,10 +549,10 @@ export function sendEnclosureColorMessage(
   const cleanSuffix = colorId.startsWith('_') ? colorId.slice(1) : colorId;
   const activeCart = brandName ?? lastScheduledCart;
 
-  // If an active enclosure ID is provided (e.g. 'ClubCar_Precedent_Rail_Enclosure' or 'Carryall_Precedent_Rail_Enclosure')
+  // If an active enclosure ID is provided (e.g. 'ClubCar_Precedent_Rail_Enclosure' or 'Liberty_Fin_Enclosure')
   const isEnclosureId =
     Boolean(enclosureIdOrBrand) &&
-    !['yamaha', 'club car', 'clubcar', 'ezgo', 'e-z-go', 'carryall', 'umax'].includes(
+    !['yamaha', 'club car', 'clubcar', 'ezgo', 'e-z-go', 'carryall', 'umax', 'liberty'].includes(
       enclosureIdOrBrand!.trim().toLowerCase()
     );
 
@@ -439,11 +589,37 @@ export function sendAccessoryMessage(accessories: string[]): void {
   emitUIInteraction({ cart: accessories.join(',') });
 }
 
+export function sendCoverMessage(
+  _coverId: string,
+  cartName?: string,
+  wheelIdOrName?: string
+): void {
+  void _coverId;
+  const cartPrefix = resolveCartPrefix(cartName ?? lastScheduledCart);
+  const currentWheel = wheelIdOrName
+    ? normalizeWheelName(wheelIdOrName)
+    : activeWheelByCart[cartPrefix] || 'Standard';
+
+  const activeCover = activeCoverByCart[cartPrefix];
+  if (activeCover) {
+    // Toggle OFF whichever cover variant is currently active
+    emitUIInteraction({ cart: `${cartPrefix}_${activeCover}` });
+    activeCoverByCart[cartPrefix] = null;
+    return;
+  }
+
+  // Toggle ON: StandardCover for Standard wheels, AddonCover for aftermarket wheels
+  const coverVariant = getCoverVariantForWheel(currentWheel);
+  emitUIInteraction({ cart: `${cartPrefix}_${coverVariant}` });
+  activeCoverByCart[cartPrefix] = coverVariant;
+}
+
 export function sendMapMessage(mapId: string): void {
   emitUIInteraction({ cart: mapId });
 }
 
-export function sendTabCineMessage(_cineId: string): void {
+export function sendTabCineMessage(_cineId?: string): void {
+  void _cineId;
   // Disabled per user request: Cine_ post messages removed
 }
 

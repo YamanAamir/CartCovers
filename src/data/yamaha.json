@@ -78,7 +78,7 @@
       "name": "Yamaha Rail Enclosure",
       "brandTag": "YAMAHA",
       "sides": "3 Sided",
-      "price": 399,
+      "price": 359,
       "msrp": 399,
       "imageKey": "yamaha_enclosure",
       "description": "Designed specifically for the Yamaha Drive (G29) and Drive2 models (2006-Present). Patented extrusion system on front windshield ensures a tight and proper fit. Jam Cleat bungee hooks provide a snug fit to cart bottom. Cover disappears into Storage Boot when rolled up. Clear back panel provides weather protection while allowing access to sweater basket. Perfect companion to our Cabana Bag Cover. Made with Marine grade fabric and zippers for durability. Available in Beige, Black and Forest Green.",
@@ -99,7 +99,7 @@
       "name": "3-sided Yamaha Drive2",
       "brandTag": "YAMAHA",
       "sides": "3 Sided",
-      "price": 399,
+      "price": 359,
       "msrp": 399,
       "imageKey": "yamaha_enclosure",
       "description": "Specifically designed for the Yamaha Drive (G29) and Drive2 models (2006-Present). Patented extrusion system on front windshield ensures a tight and proper fit. Jam Cleat bungee hooks provide a snug fit to cart bottom. Cover disappears into Storage Boot when rolled up. Clear back panel provides weather protection while allowing access to sweater basket. Perfect companion to our Cabana Bag Cover. Made with Marine grade fabric and zippers for durability. Available in Beige, Black and Forest Green.",
@@ -120,8 +120,8 @@
       "name": "3×4 Yamaha Drive/Drive2 Enclosure",
       "brandTag": "YAMAHA",
       "sides": "3 Sided",
-      "price": 449,
-      "msrp": 499,
+      "price": 259,
+      "msrp": 289,
       "imageKey": "yamaha_enclosure",
       "description": "Specifically designed for the Yamaha Drive (G29) and Drive2 models (2006-Present). Patented extrusion system on front windshield ensures a tight and proper fit. Jam Cleat bungee hooks provide a snug fit to cart bottom. Cover disappears into Storage Boot when rolled up. Clear back panel provides weather protection while allowing access to sweater basket. Perfect companion to our Cabana Bag Cover. Made with Marine grade fabric and zippers for durability. Available in Beige, Black and Forest Green.",
       "features": [
@@ -141,8 +141,8 @@
       "name": "3 x 4 Yamaha G22/GPS/Advanced Enclosure",
       "brandTag": "YAMAHA",
       "sides": "3 Sided",
-      "price": 479,
-      "msrp": 479,
+      "price": 279,
+      "msrp": 309,
       "imageKey": "yamaha_enclosure",
       "description": "Specifically designed for the Yamaha Drive (G29) and Drive2 models (2006-Present). Patented extrusion system on front windshield ensures a tight and proper fit. Jam Cleat bungee hooks provide a snug fit to cart bottom. Cover disappears into Storage Boot when rolled up. Clear back panel provides weather protection while allowing access to sweater basket. Perfect companion to our Cabana Bag Cover. Made with Marine grade fabric and zippers for durability. Available in Beige, Black and Forest Green.",
       "features": [
@@ -277,7 +277,7 @@
     "enclosureColorId": "_Beige",
     "seatId": "camel-tan",
     "wheelId": "standard",
-    "accessoryIds": ["rear-seat"],
+    "accessoryIds": [],
     "environment": "studio"
   }
 }

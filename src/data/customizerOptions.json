@@ -1,9 +1,9 @@
 {
   "tabs": [
     {
-      "id": "cartColor",
-      "label": "Cart Colors",
-      "panelTitle": "Body color",
+      "id": "carts",
+      "label": "Carts",
+      "panelTitle": "Select Cart",
       "iconKey": "tabCartColor",
       "previewKey": "cartColorsPreview",
       "disabled": false
@@ -11,7 +11,7 @@
     {
       "id": "enclosure",
       "label": "Enclosures",
-      "panelTitle": "Enclosure",
+      "panelTitle": "Enclosures",
       "iconKey": "tabEnclosures",
       "previewKey": "enclosuresPreview",
       "disabled": false
@@ -19,114 +19,148 @@
     {
       "id": "enclosureColors",
       "label": "Enclosure Colors",
-      "panelTitle": "Enclosure Color",
+      "panelTitle": "Enclosure Colors",
       "iconKey": "tabEncloColor",
       "previewKey": "enclosureColorsPreview",
       "disabled": false
     },
     {
-      "id": "wheels",
-      "label": "Wheels & Tires",
-      "panelTitle": "Wheel Package",
-      "iconKey": "tabWheels",
-      "previewKey": "wheelAndTires",
+      "id": "cartColor",
+      "label": "Cart Colors",
+      "panelTitle": "Cart Colors",
+      "iconKey": "tabCartColor",
+      "previewKey": "cartColorsPreview",
       "disabled": false
     },
     {
-      "id": "seats",
-      "label": "Seats",
-      "panelTitle": "Seat Style",
-      "iconKey": "tabSeats",
-      "previewKey": "seats",
-      "disabled": true
-    },
-    {
       "id": "accessories",
-      "label": "Audio",
+      "label": "Accessories",
       "panelTitle": "Accessories",
       "iconKey": "tabAudio",
       "previewKey": "audio",
-      "disabled": true
-    },
-    {
-      "id": "lithiumBatteries",
-      "label": "Lithium Batteries",
-      "panelTitle": "Lithium Battery",
-      "iconKey": "tabLithium",
-      "previewKey": "lithiumBatteries",
-      "disabled": true
-    },
-    {
-      "id": "liftKits",
-      "label": "Lift Kits",
-      "panelTitle": "Lift Kit",
-      "iconKey": "tabLiftKit",
-      "previewKey": "liftKit",
-      "disabled": true
-    },
-    {
-      "id": "acKits",
-      "label": "AC Kits",
-      "panelTitle": "AC Kit",
-      "iconKey": "tabAcKit",
-      "previewKey": "acKits",
-      "disabled": true
-    },
-    {
-      "id": "bodyKits",
-      "label": "Body Kits",
-      "panelTitle": "Body Kit",
-      "iconKey": "tabBodyKit",
-      "previewKey": "bodyKits",
-      "disabled": true
-    },
-    {
-      "id": "cables",
-      "label": "Cables",
-      "panelTitle": "Battery Cables",
-      "iconKey": "tabCables",
-      "previewKey": "cables",
-      "disabled": true
-    },
-    {
-      "id": "chargers",
-      "label": "Chargers",
-      "panelTitle": "Charger",
-      "iconKey": "tabChargers",
-      "previewKey": "chargers",
-      "disabled": true
+      "disabled": false
     }
   ],
   "accessories": [
     {
-      "id": "rear-seat",
-      "name": "Rear Seat + Grab Rails",
-      "price": 450,
-      "iconKey": "Layers"
+      "id": "clubcar-cabana-bag-cover",
+      "name": "Club Car Precedent Cabana Bag Cover",
+      "tag": "CLUB CAR",
+      "price": 219,
+      "msrp": 239,
+      "brands": ["clubcar", "club-car", "carryall"],
+      "productUrl": "https://cartcovers.com/product/club-car-precedent-cabana-bag-cover/",
+      "iconKey": "Umbrella"
     },
     {
-      "id": "soundbar",
-      "name": "Bluetooth Marine Soundbar",
-      "price": 350,
-      "iconKey": "Volume2"
+      "id": "yamaha-cabana-bag-cover",
+      "name": "Yamaha Drive/Drive2 Cabana Bag Cover",
+      "tag": "YAMAHA",
+      "price": 239,
+      "msrp": 259,
+      "brands": ["yamaha", "umax"],
+      "productUrl": "https://cartcovers.com/product/yamaha-drive-drive2-cabana-bag-cover/",
+      "iconKey": "Umbrella"
     },
     {
-      "id": "underglow",
-      "name": "RGB Multi-Color Underglow LED",
-      "price": 180,
-      "iconKey": "Sparkles"
+      "id": "divot-station-yamaha",
+      "name": "Divot Station – Yamaha",
+      "tag": "YAMAHA",
+      "price": 109.99,
+      "msrp": 129.99,
+      "brands": ["yamaha", "umax"],
+      "productUrl": "https://cartcovers.com/product/divot-station/",
+      "iconKey": "Package"
     },
     {
-      "id": "windshield",
-      "name": "Tinted Foldable Split Windshield",
-      "price": 150,
+      "id": "ranger-protector-yamaha",
+      "name": "Ranger Protector for Yamaha",
+      "tag": "YAMAHA",
+      "price": 525,
+      "msrp": 550,
+      "brands": ["yamaha", "umax"],
+      "productUrl": "https://cartcovers.com/product/ranger-protector-yamaha/",
       "iconKey": "Shield"
     },
     {
-      "id": "mirrors",
-      "name": "Side Mirrors with LED Indicators",
-      "price": 120,
-      "iconKey": "Layers"
+      "id": "ranger-protector",
+      "name": "Ranger Protector",
+      "tag": "PROTECTION",
+      "price": 475,
+      "msrp": 499,
+      "brands": ["clubcar", "club-car", "carryall", "ezgo"],
+      "productUrl": "https://cartcovers.com/product/ranger-protector/",
+      "iconKey": "Shield"
+    },
+    {
+      "id": "golf-car-cooler",
+      "name": "The Golf Car Cooler",
+      "tag": "UNIVERSAL",
+      "price": 99,
+      "msrp": 119,
+      "brands": ["all"],
+      "productUrl": "https://cartcovers.com/product/the-golf-car-cooler/",
+      "iconKey": "Snowflake"
+    },
+    {
+      "id": "storage-cover-2p",
+      "name": "Storage Cover – 2 Passenger",
+      "tag": "UNIVERSAL",
+      "price": 89,
+      "msrp": 105,
+      "brands": ["all"],
+      "productUrl": "https://cartcovers.com/product/storage-cover-2-passenger/",
+      "iconKey": "Shield"
+    },
+    {
+      "id": "iron-maid-club-cleaner",
+      "name": "Iron Maid Club Cleaner – Universal",
+      "tag": "UNIVERSAL",
+      "price": 54.99,
+      "msrp": 64.99,
+      "brands": ["all"],
+      "productUrl": "https://cartcovers.com/product/iron-maid-club-cleaner/",
+      "iconKey": "Sparkles"
+    },
+    {
+      "id": "quiksand-dual-bottle-kit",
+      "name": "Quiksand Dual Bottle Kit",
+      "tag": "UNIVERSAL",
+      "price": 57.99,
+      "msrp": 64.99,
+      "brands": ["all"],
+      "productUrl": "https://cartcovers.com/product/quiksand-dual-bottle-kit/",
+      "iconKey": "Droplets"
+    },
+    {
+      "id": "quiksand-bottle",
+      "name": "Quiksand Bottle",
+      "tag": "UNIVERSAL",
+      "price": 26.99,
+      "msrp": 34.99,
+      "brands": ["all"],
+      "productUrl": "https://cartcovers.com/product/quiksand-bottle/",
+      "iconKey": "Droplets"
+    },
+    {
+      "id": "sand-and-speed-bottle",
+      "name": "Sand and Speed Bottle",
+      "tag": "UNIVERSAL",
+      "price": 27,
+      "msrp": 35,
+      "brands": ["all"],
+      "productUrl": "https://cartcovers.com/product/sand-and-speed-bottle/",
+      "iconKey": "Droplets"
+    },
+    {
+      "id": "jam-cleats",
+      "name": "Jam Cleats",
+      "tag": "UNIVERSAL",
+      "price": 11.99,
+      "msrp": 13.99,
+      "brands": ["all"],
+      "productUrl": "https://cartcovers.com/product/jam-cleats/",
+      "iconKey": "Wrench"
     }
   ],
   "upgradeCategories": {

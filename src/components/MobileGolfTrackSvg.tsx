@@ -30,57 +30,53 @@ export const MobileGolfTrackSvg: React.FC<MobileGolfTrackSvgProps> = ({
       }
     >
       <svg
-        viewBox="-15 55 405 435"
+        viewBox="0 30 380 415"
         className="w-full h-auto overflow-visible select-none"
         fill="none"
         xmlns="http://www.w3.org/2000/svg"
       >
         <defs>
-          {/* Water Hazard Pond Gradients (Mobile) */}
+          <linearGradient id="cartcovers-track-grad-mobile" x1="0%" y1="100%" x2="100%" y2="0%">
+            <stop offset="0%" stopColor="#70AC1F" />
+            <stop offset="55%" stopColor="#8DD62B" />
+            <stop offset="100%" stopColor="#9AE233" />
+          </linearGradient>
+
           <linearGradient id="golf-pond-gradient-mobile" x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stopColor="#E6F2F9" />
-            <stop offset="50%" stopColor="#D5E8F5" />
-            <stop offset="100%" stopColor="#C4DEF0" />
+            <stop offset="0%" stopColor="#EAF4FB" />
+            <stop offset="55%" stopColor="#D7EAF7" />
+            <stop offset="100%" stopColor="#C4E0F2" />
           </linearGradient>
           <linearGradient id="golf-pond-deep-mobile" x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stopColor="#BEDDF0" />
-            <stop offset="100%" stopColor="#A8CEE6" />
+            <stop offset="0%" stopColor="#C1DEF2" stopOpacity="0.65" />
+            <stop offset="100%" stopColor="#A9CFE8" stopOpacity="0.45" />
+          </linearGradient>
+          <linearGradient id="golf-bunker-grad-mobile" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stopColor="#FAF6E9" />
+            <stop offset="100%" stopColor="#F1E8CE" />
           </linearGradient>
 
-          {/* Reusable Top-Down Scalloped Tree Symbol (Mobile) */}
           <g id="golf-tree-mobile">
             <path
-              d="M 0 -13 C 2 -13, 3.5 -12, 4.2 -10.5 C 5.8 -11.6, 8 -11.2, 9.4 -9.8 C 10.8 -8.4, 11.2 -6.2, 10 -4.8 C 11.8 -4, 13 -2.2, 13 0 C 13 2.2, 11.8 4, 10 4.8 C 11.2 6.2, 10.8 8.4, 9.4 9.8 C 8 11.2, 5.8 11.6, 4.2 10.5 C 3.5 12, 2 13, 0 13 C -2 13, -3.5 12, -4.2 10.5 C -5.8 11.6, -8 11.2, -9.4 9.8 C -10.8 8.4, -11.2 6.2, -10 4.8 C -11.8 4, -13 2.2, -13 0 C -13 -2.2, -11.8 -4, -10 -4.8 C -11.2 -6.2, -10.8 -8.4, -9.4 -9.8 C -8 -11.2, -5.8 -11.6, -4.2 -10.5 C -3.5 -12, -2 -13, 0 -13 Z"
-              fill="#FFFFFF"
-              stroke="#8C9097"
-              strokeWidth="1.2"
+              d="M 0 -12 C 1.8 -12, 3.2 -11, 3.9 -9.6 C 5.4 -10.6, 7.4 -10.2, 8.7 -9 C 10 -7.7, 10.3 -5.7, 9.2 -4.4 C 10.9 -3.7, 12 -2, 12 0 C 12 2, 10.9 3.7, 9.2 4.4 C 10.3 5.7, 10 7.7, 8.7 9 C 7.4 10.2, 5.4 10.6, 3.9 9.6 C 3.2 11, 1.8 12, 0 12 C -1.8 12, -3.2 11, -3.9 9.6 C -5.4 10.6, -7.4 10.2, -8.7 9 C -10 7.7, -10.3 5.7, -9.2 4.4 C -10.9 3.7, -12 2, -12 0 C -12 -2, -10.9 -3.7, -9.2 -4.4 C -10.3 -5.7, -10 -7.7, -8.7 -9 C -7.4 -10.2, -5.4 -10.6, -3.9 -9.6 C -3.2 -11, -1.8 -12, 0 -12 Z"
+              fill="#F7FBF2"
+              stroke="#8B9688"
+              strokeWidth="1.15"
               strokeLinejoin="round"
             />
-            <circle cx="0" cy="0" r="1" fill="#8C9097" />
+            <circle cx="0" cy="0" r="1" fill="#8B9688" />
           </g>
 
-          {/* Reusable Grass Tuft Symbol (Mobile) */}
-          <g id="golf-grass-mobile" stroke="#8C9097" strokeWidth="1.2" strokeLinecap="round">
-            <line x1="0" y1="1" x2="0" y2="-9" />
-            <line x1="-4.5" y1="0.5" x2="-7.5" y2="-5.5" />
-            <line x1="4.5" y1="0.5" x2="7.5" y2="-5.5" />
+          <g id="golf-grass-mobile" stroke="#8F9A8B" strokeWidth="1.2" strokeLinecap="round">
+            <line x1="0" y1="1" x2="0" y2="-8.5" />
+            <line x1="-4.2" y1="0.5" x2="-7" y2="-5.2" />
+            <line x1="4.2" y1="0.5" x2="7" y2="-5.2" />
           </g>
 
-          {/* Golf Cart Vector Symbol for Mobile */}
           <g id="customizer-golf-cart-mobile">
+            <rect x="-42" y="-25" width="84" height="50" rx="12" fill="#000000" opacity="0.18" />
             <rect
-              x="-42"
-              y="-25"
-              width="84"
-              height="50"
-              rx="12"
-              fill="#000000"
-              opacity="0.2"
-              filter="blur(4px)"
-            />
-            {/* Black Front & Rear Bumpers (Black & White Cart) */}
-            <rect
-              x="22"
+              x="20"
               y="-20"
               width="24"
               height="40"
@@ -90,7 +86,7 @@ export const MobileGolfTrackSvg: React.FC<MobileGolfTrackSvgProps> = ({
               strokeWidth="2.6"
             />
             <rect
-              x="-46"
+              x="-44"
               y="-20"
               width="24"
               height="40"
@@ -99,13 +95,10 @@ export const MobileGolfTrackSvg: React.FC<MobileGolfTrackSvgProps> = ({
               stroke="#111418"
               strokeWidth="2.6"
             />
-            {/* 4 Corner Black Tires */}
             <rect x="-32" y="-31" width="20" height="9" rx="4" fill="#111418" />
             <rect x="12" y="-31" width="20" height="9" rx="4" fill="#111418" />
             <rect x="-32" y="22" width="20" height="9" rx="4" fill="#111418" />
             <rect x="12" y="22" width="20" height="9" rx="4" fill="#111418" />
-
-            {/* White Center Cart Body / Roof */}
             <rect
               x="-34"
               y="-24"
@@ -117,88 +110,106 @@ export const MobileGolfTrackSvg: React.FC<MobileGolfTrackSvgProps> = ({
               strokeWidth="3"
             />
             <rect
-              x="-26"
-              y="-17"
-              width="52"
-              height="34"
+              x="-24"
+              y="-16"
+              width="48"
+              height="32"
               rx="4"
-              fill="#FFFFFF"
-              stroke="#D4D4D8"
+              fill="#F9FBF7"
+              stroke="#CFD6CB"
               strokeWidth="1.5"
+            />
+            <line
+              x1="24"
+              y1="-16"
+              x2="24"
+              y2="16"
+              stroke="#8DD62B"
+              strokeWidth="3"
+              strokeLinecap="round"
             />
           </g>
         </defs>
 
-        {/* ==================== GOLF COURSE FAIRWAY ENVIRONMENT (MOBILE) ==================== */}
+        {/* ==================== REDESIGNED MOBILE FAIRWAY SHAPE ==================== */}
         <g id="mobile-golf-environment" pointerEvents="none">
-          {/* Outer S-Shaped Fairway Boundary */}
+          {/* Outer Sculpted Dogleg Fairway */}
           <path
-            d="M -6 445 C -10 412, 16 392, 14 362 C 12 325, 16 286, 58 275 C 94 266, 118 292, 128 282 C 138 272, 108 242, 116 205 C 124 168, 175 162, 204 140 C 228 122, 224 85, 268 68 C 312 52, 372 72, 382 128 C 392 184, 342 222, 316 262 C 292 298, 294 345, 252 372 C 210 398, 152 388, 126 420 C 102 450, 92 478, 42 480 C -2 482, -2 478, -6 445 Z"
-            fill="#FCFCFD"
-            stroke="#C6C8CC"
-            strokeWidth="1.5"
+            d="M 16 384 C 12 344, 48 318, 92 314 C 134 310, 152 292, 146 270 C 138 242, 74 234, 72 184 C 70 130, 118 92, 182 72 C 242 52, 312 38, 348 70 C 378 96, 372 146, 336 174 C 304 198, 256 196, 254 224 C 252 252, 318 268, 314 322 C 310 380, 248 418, 174 428 C 106 438, 20 432, 16 384 Z"
+            fill="#FCFDFB"
+            stroke="#AEB5AC"
+            strokeWidth="1.7"
+            strokeLinejoin="round"
           />
-          {/* Inner Parallel Fairway Contour Line */}
+
+          {/* Inner Fairway Mowing Contour */}
           <path
-            d="M 1 444 C -2 414, 23 394, 21 362 C 19 328, 24 293, 60 282 C 94 272, 120 300, 134 287 C 146 275, 116 242, 123 206 C 130 174, 180 168, 209 145 C 234 126, 230 91, 270 75 C 310 60, 365 78, 374 128 C 383 178, 335 216, 310 256 C 286 292, 287 338, 248 364 C 208 390, 148 380, 120 414 C 96 444, 86 470, 42 472 C 4 474, 4 470, 1 444 Z"
+            d="M 24 384 C 21 350, 54 326, 96 322 C 142 318, 162 296, 154 268 C 146 238, 82 228, 81 184 C 79 136, 124 100, 184 80 C 240 61, 306 49, 340 77 C 367 100, 362 144, 329 169 C 299 191, 247 188, 245 224 C 243 258, 308 273, 305 322 C 301 374, 242 409, 172 419 C 108 428, 28 424, 24 384 Z"
             fill="none"
-            stroke="#E4E6E9"
-            strokeWidth="1.1"
+            stroke="#DCE2D9"
+            strokeWidth="1.2"
+            strokeLinejoin="round"
           />
 
-          <use href="#golf-tree-mobile" transform="translate(166, 340) scale(0.95)" />
-          <use href="#golf-tree-mobile" transform="translate(144, 315) scale(1.05)" />
+          {/* Subtle Putting Green Collar */}
+          <circle
+            cx="306"
+            cy="98"
+            r="39"
+            fill="#F3F9EC"
+            stroke="#DCEBC9"
+            strokeWidth="1.1"
+            strokeDasharray="4 3"
+          />
 
-          {/* Mobile Water Hazard Pond */}
+          {/* Mobile Sand Bunker */}
+          <path
+            d="M 102 346 C 102 334, 126 328, 148 334 C 166 338, 172 350, 156 356 C 138 363, 102 360, 102 346 Z"
+            fill="url(#golf-bunker-grad-mobile)"
+            stroke="#D8CFB5"
+            strokeWidth="1.2"
+          />
+
+          {/* Mobile Water Lagoon */}
           <g id="mobile-golf-pond">
             <path
-              d="M 218 262 C 226 246, 248 250, 256 268 C 264 285, 276 296, 268 312 C 260 328, 240 324, 232 306 C 224 288, 210 278, 218 262 Z"
+              d="M 190 198 C 194 182, 224 176, 242 188 C 258 198, 250 220, 226 222 C 204 224, 186 212, 190 198 Z"
               fill="url(#golf-pond-gradient-mobile)"
-              stroke="#8DB6CF"
-              strokeWidth="1.4"
-            />
-            <path
-              d="M 226 272 C 232 258, 246 262, 252 274 C 258 288, 266 296, 260 306 C 254 316, 242 312, 236 300 C 230 286, 222 280, 226 272 Z"
-              fill="url(#golf-pond-deep-mobile)"
-              stroke="#A4CCE2"
-              strokeWidth="0.9"
-            />
-            <path
-              d="M 235 284 C 242 287, 250 287, 256 283"
-              stroke="#FFFFFF"
+              stroke="#92BBD4"
               strokeWidth="1.3"
+            />
+            <path
+              d="M 200 199 C 204 188, 222 184, 236 192 C 246 198, 240 212, 224 214 C 208 216, 198 208, 200 199 Z"
+              fill="url(#golf-pond-deep-mobile)"
+              stroke="#A9CFE5"
+              strokeWidth="0.9"
+              strokeDasharray="4 2.5"
+            />
+            <path
+              d="M 206 202 C 216 205, 226 205, 234 201"
+              stroke="#FFFFFF"
+              strokeWidth="1.2"
               strokeLinecap="round"
-              opacity="0.85"
+              opacity="0.9"
             />
           </g>
 
-          <use href="#golf-tree-mobile" transform="translate(256, 115) scale(0.95)" />
-          <use href="#golf-tree-mobile" transform="translate(244, 135) scale(1.05)" />
+          {/* Trees & Grass Tufts */}
+          <use href="#golf-tree-mobile" transform="translate(106, 168) scale(0.96)" />
+          <use href="#golf-tree-mobile" transform="translate(104, 192) scale(0.82)" />
+          <use href="#golf-tree-mobile" transform="translate(274, 344) scale(0.96)" />
+          <use href="#golf-tree-mobile" transform="translate(256, 364) scale(0.82)" />
+          <use href="#golf-tree-mobile" transform="translate(232, 82) scale(0.86)" />
+          <use href="#golf-tree-mobile" transform="translate(252, 74) scale(0.72)" />
 
-          <use href="#golf-tree-mobile" transform="translate(258, 232) scale(0.95)" />
-          <use href="#golf-tree-mobile" transform="translate(274, 242) scale(0.95)" />
-
-          <use href="#golf-tree-mobile" transform="translate(50, 304) scale(0.9)" />
-          <use href="#golf-tree-mobile" transform="translate(36, 322) scale(1.0)" />
-          <use href="#golf-tree-mobile" transform="translate(34, 342) scale(0.82)" />
-
-          <use href="#golf-tree-mobile" transform="translate(95, 438) scale(0.9)" />
-          <use href="#golf-tree-mobile" transform="translate(82, 452) scale(0.98)" />
-
-          {/* Scattered Grass Tufts */}
-          <use href="#golf-grass-mobile" transform="translate(332, 84)" />
-          <use href="#golf-grass-mobile" transform="translate(356, 108)" />
-          <use href="#golf-grass-mobile" transform="translate(238, 165)" />
-          <use href="#golf-grass-mobile" transform="translate(342, 186)" />
-          <use href="#golf-grass-mobile" transform="translate(132, 254)" />
-          <use href="#golf-grass-mobile" transform="translate(268, 272)" />
-          <use href="#golf-grass-mobile" transform="translate(258, 336)" />
-          <use href="#golf-grass-mobile" transform="translate(82, 310)" />
-          <use href="#golf-grass-mobile" transform="translate(116, 392)" />
-          <use href="#golf-grass-mobile" transform="translate(28, 415)" />
+          <use href="#golf-grass-mobile" transform="translate(54, 346)" />
+          <use href="#golf-grass-mobile" transform="translate(184, 298)" />
+          <use href="#golf-grass-mobile" transform="translate(154, 126)" />
+          <use href="#golf-grass-mobile" transform="translate(292, 166)" />
+          <use href="#golf-grass-mobile" transform="translate(212, 404)" />
         </g>
 
-        {/* Hidden centerline path for mobile length and tangent calculations */}
+        {/* Hidden Centerline */}
         <path
           ref={mobileCenterlineRef}
           d={mobileCenterlineD}
@@ -208,12 +219,23 @@ export const MobileGolfTrackSvg: React.FC<MobileGolfTrackSvgProps> = ({
           pointerEvents="none"
         />
 
-        {/* Mobile Animated Light Green Stroke matching the reference curve */}
+        {/* Subtle Upcoming Route Guide */}
+        <path
+          d={mobileCenterlineD}
+          fill="none"
+          stroke="#EAF2DF"
+          strokeWidth="8.5"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          pointerEvents="none"
+        />
+
+        {/* Animated CartCovers Green Stroke */}
         <path
           ref={mobileStrokePathRef}
           d={mobileCenterlineD}
           fill="none"
-          stroke="#94D43D"
+          stroke="url(#cartcovers-track-grad-mobile)"
           strokeWidth="8.5"
           strokeLinecap="round"
           strokeLinejoin="round"
@@ -223,37 +245,23 @@ export const MobileGolfTrackSvg: React.FC<MobileGolfTrackSvgProps> = ({
           }}
         />
 
-        {/* Mobile Start Marker at bottom-left (30.5, 443.5) */}
-        <g transform="translate(30.5, 443.5)">
-          <circle
-            cx="0"
-            cy="0"
-            r="12.5"
-            fill="#FFFFFF"
-            stroke="#374151"
-            strokeWidth="1.6"
-          />
-          <circle cx="0" cy="0" r="4.5" fill="#94D43D" />
+        {/* Start Marker at (58, 384) */}
+        <g transform="translate(58, 384)">
+          <circle cx="0" cy="0" r="12" fill="#FFFFFF" stroke="#4B4E54" strokeWidth="1.6" />
+          <circle cx="0" cy="0" r="4.8" fill="#8DD62B" />
         </g>
 
-        {/* Mobile Finish Badge at top-right (313, 144) */}
-        <g transform="translate(313, 144)">
-          <circle
-            cx="0"
-            cy="0"
-            r="28"
-            fill="#94D43D"
-            stroke="#94D43D"
-            strokeWidth="1"
-          />
-          <circle cx="0" cy="0" r="21" fill="#111418" />
+        {/* Finish Putting Green Badge at (306, 98) */}
+        <g transform="translate(306, 98)">
+          <circle cx="0" cy="0" r="27" fill="#8DD62B" stroke="#70AC1F" strokeWidth="1" />
+          <circle cx="0" cy="0" r="20" fill="#111418" />
           <text
             ref={mobilePercentageTextRef}
             x="0"
             y="1"
             fill="#FFFFFF"
             fontFamily="'Poppins', sans-serif"
-            fontSize="13"
+            fontSize="12.5"
             fontWeight="700"
             textAnchor="middle"
             dominantBaseline="central"
@@ -262,8 +270,8 @@ export const MobileGolfTrackSvg: React.FC<MobileGolfTrackSvgProps> = ({
           </text>
         </g>
 
-        {/* Mobile Golf Cart driving along curve */}
-        <g ref={mobileCartGroupRef} transform="translate(30.5, 443.5) scale(0.38)">
+        {/* Mobile Golf Cart */}
+        <g ref={mobileCartGroupRef} transform="translate(58, 384) scale(0.38)">
           <use href="#customizer-golf-cart-mobile" x="0" y="0" />
         </g>
       </svg>

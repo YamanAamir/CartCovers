@@ -1,13 +1,16 @@
 import React, { useState, useRef, useEffect, useMemo } from 'react';
-import { useParams, useSearchParams, useNavigate } from 'react-router-dom';
+import { useParams, useSearchParams, useNavigate, useLocation } from 'react-router-dom';
 import type { BrandOption, CartModelItem } from './BrandSelector';
-import { getBrandByParam, getBrandGroupByModelId } from './BrandSelector';
+import { BRAND_GROUPS, getBrandByParam } from './BrandSelector';
 import Header from './Header';
 import IframeSettingsModal from './IframeSettingsModal';
 import CartDrawer, { type ConfigurationSummaryItem } from './CartDrawer';
+import type { CheckoutBuildData, CheckoutOrderItem } from './CheckoutPage';
 import ExperienceLoadingScreen from './ExperienceLoadingScreen';
 import CustomizerViewport from './CustomizerViewport';
 import CustomizerSidebar from './CustomizerSidebar';
+import CategorySelectionOverlay from './CategorySelectionOverlay';
+import MobileCustomizerBar from './MobileCustomizerBar';
 import {
   getModelConfig,
   type CartColorConfig,
@@ -24,10 +27,13 @@ import {
   DEFAULT_ENCLOSURE_IMG,
   ENABLED_TAB_IDS,
   ENCLOSURE_IMAGE_MAP,
+  getAccessoriesForBrand,
   PREVIEW_IMAGE_MAP,
+  SEAT_TAB_ICON_SRC,
   TABS_LIST,
   UPGRADE_CATEGORIES,
   WHEEL_IMAGE_MAP,
+  WHEEL_TAB_ICON_SRC,
   type TabType,
   type UpgradeTabType,
 } from '../data/customizerConfig';
@@ -35,14 +41,14 @@ import {
 import {
   addStreamMessageListener,
   cancelStartupSequence,
-  dispatchStartupSequenceNow,
-  isStreamReadyMessage,
+  sendStartupSequence,
   sendColorMessage,
   sendRimMessage,
   resetRimGroupState,
   sendInteriorMessage,
   sendEnclosureMessage,
   sendEnclosureColorMessage,
+  sendCoverMessage,
   sendMapMessage,
 } from '../utils/pixelStreaming';
 
@@ -56,6 +62,7 @@ declare global {
 
 interface CustomizerPageProps {
   brand?: BrandOption;
+  modelParam?: string;
   onBack?: () => void;
   onSaveBuild?: () => void;
   onContactUs?: () => void;
@@ -68,23 +75,28 @@ export type EnclosureOption = CartEnclosureConfig;
 export type SeatOption = CartSeatConfig;
 export type WheelOption = CartWheelConfig;
 
+const CART_COVER_ACCESSORY_ID = 'storage-cover-2p';
+
 const BRAND_DISPLAY_TITLES: Record<string, string> = {
   'club-car': 'Club Car Precedent',
   clubcar: 'Club Car Precedent',
   carryall: 'Club Car Carryall',
-  ezgo: 'EZGO Express / RXV',
+  ezgo: 'EZGO Express RXV',
+  liberty: 'EZGO Liberty',
   yamaha: 'Yamaha Drive2',
   umax: 'Yamaha Umax',
 };
 
 export const CustomizerPage: React.FC<CustomizerPageProps> = ({
   brand: propBrand,
+  modelParam,
   onBack: propOnBack,
   onSaveBuild: propOnSaveBuild,
   onContactUs: _onContactUs,
 }) => {
   const { model, name } = useParams<{ model?: string; name?: string }>();
   const [searchParams] = useSearchParams();
+  const location = useLocation();
   const navigate = useNavigate();
 
   const [showExperienceLoading, setShowExperienceLoading] = useState<boolean>(() => {
@@ -92,15 +104,18 @@ export const CustomizerPage: React.FC<CustomizerPageProps> = ({
   });
 
   // Resolve cart brand/model from props or URL route/search parameters
+  const pathnameMatch = location.pathname.match(/^\/(?:product|customizer)\/([^/?#]+)/i);
+  const pathnameModel = pathnameMatch?.[1] ? decodeURIComponent(pathnameMatch[1]) : undefined;
   const paramValue =
+    modelParam ||
     model ||
     name ||
+    pathnameModel ||
     searchParams.get('model') ||
     searchParams.get('name') ||
     searchParams.get('brand');
 
   const brand = propBrand || getBrandByParam(paramValue);
-  const activeBrandGroup = useMemo(() => getBrandGroupByModelId(brand.id), [brand.id]);
   const modelConfig = getModelConfig(brand.id);
   const colorOptions = modelConfig.colors;
   const isEzgoBrand =
@@ -114,6 +129,7 @@ export const CustomizerPage: React.FC<CustomizerPageProps> = ({
       : (enclosuresData as unknown as EnclosureOption[]);
   const seatOptions = modelConfig.seats;
   const wheelOptions = modelConfig.wheels;
+  const brandAccessories = useMemo(() => getAccessoriesForBrand(brand.id), [brand.id]);
 
   const brandDisplayTitle =
     BRAND_DISPLAY_TITLES[brand.id.toLowerCase()] ||
@@ -127,7 +143,7 @@ export const CustomizerPage: React.FC<CustomizerPageProps> = ({
     document.title = `${brand.name} Customizer | CartCovers`;
   }, [brand.name]);
 
-  const [activeTab, setActiveTab] = useState<TabType>('cartColor');
+  const [activeTab, setActiveTab] = useState<TabType>('enclosure');
   const [selectedColor, setSelectedColor] = useState<ColorOption>(() => {
     return colorOptions.find((c) => c.id === modelConfig.defaults.colorId) || colorOptions[0];
   });
@@ -149,11 +165,9 @@ export const CustomizerPage: React.FC<CustomizerPageProps> = ({
   const [selectedWheel, setSelectedWheel] = useState<WheelOption>(() => {
     return wheelOptions.find((w) => w.id === modelConfig.defaults.wheelId) || wheelOptions[0];
   });
-  const [selectedAccessories, setSelectedAccessories] = useState<string[]>(
-    modelConfig.defaults.accessoryIds
-  );
+  const [selectedAccessories, setSelectedAccessories] = useState<string[]>([]);
   const [focusedAccessoryId, setFocusedAccessoryId] = useState<string>(
-    modelConfig.defaults.accessoryIds[0] || 'rear-seat'
+    brandAccessories[0]?.id || ''
   );
 
   // Dynamic upgrade selections initialized from customizerOptions.json
@@ -208,6 +222,7 @@ export const CustomizerPage: React.FC<CustomizerPageProps> = ({
   });
   const activeEnclosureColorTrackIndexRef = useRef<number>(enclosureColorTrackIndex);
   const hasSelectedEnclosureColorRef = useRef<boolean>(false);
+  const isEnclosureHiddenByCoverRef = useRef<boolean>(false);
 
   const activeTargetIdsRef = useRef({
     enclosure: '',
@@ -275,6 +290,7 @@ export const CustomizerPage: React.FC<CustomizerPageProps> = ({
     const validEncIdx = initialEncTrackIdx >= 0 ? initialEncTrackIdx : 0;
     activeEnclosureColorTrackIndexRef.current = validEncIdx;
     hasSelectedEnclosureColorRef.current = false;
+    isEnclosureHiddenByCoverRef.current = false;
     setEnclosureColorTrackIndex(validEncIdx);
 
     setSelectedColor(defColor);
@@ -283,7 +299,7 @@ export const CustomizerPage: React.FC<CustomizerPageProps> = ({
     setSelectedSeats(defSeats);
     setSelectedWheel(defWheel);
     resetRimGroupState(brand.name);
-    setSelectedAccessories(config.defaults.accessoryIds);
+    setSelectedAccessories([]);
   }, [brand.id, brand.name]);
 
   // Empty cart localStorage on refresh/mount as requested
@@ -314,34 +330,100 @@ export const CustomizerPage: React.FC<CustomizerPageProps> = ({
   const [iframeReloadKey, setIframeReloadKey] = useState<number>(0);
   const [isIframeModalOpen, setIsIframeModalOpen] = useState(false);
 
-  // Viewport-only switching state (reloads StreamPixel iframe without full-page reload/loading screen)
+  // Viewport-only switching state & stream-ready tracking (mirrors Customizer project)
+  const [isStreamReady, setIsStreamReady] = useState<boolean>(false);
   const [isSwitchingCart, setIsSwitchingCart] = useState<boolean>(false);
   const [switchingTargetTitle, setSwitchingTargetTitle] = useState<string>('');
-  const isSwitchingCartRef = useRef<boolean>(false);
+  const latestBrandRef = useRef({ id: brand.id, name: brand.name });
+  const latestIframeKeyRef = useRef<number>(0);
+  const handledLoadingCompleteKeyRef = useRef<number>(-1);
+  const iframeReloadSafetyTimerRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    latestBrandRef.current = { id: brand.id, name: brand.name };
+  }, [brand.id, brand.name]);
+
+  useEffect(() => {
+    return () => {
+      if (iframeReloadSafetyTimerRef.current) {
+        clearTimeout(iframeReloadSafetyTimerRef.current);
+      }
+    };
+  }, []);
 
   // Environment state (studio vs environment)
   const [selectedOption, setSelectedOption] = useState<'studio' | 'environment'>('studio');
   const isStudioLightingOn = true;
   const [isCartDrawerOpen, setIsCartDrawerOpen] = useState(false);
 
-  // Sidebar view state (Category list vs Detail options)
+  // Sidebar / Mobile overlay view state (Category list vs Detail options)
   const [isDetailDrawerOpen, setIsDetailDrawerOpen] = useState(false);
-  const [selectedOverlayCategory, setSelectedOverlayCategory] = useState<TabType | null>('cartColor');
+  const [showCategoryOverlay, setShowCategoryOverlay] = useState(true);
+  const [isCategoryOverlayVisible, setIsCategoryOverlayVisible] = useState(true);
+  const [showDetailDrawer, setShowDetailDrawer] = useState(false);
+  const [isDetailDrawerVisible, setIsDetailDrawerVisible] = useState(false);
+  const [selectedOverlayCategory, setSelectedOverlayCategory] = useState<TabType | null>('enclosure');
+  const mobileSliderRef = useRef<HTMLDivElement | null>(null);
 
-  // Switch between cart models within the active brand (e.g. Yamaha <-> Umax, ClubCar <-> Carryall)
+  useEffect(() => {
+    let mountTimer: number | null = null;
+    let unmountTimer: number | null = null;
+    let raf1: number | null = null;
+    let raf2: number | null = null;
+
+    if (isDetailDrawerOpen) {
+      setIsCategoryOverlayVisible(false);
+      mountTimer = window.setTimeout(() => {
+        setShowDetailDrawer(true);
+        raf1 = requestAnimationFrame(() => {
+          raf2 = requestAnimationFrame(() => {
+            setIsDetailDrawerVisible(true);
+          });
+        });
+      }, 140);
+      unmountTimer = window.setTimeout(() => {
+        setShowCategoryOverlay(false);
+      }, 280);
+    } else {
+      setIsDetailDrawerVisible(false);
+      mountTimer = window.setTimeout(() => {
+        setShowCategoryOverlay(true);
+        raf1 = requestAnimationFrame(() => {
+          raf2 = requestAnimationFrame(() => {
+            setIsCategoryOverlayVisible(true);
+          });
+        });
+      }, 140);
+      unmountTimer = window.setTimeout(() => {
+        setShowDetailDrawer(false);
+      }, 280);
+    }
+
+    return () => {
+      if (mountTimer) clearTimeout(mountTimer);
+      if (unmountTimer) clearTimeout(unmountTimer);
+      if (raf1) cancelAnimationFrame(raf1);
+      if (raf2) cancelAnimationFrame(raf2);
+    };
+  }, [isDetailDrawerOpen]);
+
+  // Switch between cart models: clear customizations, reload ONLY the 3D stream until Unreal sends loadingComplete
   const handleSwitchCartModel = (nextModel: CartModelItem) => {
     if (nextModel.id.toLowerCase() === brand.id.toLowerCase()) return;
 
     cancelStartupSequence();
     resetRimGroupState(nextModel.name);
+    latestBrandRef.current = { id: nextModel.id, name: nextModel.name };
 
     // Clear cart & previous selections so user re-configures from scratch for the new cart
     setSelectedEnclosure(null);
+    setSelectedAccessories([]);
     hasSelectedEnclosureColorRef.current = false;
+    isEnclosureHiddenByCoverRef.current = false;
     setIsCartDrawerOpen(false);
     setIsDetailDrawerOpen(false);
-    setActiveTab('cartColor');
-    setSelectedOverlayCategory('cartColor');
+    setActiveTab('enclosure');
+    setSelectedOverlayCategory('enclosure');
     setSelectedOption('studio');
     setShowExperienceLoading(false);
 
@@ -352,10 +434,16 @@ export const CustomizerPage: React.FC<CustomizerPageProps> = ({
       // ignore storage errors
     }
 
-    // Activate viewport-only loading overlay and force Streampixel iframe reload
-    isSwitchingCartRef.current = true;
-    setSwitchingTargetTitle(nextModel.modelTitle);
-    setIsSwitchingCart(true);
+    if (iframeReloadSafetyTimerRef.current) {
+      clearTimeout(iframeReloadSafetyTimerRef.current);
+      iframeReloadSafetyTimerRef.current = null;
+    }
+
+    // Activate viewport-only loading overlay and reload StreamPixel session until loadingComplete arrives
+    if (useIframe) {
+      setSwitchingTargetTitle(nextModel.modelTitle);
+      setIsSwitchingCart(true);
+    }
 
     const nextUrl = nextModel.shareId?.trim()
       ? nextModel.shareId.startsWith('http')
@@ -363,7 +451,11 @@ export const CustomizerPage: React.FC<CustomizerPageProps> = ({
         : `https://share.streampixel.io/${nextModel.shareId.trim()}`
       : localStorage.getItem('customizer_iframe_url') || DEFAULT_STREAM_URL;
     setIframeUrl(nextUrl);
-    setIframeReloadKey((prev) => prev + 1);
+    setIframeReloadKey((prev) => {
+      const nextKey = prev + 1;
+      latestIframeKeyRef.current = nextKey;
+      return nextKey;
+    });
 
     const nextParams = new URLSearchParams(searchParams);
     nextParams.delete('model');
@@ -373,42 +465,51 @@ export const CustomizerPage: React.FC<CustomizerPageProps> = ({
     navigate(`/product/${nextModel.id}${queryString ? `?${queryString}` : ''}`, { replace: true });
   };
 
-  // Listen for StreamPixel / Unreal Engine "stream is ready" postMessage, with safe fallback timer
+  // Subscribe to incoming postMessages / SDK events from Unreal / StreamPixel
+  // Emit startup sequence (Startup -> Desktop/Mobile -> Studio -> Cart -> DefaultColor) 300ms after loadingComplete
+  // and dismiss ExperienceLoadingScreen + cart-switch viewport loader once ready
   useEffect(() => {
-    const activeConfig = getModelConfig(brand.id);
-    const initialColorId = activeConfig.defaults.colorId;
-    let hasDispatched = false;
+    const unsubscribe = addStreamMessageListener((data) => {
+      const isLoadingComplete = (() => {
+        if (!data) return false;
+        if (typeof data === 'object') {
+          const rec = data as Record<string, unknown>;
+          const msgType = typeof rec.type === 'string' ? rec.type.trim().toLowerCase() : '';
+          const msgVal = typeof rec.value === 'string' ? rec.value.trim().toLowerCase() : '';
+          return msgType === 'stream-state' && msgVal === 'loadingcomplete';
+        }
+        if (typeof data === 'string') {
+          return data.toLowerCase().includes('loadingcomplete');
+        }
+        return false;
+      })();
 
-    const completeStreamSession = (trigger: 'stream_ready' | 'fallback') => {
-      if (hasDispatched) return;
-      hasDispatched = true;
-      console.log(
-        `[StreamPixel] Session initialized (${trigger}) for ${brand.name} (${initialColorId})`
-      );
-      isSwitchingCartRef.current = false;
-      setIsSwitchingCart(false);
-      setSwitchingTargetTitle('');
-      dispatchStartupSequenceNow(brand.name, initialColorId);
-    };
+      if (isLoadingComplete) {
+        const currentKey = latestIframeKeyRef.current;
+        if (handledLoadingCompleteKeyRef.current === currentKey) {
+          return;
+        }
+        handledLoadingCompleteKeyRef.current = currentKey;
 
-    const fallbackDelayMs = !useIframe && isSwitchingCartRef.current ? 1200 : 15000;
-    const fallbackTimer = setTimeout(() => {
-      completeStreamSession('fallback');
-    }, fallbackDelayMs);
+        // Wait 300ms after receiving loadingComplete, then emit Startup, Desktop/Mobile, Studio, Cart, DefaultColor
+        const currentBrand = latestBrandRef.current;
+        const cfg = getModelConfig(currentBrand.id);
+        sendStartupSequence(currentBrand.name, cfg.defaults.colorId, undefined, 300, true);
 
-    const removeListener = addStreamMessageListener((data) => {
-      console.log('[StreamPixel] ←', data);
-      if (isStreamReadyMessage(data)) {
-        clearTimeout(fallbackTimer);
-        completeStreamSession('stream_ready');
+        // Dismiss initial ExperienceLoadingScreen AND viewport-only cart-switch loader once startup sequence completes
+        setIsStreamReady(true);
+        if (iframeReloadSafetyTimerRef.current) {
+          clearTimeout(iframeReloadSafetyTimerRef.current);
+          iframeReloadSafetyTimerRef.current = null;
+        }
+        iframeReloadSafetyTimerRef.current = window.setTimeout(() => {
+          setIsSwitchingCart(false);
+          setSwitchingTargetTitle('');
+        }, 850);
       }
     });
-
-    return () => {
-      clearTimeout(fallbackTimer);
-      removeListener();
-    };
-  }, [brand.id, brand.name, iframeReloadKey, useIframe]);
+    return unsubscribe;
+  }, []);
 
   // Ensure active enclosure color defaults to Beige visually before explicit selection
   useEffect(() => {
@@ -512,11 +613,30 @@ export const CustomizerPage: React.FC<CustomizerPageProps> = ({
   };
 
   const toggleAccessory = (id: string) => {
+    const isCurrentlySelected = selectedAccessories.includes(id);
     activeTargetIdsRef.current.accessories = id;
     setFocusedAccessoryId(id);
     setSelectedAccessories((prev) =>
       prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]
     );
+
+    if (id === CART_COVER_ACCESSORY_ID) {
+      if (!isCurrentlySelected) {
+        // Cover selected: hide active enclosure in Unreal via postMessage without removing it from UI
+        if (selectedEnclosure && !isEnclosureHiddenByCoverRef.current) {
+          sendEnclosureMessage(selectedEnclosure.id, selectedEnclosure.name, brand.name);
+          isEnclosureHiddenByCoverRef.current = true;
+        }
+        sendCoverMessage(id, brand.name, selectedWheel?.id);
+      } else {
+        // Cover deselected: hide cover and restore the same active enclosure in Unreal via postMessage
+        sendCoverMessage(id, brand.name, selectedWheel?.id);
+        if (isEnclosureHiddenByCoverRef.current && selectedEnclosure) {
+          emitEnclosureWithActiveColor(selectedEnclosure);
+          isEnclosureHiddenByCoverRef.current = false;
+        }
+      }
+    }
   };
 
   const handleColorSwatchClick = (trackIndex: number, color: ColorOption) => {
@@ -562,7 +682,10 @@ export const CustomizerPage: React.FC<CustomizerPageProps> = ({
     if (!selectedEnclosure) return;
     const enclosureToRemove = selectedEnclosure;
 
-    emitEnclosureWithActiveColor(enclosureToRemove);
+    if (!isEnclosureHiddenByCoverRef.current) {
+      emitEnclosureWithActiveColor(enclosureToRemove);
+    }
+    isEnclosureHiddenByCoverRef.current = false;
     setSelectedEnclosure(null);
     activeTargetIdsRef.current.enclosure = '';
 
@@ -692,19 +815,116 @@ export const CustomizerPage: React.FC<CustomizerPageProps> = ({
 
   if (ENABLED_TAB_IDS.has('accessories') && selectedAccessories.length > 0) {
     selectedAccessories.forEach((accId) => {
-      const accItem = ACCESSORY_OPTIONS.find((a) => a.id === accId);
+      const accItem =
+        brandAccessories.find((a) => a.id === accId) ||
+        ACCESSORY_OPTIONS.find((a) => a.id === accId);
       if (accItem) {
         configurationItems.push({
           id: `acc-${accId}`,
           label: 'Accessory',
           value: accItem.name,
-          image: PREVIEW_IMAGE_MAP.audio,
           priceLabel: accItem.price > 0 ? `+$${accItem.price.toFixed(2)}` : undefined,
           onRemove: () => toggleAccessory(accId),
         });
       }
     });
   }
+
+  const handleProceedToCheckout = () => {
+    const items: CheckoutOrderItem[] = [];
+
+    if (ENABLED_TAB_IDS.has('enclosure') && selectedEnclosure) {
+      const encColorPrice =
+        ENABLED_TAB_IDS.has('enclosureColors') && selectedEnclosureColor
+          ? selectedEnclosureColor.price || 0
+          : 0;
+      const encLabel =
+        ENABLED_TAB_IDS.has('enclosureColors') && selectedEnclosureColor
+          ? `${selectedEnclosure.name} (${selectedEnclosureColor.name})`
+          : selectedEnclosure.name;
+      items.push({
+        id: `enclosure-${selectedEnclosure.id}`,
+        name: encLabel,
+        subtitle: brandDisplayTitle,
+        quantity: 1,
+        price: selectedEnclosure.price + encColorPrice,
+        image: enclosureImg,
+      });
+    }
+
+    if (ENABLED_TAB_IDS.has('seats') && selectedSeats.price > 0) {
+      items.push({
+        id: `seats-${selectedSeats.id}`,
+        name: selectedSeats.displayName || selectedSeats.name,
+        subtitle: `${brandDisplayTitle} • Seats`,
+        quantity: 1,
+        price: selectedSeats.price,
+        image: PREVIEW_IMAGE_MAP.seats,
+        colorHex: selectedSeats.swatchHex,
+      });
+    }
+
+    if (ENABLED_TAB_IDS.has('wheels') && selectedWheel.price > 0) {
+      items.push({
+        id: `wheels-${selectedWheel.id}`,
+        name: selectedWheel.displayName || selectedWheel.name,
+        subtitle: `${brandDisplayTitle} • Wheels`,
+        quantity: 1,
+        price: selectedWheel.price,
+        image: WHEEL_IMAGE_MAP[selectedWheel.id] || PREVIEW_IMAGE_MAP.wheelAndTires,
+      });
+    }
+
+    if (ENABLED_TAB_IDS.has('accessories') && selectedAccessories.length > 0) {
+      selectedAccessories.forEach((accId) => {
+        const accItem =
+          brandAccessories.find((a) => a.id === accId) ||
+          ACCESSORY_OPTIONS.find((a) => a.id === accId);
+        if (accItem) {
+          items.push({
+            id: `acc-${accItem.id}`,
+            name: accItem.name,
+            subtitle: accItem.tag || brandDisplayTitle,
+            quantity: 1,
+            price: accItem.price,
+          });
+        }
+      });
+    }
+
+    if (items.length === 0) {
+      items.push({
+        id: `cart-${brand.id}`,
+        name: brandDisplayTitle,
+        subtitle: `Cart Color — ${selectedColor.name}`,
+        quantity: 1,
+        price: 0,
+        image: brand.cartImage,
+        colorHex: selectedColor.hex,
+      });
+    }
+
+    const checkoutBuild: CheckoutBuildData = {
+      brandId: brand.id,
+      brandName: brand.name,
+      modelTitle: brandDisplayTitle,
+      cartImage: brand.cartImage,
+      totalPrice,
+      returnPath: `/product/${brand.id}`,
+      items,
+    };
+
+    try {
+      const serialized = JSON.stringify(checkoutBuild);
+      sessionStorage.setItem('checkout_build', serialized);
+      localStorage.setItem('checkout_build', serialized);
+    } catch {
+      // ignore storage errors
+    }
+
+    setIsCartDrawerOpen(false);
+    navigate('/checkout', { state: { build: checkoutBuild } });
+  };
 
   return (
     <div
@@ -720,7 +940,7 @@ export const CustomizerPage: React.FC<CustomizerPageProps> = ({
         onToggleCartDrawer={() => setIsCartDrawerOpen((prev) => !prev)}
       />
 
-      {/* Split Layout: Left 3D Viewport + Right White Customizer Panel */}
+      {/* Split Layout: Desktop (Left 3D Viewport + Right White Panel) | Mobile (Full 3D Viewport + Floating Bottom Overlays) */}
       <div className="relative flex-1 min-h-0 flex flex-col md:flex-row w-full overflow-hidden">
         <CustomizerViewport
           iframeRef={iframeRef}
@@ -741,10 +961,94 @@ export const CustomizerPage: React.FC<CustomizerPageProps> = ({
           onBackToBrands={onBack}
         />
 
+        <CategorySelectionOverlay
+          showCategoryOverlay={showCategoryOverlay}
+          isCategoryOverlayVisible={isCategoryOverlayVisible}
+          tabsList={TABS_LIST}
+          selectedOverlayCategory={selectedOverlayCategory}
+          onBack={onBack}
+          onSelectCategory={(tabId) => {
+            setSelectedOverlayCategory(tabId);
+            handleSelectTab(tabId);
+            setIsDetailDrawerOpen(true);
+          }}
+        />
+
+        <MobileCustomizerBar
+          showDetailDrawer={showDetailDrawer}
+          isDetailDrawerVisible={isDetailDrawerVisible}
+          onCloseDrawer={() => setIsDetailDrawerOpen(false)}
+          selectedOption={selectedOption}
+          handleEnvToggle={handleEnvToggle}
+          tabsList={TABS_LIST}
+          activeTab={activeTab}
+          handleSelectTab={handleSelectTab}
+          handlePrevTab={handlePrevTab}
+          handleNextTab={handleNextTab}
+          mobileSliderRef={mobileSliderRef}
+          brandGroups={BRAND_GROUPS}
+          activeCartId={brand.id}
+          onSelectCartModel={handleSwitchCartModel}
+          isSwitchingCart={isSwitchingCart}
+          colorOptions={colorOptions}
+          selectedColor={selectedColor}
+          handleColorSwatchClick={handleColorSwatchClick}
+          enclosureOptions={enclosureOptions}
+          selectedEnclosure={selectedEnclosure}
+          onSelectMobileEnclosure={(enc, isSelected) => {
+            if (isSelected) {
+              handleRemoveEnclosure();
+            } else {
+              if (
+                selectedEnclosure &&
+                selectedEnclosure.id !== enc.id &&
+                !isEnclosureHiddenByCoverRef.current
+              ) {
+                emitEnclosureWithActiveColor(selectedEnclosure);
+              }
+              activeTargetIdsRef.current.enclosure = enc.id;
+              setSelectedEnclosure(enc);
+              if (selectedAccessories.includes(CART_COVER_ACCESSORY_ID)) {
+                isEnclosureHiddenByCoverRef.current = true;
+              } else {
+                isEnclosureHiddenByCoverRef.current = false;
+                emitEnclosureWithActiveColor(enc);
+              }
+            }
+          }}
+          enclosureImageMap={ENCLOSURE_IMAGE_MAP}
+          defaultEnclosureImg={DEFAULT_ENCLOSURE_IMG}
+          enclosureColorOptions={enclosureColorOptions}
+          selectedEnclosureColor={selectedEnclosureColor}
+          handleEnclosureColorSwatchClick={handleEnclosureColorSwatchClick}
+          seatOptions={seatOptions}
+          selectedSeats={selectedSeats}
+          onSelectMobileSeat={(seat) => {
+            activeTargetIdsRef.current.seats = seat.id;
+            setSelectedSeats(seat);
+            sendInteriorMessage(seat.id, seat.name, brand.name);
+          }}
+          seatTabIconSrc={SEAT_TAB_ICON_SRC}
+          wheelOptions={wheelOptions}
+          selectedWheel={selectedWheel}
+          onSelectMobileWheel={(wh) => {
+            activeTargetIdsRef.current.wheels = wh.id;
+            setSelectedWheel(wh);
+            sendRimMessage(wh.id, wh.name, brand.name);
+          }}
+          wheelTabIconSrc={WHEEL_TAB_ICON_SRC}
+          accessoryOptions={brandAccessories}
+          selectedAccessories={selectedAccessories}
+          toggleAccessory={toggleAccessory}
+          selectedUpgrades={selectedUpgrades}
+          onSelectUpgrade={handleSelectUpgrade}
+        />
+
         <CustomizerSidebar
           brandDisplayTitle={brandDisplayTitle}
+          activeCartImage={brand.cartImage}
           currentModelId={brand.id}
-          brandModels={activeBrandGroup.models}
+          brandGroups={BRAND_GROUPS}
           onSwitchModel={handleSwitchCartModel}
           isSwitchingCart={isSwitchingCart}
           tabsList={TABS_LIST}
@@ -774,12 +1078,21 @@ export const CustomizerPage: React.FC<CustomizerPageProps> = ({
             if (isSelected) {
               handleRemoveEnclosure();
             } else {
-              if (selectedEnclosure && selectedEnclosure.id !== enc.id) {
+              if (
+                selectedEnclosure &&
+                selectedEnclosure.id !== enc.id &&
+                !isEnclosureHiddenByCoverRef.current
+              ) {
                 emitEnclosureWithActiveColor(selectedEnclosure);
               }
               activeTargetIdsRef.current.enclosure = enc.id;
               setSelectedEnclosure(enc);
-              emitEnclosureWithActiveColor(enc);
+              if (selectedAccessories.includes(CART_COVER_ACCESSORY_ID)) {
+                isEnclosureHiddenByCoverRef.current = true;
+              } else {
+                isEnclosureHiddenByCoverRef.current = false;
+                emitEnclosureWithActiveColor(enc);
+              }
             }
           }}
           loopedEnclosureColorItems={loopedEnclosureColorItems}
@@ -799,6 +1112,7 @@ export const CustomizerPage: React.FC<CustomizerPageProps> = ({
             setSelectedWheel(wh);
             sendRimMessage(wh.id, wh.name, brand.name);
           }}
+          accessoryOptions={brandAccessories}
           selectedAccessories={selectedAccessories}
           focusedAccessoryId={focusedAccessoryId}
           onToggleAccessory={toggleAccessory}
@@ -831,8 +1145,11 @@ export const CustomizerPage: React.FC<CustomizerPageProps> = ({
         onRemoveEnclosure={selectedEnclosure ? handleRemoveEnclosure : undefined}
         configurationItems={configurationItems}
         onSaveBuild={onSaveBuild}
-        onProceedToCheckout={() => setIsCartDrawerOpen(false)}
+        onProceedToCheckout={handleProceedToCheckout}
         onClearCart={() => {
+          if (selectedAccessories.includes(CART_COVER_ACCESSORY_ID)) {
+            sendCoverMessage(CART_COVER_ACCESSORY_ID, brand.name, selectedWheel?.id);
+          }
           if (selectedEnclosure) {
             handleRemoveEnclosure();
           }
@@ -844,11 +1161,13 @@ export const CustomizerPage: React.FC<CustomizerPageProps> = ({
         }}
       />
 
-      {/* Experience Loading Screen */}
+      {/* Experience Loading Screen (holds at 92% until Unreal sends stream-state: loadingComplete) */}
       {showExperienceLoading && (
         <ExperienceLoadingScreen
           duration={13}
           allowSkip={true}
+          waitForStreamReady={useIframe}
+          isStreamReady={isStreamReady}
           onComplete={() => setShowExperienceLoading(false)}
         />
       )}

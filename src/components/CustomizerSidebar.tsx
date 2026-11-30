@@ -1,17 +1,27 @@
 import React, { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { ArrowLeft, ArrowRight, Check, ChevronRight, Lock, Sparkles, X } from 'lucide-react';
 import {
+  ArrowLeft,
+  ArrowRight,
+  Lock,
+  Sparkles,
+  X,
+} from 'lucide-react';
+import {
+  ACCESSORY_OPTIONS,
+  CATEGORY_CARD_IMAGE_MAP,
   ENABLED_TAB_IDS,
-  ENCLOSURE_IMAGE_MAP,
-  PREVIEW_IMAGE_MAP,
   TAB_PANEL_TITLES,
-  WHEEL_IMAGE_MAP,
   type TabConfigItem,
   type TabType,
 } from '../data/customizerConfig';
+import golfCartIcon1 from '../assets/golf-cart1.webp';
+import golfCartIcon2 from '../assets/golf-cart2.webp';
+import golfCartIcon3 from '../assets/golf-cart3.webp';
+import golfCartIcon4 from '../assets/golf-cart4.webp';
+import golfCartIcon5 from '../assets/golf-cart5.webp';
 import TabOptionsRenderer, { type TabOptionsRendererProps } from './TabOptionsRenderer';
-import type { CartModelItem } from './BrandSelector';
+import type { BrandGroup, CartModelItem } from './BrandSelector';
 import type {
   CartColorConfig,
   EnclosureColorConfig,
@@ -19,8 +29,9 @@ import type {
 
 export interface CustomizerSidebarProps extends TabOptionsRendererProps {
   brandDisplayTitle: string;
+  activeCartImage: string;
   currentModelId: string;
-  brandModels: CartModelItem[];
+  brandGroups: BrandGroup[];
   onSwitchModel: (model: CartModelItem) => void;
   isSwitchingCart?: boolean;
   tabsList: TabConfigItem[];
@@ -38,26 +49,27 @@ export interface CustomizerSidebarProps extends TabOptionsRendererProps {
 }
 
 const CATEGORY_ROW_TITLES: Partial<Record<TabType, string>> = {
-  cartColor: 'Body Color',
-  color: 'Body Color',
-  enclosure: 'Enclosure',
-  enclosureColors: 'Enclosure Color',
+  carts: 'Carts',
+  enclosure: 'Enclosures',
+  enclosureColors: 'Enclosure Colors',
+  cartColor: 'Cart Colors',
+  color: 'Cart Colors',
+  accessories: 'Accessories',
   wheels: 'Wheels & Tires',
   seats: 'Seat Type',
-  accessories: 'Audio & Accessories',
 };
 
 export const CustomizerSidebar: React.FC<CustomizerSidebarProps> = ({
   brandDisplayTitle,
+  activeCartImage,
   currentModelId,
-  brandModels,
+  brandGroups,
   onSwitchModel,
   isSwitchingCart = false,
   tabsList,
   isDetailDrawerOpen,
-  selectedOverlayCategory,
+  selectedOverlayCategory: _selectedOverlayCategory,
   selectedColor,
-  enclosureImg,
   selectedEnclosureColor,
   onSelectCategory,
   onBackToCategories,
@@ -67,7 +79,14 @@ export const CustomizerSidebar: React.FC<CustomizerSidebarProps> = ({
   onNextTab,
   ...rendererProps
 }) => {
-  const { activeTab, selectedEnclosure, selectedWheel } = rendererProps;
+  void _selectedOverlayCategory;
+  const {
+    activeTab,
+    selectedEnclosure,
+    selectedWheel,
+    selectedAccessories,
+    accessoryOptions = ACCESSORY_OPTIONS,
+  } = rendererProps;
   const [lockedModalCategory, setLockedModalCategory] = useState<TabConfigItem | null>(null);
 
   useEffect(() => {
@@ -87,24 +106,38 @@ export const CustomizerSidebar: React.FC<CustomizerSidebarProps> = ({
   const isFirstTab = currentTabIndex <= 0;
   const isLastTab = currentTabIndex >= enabledTabs.length - 1;
 
-  const highlightedCategoryId =
-    selectedOverlayCategory || normalizedActiveTab || enabledTabs[0]?.id || 'cartColor';
-
   const panelTitle =
     CATEGORY_ROW_TITLES[activeTab] ||
     TAB_PANEL_TITLES[activeTab] ||
-    (activeTab === 'color' ? 'Body Color' : 'Customize');
+    (activeTab === 'color' ? 'Cart Colors' : 'Customize');
 
   const getCurrentSelectionSubtitle = (tab: TabConfigItem): string => {
     if (tab.disabled) return 'Coming Soon';
     switch (tab.id) {
+      case 'carts':
+        return brandDisplayTitle;
       case 'cartColor':
       case 'color':
         return selectedColor.name;
-      case 'enclosure':
-        return selectedEnclosure ? selectedEnclosure.name : 'Select an enclosure';
+      case 'enclosure': {
+        if (selectedEnclosure) return selectedEnclosure.name;
+        const count = rendererProps.enclosureOptions.length;
+        return `${count} ${count === 1 ? 'enclosure' : 'enclosures'} available`;
+      }
       case 'enclosureColors':
         return selectedEnclosure ? selectedEnclosureColor.name : 'Select enclosure first';
+      case 'accessories': {
+        if (selectedAccessories.length === 0) {
+          return `${accessoryOptions.length} accessories available`;
+        }
+        if (selectedAccessories.length === 1) {
+          const single =
+            accessoryOptions.find((a) => a.id === selectedAccessories[0]) ||
+            ACCESSORY_OPTIONS.find((a) => a.id === selectedAccessories[0]);
+          return single ? single.name : '1 accessory selected';
+        }
+        return `${selectedAccessories.length} accessories selected`;
+      }
       case 'wheels':
         return selectedWheel.displayName || selectedWheel.name;
       default:
@@ -112,247 +145,135 @@ export const CustomizerSidebar: React.FC<CustomizerSidebarProps> = ({
     }
   };
 
-  const renderCategoryThumbnail = (tab: TabConfigItem) => {
-    if (tab.id === 'cartColor' || tab.id === 'color') {
+  const renderCategoryBadgeIcon = (tabId: TabType) => {
+    const iconMap: Partial<Record<TabType, string>> = {
+      carts: golfCartIcon1,
+      cartColor: golfCartIcon2,
+      color: golfCartIcon2,
+      enclosure: golfCartIcon3,
+      accessories: golfCartIcon4,
+      enclosureColors: golfCartIcon5,
+    };
+    const iconSrc = iconMap[tabId];
+    if (iconSrc) {
       return (
-        <div
-          className="w-11 h-11 rounded-[6px] border border-black/10 shrink-0 shadow-inner"
-          style={{ backgroundColor: selectedColor.hex }}
-        />
-      );
-    }
-
-    if (tab.id === 'enclosureColors') {
-      return (
-        <div
-          className="w-11 h-11 rounded-[6px] border border-[#e2e5ea] shrink-0 overflow-hidden shadow-inner"
-          style={{
-            background: selectedEnclosureColor.patternCss || selectedEnclosureColor.hex,
-            backgroundColor: selectedEnclosureColor.hex,
-          }}
-        >
-          {selectedEnclosureColor.imageSrc && (
-            <img
-              src={selectedEnclosureColor.imageSrc}
-              alt={selectedEnclosureColor.name}
-              className="w-full h-full object-cover"
-            />
-          )}
-        </div>
-      );
-    }
-
-    if (tab.id === 'enclosure') {
-      const firstEnc = rendererProps.enclosureOptions[0];
-      const defaultEncThumb = firstEnc
-        ? ENCLOSURE_IMAGE_MAP[firstEnc.imageKey || ''] || ENCLOSURE_IMAGE_MAP[firstEnc.id]
-        : undefined;
-      return (
-        <div className="w-11 h-11 rounded-[6px] border border-[#e2e5ea] bg-white shrink-0 overflow-hidden flex items-center justify-center p-0.5">
-          <img
-            src={selectedEnclosure ? enclosureImg : defaultEncThumb || enclosureImg || tab.previewImg}
-            alt={tab.label}
-            className="w-full h-full object-contain"
-          />
-        </div>
-      );
-    }
-
-    if (tab.id === 'wheels') {
-      const wheelThumb = WHEEL_IMAGE_MAP[selectedWheel.id] || PREVIEW_IMAGE_MAP.wheelAndTires;
-      return (
-        <div className="w-11 h-11 rounded-[6px] border border-[#e2e5ea] bg-white shrink-0 overflow-hidden flex items-center justify-center p-0.5">
-          <img
-            src={wheelThumb}
-            alt={tab.label}
-            className="w-full h-full object-contain"
-          />
-        </div>
-      );
-    }
-
-    return (
-      <div className="w-11 h-11 rounded-[6px] border border-[#e2e5ea] bg-[#f3f4f6] shrink-0 overflow-hidden flex items-center justify-center">
         <img
-          src={tab.previewImg || tab.iconSrc}
-          alt={tab.label}
-          className={`w-full h-full object-cover ${tab.disabled ? 'grayscale-[55%] opacity-85' : ''}`}
+          src={iconSrc}
+          alt=""
+          aria-hidden="true"
+          className="w-4 h-4 sm:w-[18px] sm:h-[18px] object-contain pointer-events-none select-none"
         />
-      </div>
+      );
+    }
+    return <Sparkles className="w-4 h-4" strokeWidth={2} />;
+  };
+
+  const getCategoryCardImage = (tab: TabConfigItem): string => {
+    return (
+      CATEGORY_CARD_IMAGE_MAP[tab.id] ||
+      (tab.id === 'carts' ? activeCartImage : tab.previewImg || tab.iconSrc)
     );
   };
 
   return (
     <>
-      <aside className="w-full flex-1 min-h-0 md:flex-none md:w-[360px] lg:w-[400px] xl:w-[430px] md:h-full bg-white border-t md:border-t-0 md:border-l border-[#e2e5ea] flex flex-col z-20 shrink-0 select-none">
+      <aside className="hidden md:flex md:flex-none md:w-[370px] lg:w-[410px] xl:w-[440px] md:h-full bg-white md:border-l border-[#e2e5ea] flex-col z-20 shrink-0 select-none">
         {!isDetailDrawerOpen ? (
           /* ================================================================
-             VIEW 1: Category Selection List (matches Image 2 design)
+             VIEW 1: 2-Column Category Grid (matches Figma mockup)
              ================================================================ */
           <>
-            <div className="px-4 pt-3.5 pb-2.5 sm:px-6 sm:pt-6 sm:pb-3.5 shrink-0">
-              <span className="text-[10px] sm:text-[11px] font-semibold tracking-[1.5px] uppercase text-[#6b7280] block">
-                CUSTOMIZE YOUR CART
-              </span>
-              <h1 className="text-lg sm:text-2xl lg:text-[26px] font-bold text-[#111418] tracking-tight leading-tight mt-0.5 sm:mt-1">
+            <div className="px-4 pt-3.5 pb-3 sm:px-6 sm:pt-5 sm:pb-3.5 shrink-0">
+              <div className="flex justify-end mb-3">
+                <button
+                  type="button"
+                  id="btn-sidebar-back-to-brands"
+                  onClick={onBackToBrands}
+                  disabled={isSwitchingCart}
+                  className="group inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[8px] border border-[#d6d8dc] bg-[#f3f3f3] hover:bg-[#eef8e1] hover:border-[#7BB628]/60 text-[#111418] text-xs font-medium transition-all duration-150 cursor-pointer disabled:pointer-events-none disabled:opacity-60"
+                  aria-label="Back to brands"
+                >
+                  <ArrowLeft
+                    className="w-3.5 h-3.5 text-[#111418] group-hover:text-[#5e9418] transition-transform duration-150 group-hover:-translate-x-0.5"
+                    strokeWidth={2.2}
+                  />
+                  <span>Back to Brands</span>
+                </button>
+              </div>
+
+              <h1 className="text-[22px] sm:text-[26px] font-bold text-[#111418] tracking-tight leading-tight">
                 {brandDisplayTitle}
               </h1>
-              <p className="text-xs sm:text-[13px] text-[#6b7280] mt-0.5 sm:mt-1">
+              <p className="text-xs sm:text-[13px] text-[#6b7280] mt-1">
                 Build and personalize your golf cart.
               </p>
+            </div>
 
-              {/* Model / Cart Switcher within Active Brand */}
-              {brandModels.length > 0 && (
-                <div className="mt-3 pt-2.5 border-t border-[#eceef1]" id="cart-model-switcher">
-                  <span className="text-[10px] font-semibold tracking-[1.2px] uppercase text-[#6b7280] block mb-1.5">
-                    {brandModels.length > 1 ? 'Select Cart Model' : 'Cart Model'}
-                  </span>
-                  <div
-                    className={`grid gap-2 ${
-                      brandModels.length > 1 ? 'grid-cols-2' : 'grid-cols-1'
-                    }`}
-                  >
-                    {brandModels.map((modelItem) => {
-                      const isModelActive =
-                        modelItem.id.toLowerCase() === currentModelId.toLowerCase();
-                      const label = modelItem.shortLabel || modelItem.name;
-                      return (
-                        <button
-                          key={modelItem.id}
-                          type="button"
-                          id={`btn-switch-model-${modelItem.id}`}
-                          data-model-id={modelItem.id}
-                          aria-pressed={isModelActive}
-                          disabled={isSwitchingCart || brandModels.length === 1}
-                          onClick={() => {
-                            if (!isModelActive && !isSwitchingCart) {
-                              onSwitchModel(modelItem);
-                            }
-                          }}
-                          className={`flex items-center gap-2 px-2.5 py-2 rounded-[8px] text-left transition-all duration-150 ${
-                            isModelActive
-                              ? 'border-[1.5px] border-[#70AC1F] bg-[#eef8e1] text-[#111418] shadow-xs'
-                              : 'border border-[#e2e5ea] bg-white hover:border-[#70AC1F]/60 hover:bg-[#f9fafb] text-[#4b525d] cursor-pointer'
-                          } ${isSwitchingCart ? 'opacity-65 cursor-wait' : ''}`}
-                        >
-                          <img
-                            src={modelItem.cartImage}
-                            alt={label}
-                            className="w-8 h-6 object-contain shrink-0 rounded-[3px]"
-                          />
-                          <span className="text-xs font-semibold leading-tight truncate flex-1">
-                            {label}
+            <div
+              className={`flex-1 min-h-0 overflow-y-auto thin-scrollbar px-4 sm:px-6 py-2 pb-4 transition-opacity ${
+                isSwitchingCart ? 'pointer-events-none opacity-60' : ''
+              }`}
+            >
+              <div className="grid grid-cols-2 gap-3.5">
+                {tabsList.map((tab) => {
+                  const isLocked = Boolean(tab.disabled);
+                  const displayTitle = CATEGORY_ROW_TITLES[tab.id] || tab.label;
+                  const cardImage = getCategoryCardImage(tab);
+
+                  return (
+                    <button
+                      key={tab.id}
+                      id={`cat-card-${tab.id}`}
+                      data-cat-id={tab.id}
+                      type="button"
+                      onClick={() => {
+                        if (isLocked) {
+                          setLockedModalCategory(tab);
+                        } else {
+                          onSelectCategory(tab.id);
+                        }
+                      }}
+                      className={`group w-full rounded-[14px] p-3 flex flex-col justify-between text-left transition-all duration-200 cursor-pointer bg-white shadow-[0_6px_22px_rgba(0,0,0,0.06)] hover:shadow-[0_10px_26px_rgba(112,172,31,0.16)] hover:border-[#7BB628]/60 hover:-translate-y-0.5 border border-[#e5e7eb] ${
+                        isLocked ? 'opacity-75' : 'opacity-100'
+                      }`}
+                    >
+                      <div className="relative w-full h-[80px] sm:h-[90px] flex items-center justify-end mb-2">
+                        <span className="absolute top-0 left-0 w-7 h-7 sm:w-8 sm:h-8 rounded-[8px] bg-[#dff1ca] text-[#6aa61b] flex items-center justify-center z-10">
+                          {renderCategoryBadgeIcon(tab.id)}
+                        </span>
+                        <img
+                          src={cardImage}
+                          alt={displayTitle}
+                          className={`h-[76px] sm:h-[86px] w-[78%] object-contain object-right transition-transform duration-300 group-hover:scale-105 ${
+                            isLocked ? 'grayscale-[55%] opacity-85' : 'opacity-100'
+                          }`}
+                        />
+                      </div>
+
+                      <div className="flex items-end justify-between gap-1.5 mt-auto">
+                        <div className="min-w-0 flex-1">
+                          <span className="text-[13px] sm:text-sm font-bold text-[#111418] leading-tight block truncate">
+                            {displayTitle}
                           </span>
-                          {isModelActive && (
-                            <span className="w-4 h-4 rounded-full bg-[#70AC1F] text-white flex items-center justify-center shrink-0">
-                              <Check className="w-2.5 h-2.5 stroke-[3]" />
-                            </span>
-                          )}
-                        </button>
-                      );
-                    })}
-                  </div>
-                </div>
-              )}
-            </div>
+                          <span className="text-[10.5px] sm:text-[11px] text-[#6b7280] leading-snug block truncate mt-0.5">
+                            {getCurrentSelectionSubtitle(tab)}
+                          </span>
+                        </div>
 
-            <div
-              className={`flex-1 min-h-0 overflow-y-auto thin-scrollbar px-4 sm:px-6 py-1.5 sm:py-2 space-y-2.5 transition-opacity ${
-                isSwitchingCart ? 'pointer-events-none opacity-60' : ''
-              }`}
-            >
-              {tabsList.map((tab) => {
-                const isLocked = Boolean(tab.disabled);
-                const isHighlighted = !isLocked && highlightedCategoryId === tab.id;
-                const displayTitle = CATEGORY_ROW_TITLES[tab.id] || tab.label;
-
-                return (
-                  <button
-                    key={tab.id}
-                    id={`cat-card-${tab.id}`}
-                    data-cat-id={tab.id}
-                    type="button"
-                    onClick={() => {
-                      if (isLocked) {
-                        setLockedModalCategory(tab);
-                      } else {
-                        onSelectCategory(tab.id);
-                      }
-                    }}
-                    className={`group w-full p-2.5 sm:p-3 rounded-[8px] flex items-center gap-3.5 text-left transition-all duration-200 cursor-pointer ${
-                      isHighlighted
-                        ? 'border-[1.5px] border-[#70AC1F] bg-[#eef8e1] shadow-xs'
-                        : isLocked
-                          ? 'border border-[#e5e7eb] bg-[#f9fafb] hover:border-[#d1d5db] opacity-80'
-                          : 'border border-[#e2e5ea] bg-white hover:border-[#70AC1F]/60 hover:bg-[#f9fafb]'
-                    }`}
-                  >
-                    {renderCategoryThumbnail(tab)}
-
-                    <div className="flex-1 min-w-0">
-                      <span className="text-sm sm:text-[15px] font-bold text-[#111418] leading-snug block truncate">
-                        {displayTitle}
-                      </span>
-                      <span
-                        className={`text-xs leading-snug block truncate mt-0.5 ${
-                          isHighlighted ? 'text-[#4b525d]' : 'text-[#6b7280]'
-                        }`}
-                      >
-                        {getCurrentSelectionSubtitle(tab)}
-                      </span>
-                    </div>
-
-                    {isLocked ? (
-                      <Lock className="w-4 h-4 text-[#9ca3af] shrink-0" strokeWidth={2} />
-                    ) : (
-                      <ChevronRight
-                        className={`w-4 h-4 shrink-0 transition-transform duration-200 group-hover:translate-x-0.5 ${
-                          isHighlighted
-                            ? 'text-[#70AC1F]'
-                            : 'text-[#111418] group-hover:text-[#70AC1F]'
-                        }`}
-                        strokeWidth={2.2}
-                      />
-                    )}
-                  </button>
-                );
-              })}
-            </div>
-
-            <div
-              className={`shrink-0 px-4 py-3 sm:px-6 sm:py-4 border-t border-[#e5e7eb] bg-white flex items-center gap-2.5 sm:gap-3 transition-opacity ${
-                isSwitchingCart ? 'pointer-events-none opacity-60' : ''
-              }`}
-            >
-              <button
-                type="button"
-                onClick={onBackToBrands}
-                className="flex-1 h-10 sm:h-11 rounded-[6px] bg-white hover:bg-[#f3f4f6] border border-[#d1d5db] text-[#111418] text-xs sm:text-sm font-medium uppercase tracking-wider inline-flex items-center justify-center gap-2 transition-colors cursor-pointer group"
-              >
-                <ArrowLeft
-                  className="w-4 h-4 transition-transform duration-200 group-hover:-translate-x-0.5"
-                  strokeWidth={2.2}
-                />
-                <span>Prev</span>
-              </button>
-
-              <button
-                type="button"
-                onClick={() => {
-                  const targetTab =
-                    enabledTabs.find((t) => t.id === highlightedCategoryId)?.id ||
-                    enabledTabs[0]?.id ||
-                    'cartColor';
-                  onSelectCategory(targetTab);
-                }}
-                className="flex-[1.3] h-10 sm:h-11 rounded-[6px] bg-[#70AC1F] hover:bg-[#5e9418] active:bg-[#4e7c12] text-white text-xs sm:text-sm font-medium uppercase tracking-wider inline-flex items-center justify-center gap-2 transition-colors cursor-pointer shadow-xs group"
-              >
-                <span>Next</span>
-                <ArrowRight
-                  className="w-4 h-4 transition-transform duration-200 group-hover:translate-x-0.5"
-                  strokeWidth={2.2}
-                />
-              </button>
+                        {isLocked ? (
+                          <span className="w-6 h-6 rounded-full bg-[#e5e7eb] text-[#6b7280] flex items-center justify-center shrink-0">
+                            <Lock className="w-3 h-3" strokeWidth={2.2} />
+                          </span>
+                        ) : (
+                          <span className="w-6 h-6 rounded-full bg-[#7BB628] group-hover:bg-[#659c1a] text-white flex items-center justify-center shrink-0 transition-transform duration-200 group-hover:translate-x-0.5">
+                            <ArrowRight className="w-3.5 h-3.5 stroke-[2.5]" />
+                          </span>
+                        )}
+                      </div>
+                    </button>
+                  );
+                })}
+              </div>
             </div>
           </>
         ) : (
@@ -360,41 +281,48 @@ export const CustomizerSidebar: React.FC<CustomizerSidebarProps> = ({
              VIEW 2: Active Category Options View
              ================================================================ */
           <>
-            <div className="px-4 pt-3 pb-3 sm:px-6 sm:pt-4 sm:pb-3.5 border-b border-[#e5e7eb] shrink-0 bg-white">
-              <button
-                type="button"
-                id="btn-sidebar-back-to-categories"
-                onClick={onBackToCategories}
-                disabled={isSwitchingCart}
-                className="group inline-flex items-center gap-1.5 px-2.5 py-1 mb-2.5 rounded-[6px] border border-[#e2e5ea] bg-[#f9fafb] hover:bg-[#eef8e1] hover:border-[#70AC1F]/50 text-[#111418] text-xs font-medium transition-all duration-150 cursor-pointer disabled:pointer-events-none disabled:opacity-60"
-                aria-label="Back to categories"
-              >
-                <ArrowLeft
-                  className="w-3.5 h-3.5 text-[#4b525d] group-hover:text-[#70AC1F] transition-transform duration-150 group-hover:-translate-x-0.5"
-                  strokeWidth={2.3}
-                />
-                <span>Back to Categories</span>
-              </button>
+            <div className="px-4 pt-3.5 pb-3 sm:px-6 sm:pt-5 sm:pb-3.5 border-b border-[#e5e7eb] shrink-0 bg-white">
+              <div className="flex justify-end mb-2.5">
+                <button
+                  type="button"
+                  id="btn-sidebar-back-to-categories"
+                  onClick={onBackToCategories}
+                  disabled={isSwitchingCart}
+                  className="group inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[8px] border border-[#d6d8dc] bg-[#f3f3f3] hover:bg-[#eef8e1] hover:border-[#7BB628]/60 text-[#111418] text-xs font-medium transition-all duration-150 cursor-pointer disabled:pointer-events-none disabled:opacity-60"
+                  aria-label="Back to categories"
+                >
+                  <ArrowLeft
+                    className="w-3.5 h-3.5 text-[#111418] group-hover:text-[#5e9418] transition-transform duration-150 group-hover:-translate-x-0.5"
+                    strokeWidth={2.2}
+                  />
+                  <span>Back to Categories</span>
+                </button>
+              </div>
 
-              <span className="text-[10px] sm:text-[11px] font-semibold tracking-[1.5px] uppercase text-[#6b7280] block mb-0.5">
-                CUSTOMIZE YOUR CART
-              </span>
-              <h2 className="text-lg sm:text-xl font-bold text-[#111418] leading-tight">
+              <h2 className="text-[22px] sm:text-[26px] font-bold text-[#111418] tracking-tight leading-tight">
                 {panelTitle}
               </h2>
-              <p className="text-xs text-[#6b7280] mt-0.5 truncate">
+              <p className="text-xs sm:text-[13px] text-[#6b7280] mt-1 truncate">
                 {activeTab === 'enclosureColors' && !selectedEnclosure
                   ? 'Select an enclosure first to unlock colors'
-                  : `Selected: ${
-                      activeTab === 'cartColor' || activeTab === 'color'
-                        ? selectedColor.name
-                        : activeTab === 'enclosure'
-                          ? selectedEnclosure
-                            ? selectedEnclosure.name
-                            : 'None'
-                          : activeTab === 'enclosureColors'
-                            ? selectedEnclosureColor.name
-                            : selectedWheel.displayName || selectedWheel.name
+                  : `Selected : ${
+                      activeTab === 'carts'
+                        ? brandDisplayTitle
+                        : activeTab === 'cartColor' || activeTab === 'color'
+                          ? selectedColor.name
+                          : activeTab === 'enclosure'
+                            ? selectedEnclosure
+                              ? selectedEnclosure.name
+                              : 'None'
+                            : activeTab === 'enclosureColors'
+                              ? selectedEnclosureColor.name
+                              : activeTab === 'accessories'
+                                ? selectedAccessories.length === 0
+                                  ? 'None'
+                                  : `${selectedAccessories.length} ${
+                                      selectedAccessories.length === 1 ? 'item' : 'items'
+                                    }`
+                                : selectedWheel.displayName || selectedWheel.name
                     }`}
               </p>
             </div>
@@ -419,7 +347,13 @@ export const CustomizerSidebar: React.FC<CustomizerSidebarProps> = ({
                   </button>
                 </div>
               ) : (
-                <TabOptionsRenderer {...rendererProps} />
+                <TabOptionsRenderer
+                  {...rendererProps}
+                  brandGroups={brandGroups}
+                  currentModelId={currentModelId}
+                  onSwitchModel={onSwitchModel}
+                  isSwitchingCart={isSwitchingCart}
+                />
               )}
             </div>
 

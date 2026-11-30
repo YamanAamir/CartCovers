@@ -11,6 +11,7 @@ import cart02 from '../assets/cart2.webp';
 import cart03 from '../assets/cart3.webp';
 import cart04 from '../assets/cart4.webp';
 import cart05 from '../assets/cart5.webp';
+import cart06 from '../assets/cart6.jpg';
 import brandPageBgImage from '../assets/brandPageBgImage.webp';
 
 export interface BrandOption {
@@ -77,9 +78,18 @@ export const BRAND_GROUPS: BrandGroup[] = [
         id: 'ezgo',
         name: 'EZGO',
         shortLabel: 'Express / RXV',
-        modelTitle: 'EZGO Express / RXV',
+        modelTitle: 'EZGO Express RXV',
         cartImage: cart02,
-        altText: 'EZGO Express / RXV Golf Cart',
+        altText: 'EZGO Express RXV Golf Cart',
+        shareId: '',
+      },
+      {
+        id: 'liberty',
+        name: 'Liberty',
+        shortLabel: 'Liberty',
+        modelTitle: 'EZGO Liberty',
+        cartImage: cart06,
+        altText: 'EZGO Liberty Golf Cart',
         shareId: '',
       },
     ],
@@ -127,7 +137,7 @@ export const getBrandGroupByModelId = (modelIdOrParam?: string | null): BrandGro
   );
   if (directMatch) return directMatch;
   if (cleaned.includes('carryall') || cleaned.includes('club')) return BRAND_GROUPS[0];
-  if (cleaned.includes('ezgo')) return BRAND_GROUPS[1];
+  if (cleaned.includes('ezgo') || cleaned.includes('liberty')) return BRAND_GROUPS[1];
   if (cleaned.includes('umax') || cleaned.includes('yamaha')) return BRAND_GROUPS[2];
   return BRAND_GROUPS[0];
 };

@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { ArrowLeft, ArrowRight, Trash2, X } from 'lucide-react';
+import { ArrowLeft, ArrowRight, ShoppingBag, Trash2, X } from 'lucide-react';
 import type { BrandOption } from './BrandSelector';
 import type { CartEnclosureConfig } from '../data';
 import type { TabType } from '../data/customizerConfig';
@@ -350,7 +350,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
                           style={{ backgroundColor: item.colorHex }}
                         />
                       ) : (
-                        <div className="w-full h-full bg-[#e5e7eb]" />
+                        <ShoppingBag className="w-4 h-4 text-[#70AC1F]" strokeWidth={2.1} />
                       )}
                     </div>
 

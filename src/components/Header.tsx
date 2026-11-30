@@ -23,7 +23,12 @@ export const Header: React.FC<HeaderProps> = ({
   const showCartWidget = Boolean(onToggleCartDrawer && typeof cartTotalPrice === 'number');
 
   return (
-    <header className="w-full h-[54px] md:h-[60px] shrink-0 relative z-50 flex items-center bg-[#3c4d3f] border-b border-white/10">
+    <header
+      className="w-full h-[54px] md:h-[60px] shrink-0 relative z-50 flex items-center border-b border-[#777777]/40"
+      style={{
+        background: 'linear-gradient(90deg, #3C483A 0%, #334639 52%, #29423B 100%)',
+      }}
+    >
       <div className="w-full px-3 sm:px-5 md:px-6 flex items-center justify-between gap-2">
         <div className="flex items-center gap-3 md:gap-6 lg:gap-8 min-w-0">
           <Link to="/" className="flex items-center shrink-0" title="CartCovers Home" id="brand-logo">

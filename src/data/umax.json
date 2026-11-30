@@ -78,8 +78,8 @@
       "name": "Umax Hoodie Enclosure",
       "brandTag": "UMAX",
       "sides": "3 Sided",
-      "price": 330,
-      "msrp": 330,
+      "price": 395,
+      "msrp": 450,
       "imageKey": "yamaha_enclosure",
       "description": "Specifically designed for Yamaha Umax models. Patented extrusion system on front windshield ensures a tight and proper fit. Jam Cleat bungee hooks provide a snug fit to cart bottom. Cover disappears into Storage Boot when rolled up. Clear back panel provides weather protection while allowing access to rear cargo area. Made with Marine grade fabric and zippers for durability.",
       "features": [
@@ -213,9 +213,7 @@
     "enclosureColorId": "_Beige",
     "seatId": "camel-tan",
     "wheelId": "standard",
-    "accessoryIds": [
-      "rear-seat"
-    ],
+    "accessoryIds": [],
     "environment": "studio"
   }
 }

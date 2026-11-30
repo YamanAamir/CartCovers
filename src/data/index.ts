@@ -1,6 +1,7 @@
 import yamahaData from './yamaha.json';
 import umaxData from './umax.json';
 import ezgoData from './ezgo.json';
+import libertyData from './liberty.json';
 import clubcarData from './clubcar.json';
 import carryallData from './carryall.json';
 import enclosuresData from './enclosures.json';
@@ -8,6 +9,7 @@ import enclosuresData from './enclosures.json';
 import clubcarEnclosures from './enclosures/clubcar.json';
 import carryallEnclosures from './enclosures/carryall.json';
 import ezgoEnclosures from './enclosures/ezgo.json';
+import libertyEnclosures from './enclosures/liberty.json';
 import yamahaEnclosures from './enclosures/yamaha.json';
 import umaxEnclosures from './enclosures/umax.json';
 
@@ -350,6 +352,7 @@ export const MODEL_CONFIGS: Record<string, ModelConfig> = {
   yamaha: yamahaData as ModelConfig,
   umax: umaxData as ModelConfig,
   ezgo: ezgoData as ModelConfig,
+  liberty: libertyData as ModelConfig,
   'club-car': clubcarData as ModelConfig,
   clubcar: clubcarData as ModelConfig,
   carryall: carryallData as ModelConfig,
@@ -360,6 +363,7 @@ export function getModelConfig(brandIdOrParam?: string | null): ModelConfig {
   const cleaned = brandIdOrParam.toLowerCase().trim().replace(/\s+/g, '-');
   if (cleaned.includes('umax')) return MODEL_CONFIGS.umax;
   if (cleaned.includes('carryall')) return MODEL_CONFIGS.carryall;
+  if (cleaned.includes('liberty')) return MODEL_CONFIGS.liberty;
   if (cleaned.includes('yamaha')) return MODEL_CONFIGS.yamaha;
   if (cleaned.includes('ezgo')) return MODEL_CONFIGS.ezgo;
   return MODEL_CONFIGS['club-car'] || MODEL_CONFIGS['clubcar'] || (clubcarData as ModelConfig);
@@ -370,6 +374,7 @@ export const enclosuresByBrand: Record<string, CartEnclosureConfig[]> = {
   'club-car': clubcarEnclosures as CartEnclosureConfig[],
   carryall: carryallEnclosures as CartEnclosureConfig[],
   ezgo: ezgoEnclosures as CartEnclosureConfig[],
+  liberty: libertyEnclosures as CartEnclosureConfig[],
   yamaha: yamahaEnclosures as CartEnclosureConfig[],
   umax: umaxEnclosures as CartEnclosureConfig[],
 };
@@ -379,8 +384,9 @@ export {
   clubcarEnclosures,
   carryallEnclosures,
   ezgoEnclosures,
+  libertyEnclosures,
   yamahaEnclosures,
   umaxEnclosures,
 };
 
-export { yamahaData, umaxData, ezgoData, clubcarData, carryallData };
+export { yamahaData, umaxData, ezgoData, libertyData, clubcarData, carryallData };

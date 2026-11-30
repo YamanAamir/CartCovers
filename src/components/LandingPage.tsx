@@ -17,7 +17,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onStartBuild }) => {
           Mobile View (< md)
           ========================================================================= */}
       <div
-        className="flex md:hidden relative w-full h-full flex-col justify-between items-center bg-cover bg-[74%_center] bg-no-repeat py-12 px-5 z-10"
+        className="flex md:hidden relative w-full h-full flex-col justify-between items-center bg-cover bg-right bg-no-repeat py-12 px-5 z-10"
         style={{ backgroundImage: `url(${mainPageBgImg})` }}
       >
         {/* Top Hero Typography Section */}
@@ -57,7 +57,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onStartBuild }) => {
       {/* =========================================================================
           Desktop View (>= md)
           ========================================================================= */}
-      <div className="hidden md:flex relative w-full h-full flex-col justify-end overflow-hidden">
+      <div className="hidden md:flex relative w-full h-full flex-col justify-center overflow-hidden">
         {/* Full-bleed Golf Course Background Image (includes built-in left opacity scrim) */}
         <div
           className="absolute inset-0 w-full h-full bg-cover bg-center bg-no-repeat pointer-events-none"
@@ -65,8 +65,8 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onStartBuild }) => {
           aria-hidden="true"
         />
 
-        {/* Hero Typography & CTA Section (Lower-Left Aligned matching reference) */}
-        <div className="relative z-20 flex flex-col justify-end px-6 md:px-10 lg:px-12 pb-10 md:pb-12 lg:pb-14 xl:pb-16 max-w-[920px]">
+        {/* Hero Typography & CTA Section (Vertically Centered Left Aligned matching reference) */}
+        <div className="relative z-20 flex flex-col justify-center px-6 md:px-10 lg:px-14 py-8 max-w-[920px]">
           {/* 3D Configurator Tagline + Thin White Horizontal Line */}
           <div className="flex items-center gap-4 mb-4">
             <span className="font-['Poppins',sans-serif] text-xs md:text-[13px] lg:text-[15px] xl:text-[16px] 2xl:text-[17px] font-normal uppercase tracking-[0.26em] text-white/95">

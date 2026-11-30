@@ -1,10 +1,13 @@
-import React from 'react';
-import { ArrowLeft, Box, Loader2 } from 'lucide-react';
+import React, { useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { ArrowLeft, Box } from 'lucide-react';
 import cart01 from '../assets/cart01.webp';
 import iframeDummyImg from '../assets/iframeDummyImg.webp';
 import golfCourseBg from '../assets/golf-course-bg.jpg';
 import { DEFAULT_ENCLOSURE_IMG, ENCLOSURE_IMAGE_MAP } from '../data/customizerConfig';
 import type { CartColorConfig, CartEnclosureConfig } from '../data';
+import { extractStreamPixelAppId } from '../utils/pixelStreaming';
+import StreamPixelPlayer from './StreamPixelPlayer';
+import CartSwitchLoadingOverlay from './CartSwitchLoadingOverlay';
 
 export interface CustomizerViewportProps {
   iframeRef: React.RefObject<HTMLIFrameElement | null>;
@@ -18,11 +21,11 @@ export interface CustomizerViewportProps {
   selectedColor: CartColorConfig;
   selectedEnclosure: CartEnclosureConfig | null;
   isStudioLightingOn: boolean;
-  isDetailDrawerOpen: boolean;
+  isDetailDrawerOpen?: boolean;
   isSwitchingCart?: boolean;
   switchingToTitle?: string;
-  onBackToCategories: () => void;
-  onBackToBrands: () => void;
+  onBackToCategories?: () => void;
+  onBackToBrands?: () => void;
 }
 
 const GolfCourseMiniIcon: React.FC<{ className?: string }> = ({ className = 'w-3.5 h-3.5' }) => (
@@ -54,26 +57,76 @@ export const CustomizerViewport: React.FC<CustomizerViewportProps> = ({
   selectedColor,
   selectedEnclosure,
   isStudioLightingOn,
-  isDetailDrawerOpen,
+  isDetailDrawerOpen = false,
   isSwitchingCart = false,
   switchingToTitle,
   onBackToCategories,
   onBackToBrands,
 }) => {
+  const [fallbackUrl, setFallbackUrl] = useState<string | null>(null);
+  const streamPixelAppId = useMemo(() => extractStreamPixelAppId(iframeUrl), [iframeUrl]);
+  const shouldUseSdk = Boolean(streamPixelAppId) && fallbackUrl !== iframeUrl;
+
+  const studioBtnRef = useRef<HTMLButtonElement | null>(null);
+  const courseBtnRef = useRef<HTMLButtonElement | null>(null);
+  const togglePillRef = useRef<HTMLSpanElement | null>(null);
+  const hasMeasuredPillRef = useRef(false);
+
+  useLayoutEffect(() => {
+    const syncPill = (animate: boolean) => {
+      const pill = togglePillRef.current;
+      const activeBtn = selectedOption === 'studio' ? studioBtnRef.current : courseBtnRef.current;
+      if (!pill || !activeBtn) return;
+
+      if (!animate) {
+        pill.style.transition = 'none';
+      } else {
+        pill.style.transition =
+          'transform 320ms cubic-bezier(0.22, 1, 0.36, 1), width 320ms cubic-bezier(0.22, 1, 0.36, 1)';
+      }
+
+      pill.style.width = `${activeBtn.offsetWidth}px`;
+      pill.style.transform = `translate3d(${activeBtn.offsetLeft}px, 0, 0)`;
+      pill.style.opacity = '1';
+
+      if (!animate) {
+        // Force reflow so subsequent toggles animate smoothly
+        void pill.offsetWidth;
+        pill.style.transition =
+          'transform 320ms cubic-bezier(0.22, 1, 0.36, 1), width 320ms cubic-bezier(0.22, 1, 0.36, 1)';
+      }
+    };
+
+    syncPill(hasMeasuredPillRef.current);
+    hasMeasuredPillRef.current = true;
+
+    const handleResize = () => syncPill(false);
+    window.addEventListener('resize', handleResize);
+    return () => window.removeEventListener('resize', handleResize);
+  }, [selectedOption]);
+
   return (
-    <div className="relative w-full h-[43%] min-h-[220px] md:h-full md:flex-1 min-w-0 overflow-hidden bg-[#eae8e4]">
-      {/* 3D Viewport with StreamPixel Iframe OR High-Res Fallback Asset */}
+    <div className="relative w-full h-full flex-1 min-h-0 min-w-0 overflow-hidden bg-[#eae8e4]">
+      {/* 3D Viewport with StreamPixel SDK (same-origin) / Iframe Fallback OR High-Res Asset */}
       <div className="absolute inset-0 w-full h-full overflow-hidden bg-[#eae8e4]">
         {useIframe && iframeUrl ? (
-          <iframe
-            key={`${iframeUrl}-${iframeReloadKey}`}
-            ref={iframeRef}
-            src={iframeUrl}
-            title={`${brandName} 3D StreamPixel Configurator`}
-            className="w-full h-full border-0 select-none"
-            allow="autoplay; fullscreen; microphone; camera; xr-spatial-tracking"
-            allowFullScreen
-          />
+          shouldUseSdk && streamPixelAppId ? (
+            <StreamPixelPlayer
+              key={`${streamPixelAppId}-${iframeReloadKey}`}
+              appId={streamPixelAppId}
+              onFallbackToIframe={() => setFallbackUrl(iframeUrl)}
+            />
+          ) : (
+            <iframe
+              key={`${iframeUrl}-${iframeReloadKey}`}
+              ref={iframeRef}
+              src={iframeUrl}
+              title={`${brandName} 3D StreamPixel Configurator`}
+              className="w-full h-full border-0 select-none"
+              allow="autoplay; fullscreen; microphone; camera; xr-spatial-tracking"
+              allowFullScreen
+            />
+          )
         ) : (
           /* High-res asset fallback (Image Mode) */
           <div className="relative w-full h-full flex items-center justify-center bg-[#eae8e4] overflow-hidden">
@@ -121,83 +174,68 @@ export const CustomizerViewport: React.FC<CustomizerViewportProps> = ({
         )}
       </div>
 
-      {/* Viewport-Only Loading Overlay while switching cart models in StreamPixel iframe */}
-      {isSwitchingCart && (
-        <div
-          id="viewport-cart-switching-overlay"
-          role="status"
-          aria-live="polite"
-          className="absolute inset-0 z-30 flex items-center justify-center bg-[#141a15]/78 backdrop-blur-md p-5 select-none animate-in fade-in duration-200"
-        >
-          <div className="w-full max-w-[360px] rounded-[14px] bg-[#1e2720]/95 border border-white/15 px-6 py-5 sm:px-7 sm:py-6 text-center shadow-[0_20px_50px_rgba(0,0,0,0.45)] space-y-3">
-            <div className="relative w-12 h-12 mx-auto flex items-center justify-center">
-              <span className="absolute inset-0 rounded-full border-2 border-[#94DF25]/25" />
-              <Loader2 className="w-9 h-9 text-[#94DF25] animate-spin" strokeWidth={2.2} />
-            </div>
+      {/* Viewport-Only Loading Overlay while switching cart models in StreamPixel */}
+      <CartSwitchLoadingOverlay
+        isLoading={isSwitchingCart}
+        cartName={switchingToTitle || brandName}
+      />
 
-            <div className="space-y-1">
-              <p className="font-['Poppins',sans-serif] text-[10px] sm:text-[11px] font-semibold uppercase tracking-[0.22em] text-[#B0E31E]">
-                SWITCHING CART
-              </p>
-              <h3 className="font-['Poppins',sans-serif] text-base sm:text-lg font-semibold text-white leading-snug">
-                {switchingToTitle
-                  ? `Loading ${switchingToTitle}`
-                  : 'We are switching the cart'}
-              </h3>
-              <p className="font-['Poppins',sans-serif] text-xs text-white/80 leading-relaxed">
-                Reloading 3D StreamPixel view and resetting your cart configuration...
-              </p>
-            </div>
-          </div>
-        </div>
-      )}
+      {/* Top Overlay: Mobile Back Button + Floating Environment Toggle (Desktop Top-Left / Mobile Top-Right when categories shown) */}
+      <div className="absolute top-3 sm:top-4 left-3 sm:left-5 right-3 sm:right-5 z-20 flex items-center justify-between md:justify-start pointer-events-none">
+        {(onBackToCategories || onBackToBrands) && (
+          <button
+            type="button"
+            id="btn-mobile-back"
+            onClick={isDetailDrawerOpen ? onBackToCategories : onBackToBrands}
+            className="flex md:hidden pointer-events-auto group items-center gap-1.5 px-3 py-1.5 rounded-[8px] border border-[#e2e5ea] bg-white/95 hover:bg-[#eef8e1] hover:border-[#7BB628]/60 text-[#111418] text-xs font-semibold shadow-[0_4px_14px_rgba(0,0,0,0.18)] backdrop-blur-xs transition-all cursor-pointer"
+          >
+            <ArrowLeft
+              className="w-3.5 h-3.5 text-[#111418] group-hover:text-[#5e9418] transition-transform duration-150 group-hover:-translate-x-0.5"
+              strokeWidth={2.3}
+            />
+            <span>{isDetailDrawerOpen ? 'Back to Categories' : 'Back to Brands'}</span>
+          </button>
+        )}
 
-      {/* Top Overlay: Back Button (Left) + Floating Environment Toggle (Right) */}
-      <div className="absolute top-3 sm:top-4 left-3 sm:left-5 right-3 sm:right-5 z-20 flex items-center justify-between pointer-events-none">
-        <button
-          type="button"
-          onClick={isDetailDrawerOpen ? onBackToCategories : onBackToBrands}
-          className="pointer-events-auto group inline-flex items-center gap-2 text-xs sm:text-sm font-medium text-white bg-black/30 hover:bg-black/45 backdrop-blur-xs px-3 py-1.5 rounded-[4px] border border-white/15 transition-all cursor-pointer drop-shadow-xs"
-          id="btn-back-to-carts"
-        >
-          <ArrowLeft
-            className="w-4 h-4 text-white transition-transform duration-200 group-hover:-translate-x-0.5"
-            strokeWidth={2.3}
-          />
-          <span className="tracking-tight">
-            {isDetailDrawerOpen ? 'Back to Category' : 'Back to Brands'}
-          </span>
-        </button>
-
-        {/* Floating Studio / Golf Course Toggle Pill (Top-Right of 3D Viewport) */}
         {onEnvToggle && (
           <div
             id="tour-env-toggle"
-            className="flex pointer-events-auto items-center gap-1 bg-[#3c4d3f]/90 backdrop-blur-md border border-white/15 rounded-[6px] p-1 shadow-[0_6px_20px_rgba(0,0,0,0.2)] select-none"
+            className={`relative ${
+              isDetailDrawerOpen ? 'hidden md:flex' : 'flex'
+            } pointer-events-auto items-center gap-1 bg-[#3c4d3f]/90 backdrop-blur-md border border-white/15 rounded-[6px] p-1 shadow-[0_6px_20px_rgba(0,0,0,0.2)] select-none`}
             role="group"
             aria-label="Toggle Environment"
           >
+            {/* Sliding Active Pill Indicator */}
+            <span
+              ref={togglePillRef}
+              aria-hidden="true"
+              className="pointer-events-none absolute left-0 top-1 bottom-1 rounded-[4px] bg-[#94DF25] shadow-xs opacity-0 will-change-transform"
+            />
+
             <button
+              ref={studioBtnRef}
               type="button"
               onClick={() => onEnvToggle(false)}
               aria-pressed={selectedOption === 'studio'}
-              className={`inline-flex items-center justify-center gap-1.5 px-2.5 sm:px-3.5 py-1.5 rounded-[4px] text-[10px] sm:text-xs font-medium uppercase tracking-wider cursor-pointer transition-all duration-200 whitespace-nowrap ${
+              className={`relative z-10 inline-flex items-center justify-center gap-1.5 px-2.5 sm:px-3.5 py-1.5 rounded-[4px] text-[10px] sm:text-xs font-medium uppercase tracking-wider cursor-pointer transition-colors duration-250 whitespace-nowrap ${
                 selectedOption === 'studio'
-                  ? 'bg-[#94DF25] hover:bg-[#82ca1a] text-[#111418] shadow-xs'
-                  : 'bg-transparent text-white/90 hover:bg-white/10 hover:text-white'
+                  ? 'text-[#111418]'
+                  : 'text-white/90 hover:text-white'
               }`}
             >
               <Box className="w-3.5 h-3.5 shrink-0" strokeWidth={2.1} />
               <span>Studio</span>
             </button>
             <button
+              ref={courseBtnRef}
               type="button"
               onClick={() => onEnvToggle(true)}
               aria-pressed={selectedOption === 'environment'}
-              className={`inline-flex items-center justify-center gap-1.5 px-2.5 sm:px-3.5 py-1.5 rounded-[4px] text-[10px] sm:text-xs font-medium uppercase tracking-wider cursor-pointer transition-all duration-200 whitespace-nowrap ${
+              className={`relative z-10 inline-flex items-center justify-center gap-1.5 px-2.5 sm:px-3.5 py-1.5 rounded-[4px] text-[10px] sm:text-xs font-medium uppercase tracking-wider cursor-pointer transition-colors duration-250 whitespace-nowrap ${
                 selectedOption === 'environment'
-                  ? 'bg-[#94DF25] hover:bg-[#82ca1a] text-[#111418] shadow-xs'
-                  : 'bg-transparent text-white/90 hover:bg-white/10 hover:text-white'
+                  ? 'text-[#111418]'
+                  : 'text-white/90 hover:text-white'
               }`}
             >
               <GolfCourseMiniIcon className="w-3.5 h-3.5 shrink-0" />

@@ -1,11 +1,21 @@
 import React, { useRef, useState, useEffect } from 'react';
 import { createPortal } from 'react-dom';
-import { ChevronLeft, ChevronRight, Lock, X, Sparkles } from 'lucide-react';
+import {
+  ChevronLeft,
+  ChevronRight,
+  Layers,
+  Lock,
+  Palette,
+  ShieldCheck,
+  ShoppingBag,
+  Sparkles,
+  X,
+} from 'lucide-react';
 import { Swiper, SwiperSlide } from 'swiper/react';
 import { Mousewheel } from 'swiper/modules';
 import type { Swiper as SwiperType } from 'swiper';
 import 'swiper/css';
-import type { TabType } from '../data/customizerConfig';
+import { CATEGORY_CARD_IMAGE_MAP, type TabType } from '../data/customizerConfig';
 
 export interface CategoryTabItem {
   id: TabType;
@@ -27,16 +37,54 @@ export interface CategorySelectionOverlayProps {
   onNextCategoryScroll?: () => void;
 }
 
+const GolfCartMiniBadgeIcon: React.FC<{ className?: string }> = ({ className = 'w-3.5 h-3.5' }) => (
+  <svg
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="1.9"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+    className={className}
+    aria-hidden="true"
+  >
+    <path d="M5 6h10" />
+    <path d="M7 6v5" />
+    <path d="M14 6l1.5 5" />
+    <path d="M4 11h13.5l1.5 3.5a1.5 1.5 0 0 1-1.4 2H5.5a1.5 1.5 0 0 1-1.5-1.5V11Z" />
+    <circle cx="7.5" cy="17.5" r="2" />
+    <circle cx="16.5" cy="17.5" r="2" />
+  </svg>
+);
+
+const renderCategoryBadgeIcon = (tabId: TabType) => {
+  switch (tabId) {
+    case 'carts':
+      return <GolfCartMiniBadgeIcon className="w-3.5 h-3.5" />;
+    case 'enclosure':
+      return <ShieldCheck className="w-3.5 h-3.5" strokeWidth={2.1} />;
+    case 'enclosureColors':
+      return <Palette className="w-3.5 h-3.5" strokeWidth={2.1} />;
+    case 'cartColor':
+    case 'color':
+      return <Layers className="w-3.5 h-3.5" strokeWidth={2.1} />;
+    case 'accessories':
+      return <ShoppingBag className="w-3.5 h-3.5" strokeWidth={2.1} />;
+    default:
+      return <Sparkles className="w-3.5 h-3.5" strokeWidth={2.1} />;
+  }
+};
+
 export const CategorySelectionOverlay: React.FC<CategorySelectionOverlayProps> = ({
   showCategoryOverlay,
   isCategoryOverlayVisible,
   tabsList,
+  selectedOverlayCategory,
   onSelectCategory,
 }) => {
   const swiperRef = useRef<SwiperType | null>(null);
   const [lockedModalCategory, setLockedModalCategory] = useState<CategoryTabItem | null>(null);
 
-  // Close Coming Soon modal on Escape key press
   useEffect(() => {
     if (!lockedModalCategory) return;
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -52,29 +100,31 @@ export const CategorySelectionOverlay: React.FC<CategorySelectionOverlayProps> =
 
   return (
     <>
-      {/* MOBILE & DESKTOP VIEW: Floating Bottom Category Cards Swiper Slider over 3D Iframe */}
+      {/* MOBILE-ONLY VIEW (< md): Floating Bottom Category Cards Swiper Slider over 3D Viewport */}
       <div
         id="category-selection-overlay"
-        className={`flex justify-center absolute bottom-3 left-0 right-0 z-30 px-8 sm:px-9 lg:px-14 pointer-events-none select-none transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] ${isCategoryOverlayVisible
+        className={`flex md:hidden justify-center absolute bottom-3 left-0 right-0 z-30 px-8 sm:px-9 pointer-events-none select-none transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] ${
+          isCategoryOverlayVisible
             ? 'opacity-100 translate-y-0 scale-100'
             : 'opacity-0 translate-y-6 scale-[0.98]'
-          }`}
+        }`}
       >
         <div
-          className={`relative flex w-full max-w-5xl min-w-0 items-center justify-between py-1 ${isCategoryOverlayVisible ? 'pointer-events-auto' : 'pointer-events-none'
-            }`}
+          className={`relative flex w-full max-w-2xl min-w-0 items-center justify-between py-1 ${
+            isCategoryOverlayVisible ? 'pointer-events-auto' : 'pointer-events-none'
+          }`}
         >
           {/* Scroll Left Button */}
           <button
             type="button"
             onClick={() => swiperRef.current?.slidePrev()}
             aria-label="Previous categories"
-            className="absolute -left-7 lg:-left-10 w-8 h-8 sm:w-9 sm:h-9 bg-transparent text-white/80 hover:text-white flex items-center justify-center shrink-0 cursor-pointer transition-all active:scale-90 z-20"
+            className="absolute -left-7 w-7 h-7 rounded-full bg-white/90 hover:bg-white border border-[#e2e5ea] text-[#111418] hover:text-[#5e9418] shadow-md flex items-center justify-center shrink-0 cursor-pointer transition-all active:scale-90 z-20"
           >
-            <ChevronLeft className="w-5 h-5 sm:w-6 sm:h-6 stroke-[2.5]" />
+            <ChevronLeft className="w-4 h-4 stroke-[2.5]" />
           </button>
 
-          {/* Swiper Track: 3 Visible on Mobile/Tablet (<1024px), 6 Visible on Desktop (>=1024px) */}
+          {/* Swiper Track: 3 Visible Cards on Mobile (matching Customizer layout) */}
           <div className="w-full min-w-0 overflow-hidden py-1.5 px-0.5">
             <Swiper
               modules={[Mousewheel]}
@@ -86,7 +136,7 @@ export const CategorySelectionOverlay: React.FC<CategorySelectionOverlayProps> =
               slidesPerView={3}
               slidesPerGroup={3}
               spaceBetween={10}
-              speed={550}
+              speed={500}
               grabCursor={true}
               simulateTouch={true}
               allowTouchMove={true}
@@ -100,32 +150,17 @@ export const CategorySelectionOverlay: React.FC<CategorySelectionOverlayProps> =
                 sensitivity: 1,
                 releaseOnEdges: true,
               }}
-              breakpoints={{
-                0: {
-                  slidesPerView: 3,
-                  slidesPerGroup: 3,
-                  spaceBetween: 10,
-                },
-                768: {
-                  slidesPerView: 3,
-                  slidesPerGroup: 3,
-                  spaceBetween: 10,
-                },
-                1024: {
-                  slidesPerView: 6,
-                  slidesPerGroup: 6,
-                  spaceBetween: 16,
-                },
-              }}
               className="w-full !overflow-visible"
             >
               {tabsList.map((tab) => {
                 const isLocked = Boolean(tab.disabled);
+                const isActive = !isLocked && selectedOverlayCategory === tab.id;
+                const cardImage = CATEGORY_CARD_IMAGE_MAP[tab.id] || tab.previewImg || tab.iconSrc;
 
                 return (
                   <SwiperSlide key={tab.id} className="!h-auto">
                     <button
-                      id={`cat-card-${tab.id}`}
+                      id={`mobile-cat-card-${tab.id}`}
                       data-cat-id={tab.id}
                       type="button"
                       onClick={() => {
@@ -135,57 +170,52 @@ export const CategorySelectionOverlay: React.FC<CategorySelectionOverlayProps> =
                           onSelectCategory(tab.id);
                         }
                       }}
-                      className="group relative w-full select-none transition-transform duration-300 block cursor-pointer hover:-translate-y-1"
+                      className="group relative w-full select-none transition-transform duration-200 block cursor-pointer active:scale-[0.97]"
                     >
-                      {/* Chamfered Border Outer Wrapper */}
                       <div
                         data-cat-box="true"
-                        className="w-full aspect-[156/220] max-h-[205px] sm:max-h-[220px] p-[1.5px] transition-all duration-200 bg-[#e2e5ea] group-hover:bg-[#70AC1F]"
-                        style={{
-                          clipPath:
-                            'polygon(18px 0, 100% 0, 100% calc(100% - 18px), calc(100% - 18px) 100%, 0 100%, 0 18px)',
-                        }}
+                        className={`w-full aspect-[156/198] max-h-[156px] rounded-[14px] flex flex-col overflow-hidden bg-white shadow-[0_8px_22px_rgba(0,0,0,0.22)] transition-all duration-200 ${
+                          isActive
+                            ? 'border-[2px] border-[#7BB628]'
+                            : 'border border-[#e2e5ea] group-hover:border-[#7BB628]/70'
+                        }`}
                       >
-                        {/* Inner Chamfered Card Content */}
+                        {/* Top Preview Image Area */}
+                        <div className="h-[72%] w-full relative overflow-hidden bg-white flex items-center justify-center p-2 pt-3">
+                          <span className="absolute top-1.5 left-1.5 w-6 h-6 rounded-[6px] bg-[#dff1ca] text-[#6aa61b] flex items-center justify-center z-10">
+                            {renderCategoryBadgeIcon(tab.id)}
+                          </span>
+
+                          <img
+                            src={cardImage}
+                            alt={tab.label}
+                            draggable={false}
+                            className={`w-full h-full object-contain select-none pointer-events-none transition-transform duration-300 group-hover:scale-105 ${
+                              isLocked ? 'grayscale-[70%] opacity-75' : ''
+                            }`}
+                          />
+
+                          {isLocked && (
+                            <div
+                              className="absolute top-1.5 right-1.5 z-10 flex items-center justify-center w-5 h-5 rounded-full bg-[#f3f4f6] border border-[#d1d5db] text-[#6b7280] pointer-events-none"
+                              title="Feature Locked"
+                            >
+                              <Lock className="w-2.5 h-2.5 stroke-[2.3]" />
+                            </div>
+                          )}
+                        </div>
+
+                        {/* Bottom Footer Label Area */}
                         <div
-                          className="w-full h-full flex flex-col overflow-hidden bg-white"
-                          style={{
-                            clipPath:
-                              'polygon(18px 0, 100% 0, 100% calc(100% - 18px), calc(100% - 18px) 100%, 0 100%, 0 18px)',
-                          }}
+                          className={`h-[28%] w-full px-2 py-1 flex items-center justify-center transition-colors duration-200 border-t ${
+                            isActive
+                              ? 'bg-[#7BB628] border-[#7BB628] text-white'
+                              : 'bg-[#f8faf5] border-[#eceef1] text-[#111418] group-hover:bg-[#7BB628] group-hover:text-white'
+                          }`}
                         >
-                          {/* Top Preview Image (76% height) */}
-                          <div className="h-[76%] w-full overflow-hidden bg-[#f3f4f6] relative">
-                            <img
-                              src={tab.previewImg || tab.iconSrc}
-                              alt={tab.label}
-                              draggable={false}
-                              className={`w-full h-full object-cover object-center select-none pointer-events-none transition-all duration-500 group-hover:scale-105 ${isLocked
-                                  ? 'grayscale-[75%] brightness-95 group-hover:grayscale-[55%]'
-                                  : ''
-                                }`}
-                            />
-
-                            {/* Locked Item Subtle Vignette + Minimal Top Lock Badge */}
-                            {isLocked && (
-                              <>
-                                <div className="absolute inset-0 bg-gradient-to-t from-black/30 via-transparent to-black/15 pointer-events-none transition-opacity duration-300 group-hover:opacity-70" />
-                                <div
-                                  className="absolute top-2 right-2 z-10 flex items-center justify-center w-6 h-6 lg:w-7 lg:h-7 rounded-[2px] bg-white/90 backdrop-blur-xs border border-[#e2e5ea] text-[#4b525d] group-hover:border-[#70AC1F] group-hover:text-[#70AC1F] transition-all duration-200 shadow-md pointer-events-none"
-                                  title="Feature Locked"
-                                >
-                                  <Lock className="w-3 h-3 lg:w-3.5 lg:h-3.5 stroke-[2.2]" />
-                                </div>
-                              </>
-                            )}
-                          </div>
-
-                          {/* Bottom Footer Area (24% height - turns solid green #70AC1F on hover) */}
-                          <div className="h-[24%] w-full px-2.5 lg:px-3.5 py-1.5 lg:py-2 flex items-center justify-start transition-colors duration-200 bg-white border-t border-[#e5e7eb] group-hover:bg-[#70AC1F] group-hover:border-[#70AC1F]">
-                            <span className="text-[10px] lg:text-[15px] font-['Poppins',sans-serif] leading-tight text-left line-clamp-2 text-[#111418] group-hover:text-white transition-colors">
-                              {tab.label}
-                            </span>
-                          </div>
+                          <span className="text-[11px] font-['Poppins',sans-serif] font-semibold leading-tight text-center line-clamp-2">
+                            {tab.label}
+                          </span>
                         </div>
                       </div>
                     </button>
@@ -200,29 +230,27 @@ export const CategorySelectionOverlay: React.FC<CategorySelectionOverlayProps> =
             type="button"
             onClick={() => swiperRef.current?.slideNext()}
             aria-label="Next categories"
-            className="absolute -right-7 lg:-right-10 w-8 h-8 sm:w-9 sm:h-9 bg-transparent text-white/80 hover:text-white flex items-center justify-center shrink-0 cursor-pointer transition-all active:scale-90 z-20"
+            className="absolute -right-7 w-7 h-7 rounded-full bg-white/90 hover:bg-white border border-[#e2e5ea] text-[#111418] hover:text-[#5e9418] shadow-md flex items-center justify-center shrink-0 cursor-pointer transition-all active:scale-90 z-20"
           >
-            <ChevronRight className="w-5 h-5 sm:w-6 sm:h-6 stroke-[2.5]" />
+            <ChevronRight className="w-4 h-4 stroke-[2.5]" />
           </button>
         </div>
       </div>
 
-      {/* Minimal "Coming Soon" Modal Popup for Locked Categories */}
+      {/* Coming Soon Modal for Locked Categories (White & Green Theme) */}
       {lockedModalCategory &&
         createPortal(
           <div
-            className="fixed inset-0 z-[9999] flex items-center justify-center p-4 bg-black/80 backdrop-blur-xs animate-in fade-in duration-200"
+            className="fixed inset-0 z-[9999] flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs animate-in fade-in duration-200"
             onClick={() => setLockedModalCategory(null)}
             role="dialog"
             aria-modal="true"
-            aria-labelledby="coming-soon-title"
+            aria-labelledby="mobile-coming-soon-title"
           >
-            {/* Modal Dialog Card with Rounded Corners */}
             <div
-              className="relative w-full max-w-[360px] sm:max-w-[400px] bg-white border border-[#e2e5ea] rounded-[10px] p-6 sm:p-7 shadow-[0_25px_60px_rgba(0,0,0,0.2)] text-center transition-all animate-in zoom-in-95 duration-200"
+              className="relative w-full max-w-[340px] bg-white border border-[#e2e5ea] rounded-[12px] p-6 shadow-[0_25px_60px_rgba(0,0,0,0.2)] text-center transition-all animate-in zoom-in-95 duration-200"
               onClick={(e) => e.stopPropagation()}
             >
-              {/* Close Button */}
               <button
                 type="button"
                 onClick={() => setLockedModalCategory(null)}
@@ -232,43 +260,31 @@ export const CategorySelectionOverlay: React.FC<CategorySelectionOverlayProps> =
                 <X className="w-5 h-5 stroke-[2.2]" />
               </button>
 
-              {/* Glowing Minimal Lock Icon */}
-              <div className="w-14 h-14 rounded-full bg-[#70AC1F] text-[#fff] flex items-center justify-center mx-auto mb-4 ">
-                <Lock className="w-6 h-6 stroke-[2.2]" />
+              <div className="w-12 h-12 rounded-full bg-[#70AC1F] text-white flex items-center justify-center mx-auto mb-3.5 shadow-sm">
+                <Lock className="w-5 h-5 stroke-[2.2]" />
               </div>
 
-              {/* Small Category Tagline */}
-              <div className="flex items-center justify-center gap-2 mb-1.5">
-                <span className="font-['Poppins',sans-serif] text-[10px] sm:text-[11px] font-medium text-[#70AC1F] tracking-[2.5px] uppercase">
-                  3D CONFIGURATOR
-                </span>
-              </div>
+              <span className="font-['Poppins',sans-serif] text-[10px] font-semibold text-[#70AC1F] tracking-[2px] uppercase block mb-1">
+                3D CONFIGURATOR
+              </span>
 
-              {/* Category Name */}
               <h3
-                id="coming-soon-title"
-                className="font-['Poppins',sans-serif] text-2xl sm:text-[28px] text-[#111418] tracking-wide leading-tight mb-2 font-normal"
+                id="mobile-coming-soon-title"
+                className="font-['Poppins',sans-serif] text-xl text-[#111418] font-bold leading-tight mb-2"
               >
                 {lockedModalCategory.label}
               </h3>
 
-              {/* Coming Soon Pill Badge */}
-              <div className="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-[2px] bg-[#eef8e1] border border-[#70AC1F]/35 text-[#5a8c18] text-[11px] font-['Poppins',sans-serif] tracking-wider uppercase mb-3.5">
-                <Sparkles className="w-3.5 h-3.5" />
-                <span>Coming Soon</span>
-              </div>
-
-              {/* Description */}
-              <p className="font-['Poppins',sans-serif] text-xs sm:text-[13px] text-[#4b525d] leading-relaxed max-w-[310px] mx-auto mb-6 font-normal">
+              <p className="font-['Poppins',sans-serif] text-xs text-[#4b525d] leading-relaxed mb-5">
                 3D visualization and customization options for{' '}
-                <span className="text-[#111418] font-medium">{lockedModalCategory.label}</span> are currently in development and will be unlocked soon.
+                <span className="text-[#111418] font-semibold">{lockedModalCategory.label}</span> are
+                currently in development.
               </p>
 
-              {/* Action Button */}
               <button
                 type="button"
                 onClick={() => setLockedModalCategory(null)}
-                className="w-full h-11 rounded-[6px] bg-[#70AC1F] hover:bg-[#5e9418] active:bg-[#4e7c12] text-white font-['Poppins',sans-serif] text-sm tracking-wider uppercase transition-all duration-200 cursor-pointer shadow-lg active:scale-98 font-medium"
+                className="w-full h-10 rounded-[8px] bg-[#70AC1F] hover:bg-[#5e9418] text-white font-['Poppins',sans-serif] text-xs font-semibold tracking-wider uppercase transition-colors cursor-pointer"
               >
                 Got It
               </button>

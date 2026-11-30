@@ -4,7 +4,7 @@ import LoadingProgressSvg from './LoadingProgressSvg';
 import mainLogo from '../assets/mainLogo.webp';
 
 export interface ExperienceLoadingScreenProps {
-  /** Callback fired when the 13s loading completes and finishes fading out */
+  /** Callback fired when loading completes and finishes fading out */
   onComplete?: () => void;
   /** Duration in seconds (default: 13) */
   duration?: number;
@@ -12,12 +12,18 @@ export interface ExperienceLoadingScreenProps {
   isOverlay?: boolean;
   /** Allow clicking a subtle skip button */
   allowSkip?: boolean;
+  /** Wait for Unreal stream-state: loadingComplete before reaching 100% and dismissing */
+  waitForStreamReady?: boolean;
+  /** Set to true once Unreal sends loadingComplete */
+  isStreamReady?: boolean;
 }
 
 export const ExperienceLoadingScreen: React.FC<ExperienceLoadingScreenProps> = ({
   onComplete,
   duration = 13,
   isOverlay = true,
+  waitForStreamReady = false,
+  isStreamReady = false,
 }) => {
   const [isFadingOut, setIsFadingOut] = useState(false);
   const [isUnmounted, setIsUnmounted] = useState(false);
@@ -29,8 +35,8 @@ export const ExperienceLoadingScreen: React.FC<ExperienceLoadingScreenProps> = (
       setTimeout(() => {
         setIsUnmounted(true);
         if (onComplete) onComplete();
-      }, 600);
-    }, 400);
+      }, 550);
+    }, 220);
   };
 
 
@@ -49,7 +55,12 @@ export const ExperienceLoadingScreen: React.FC<ExperienceLoadingScreenProps> = (
           <Header />
         </div>
 
-        <div className="md:hidden w-full h-[52px] bg-[#3c4d3f] border-b border-white/10 px-4 flex items-center justify-between z-50">
+        <div
+          className="md:hidden w-full h-[52px] border-b border-[#777777]/40 px-4 flex items-center justify-between z-50"
+          style={{
+            background: 'linear-gradient(90deg, #3C483A 0%, #334639 52%, #29423B 100%)',
+          }}
+        >
           <div className="flex items-center">
             <img
               src={mainLogo}
@@ -77,6 +88,8 @@ export const ExperienceLoadingScreen: React.FC<ExperienceLoadingScreenProps> = (
             mode="docked"
             autoPlay={true}
             loop={false}
+            waitForExternalReady={waitForStreamReady}
+            isExternalReady={isStreamReady}
             onComplete={handleAnimationComplete}
             className="w-full"
           />

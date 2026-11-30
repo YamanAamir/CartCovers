@@ -11,6 +11,12 @@ import cart2 from '../assets/cart2.webp';
 import cart3 from '../assets/cart3.webp';
 import cart4 from '../assets/cart4.webp';
 import cart5 from '../assets/cart5.webp';
+import cart6 from '../assets/cart6.jpg';
+import golfCart1 from '../assets/golf-cart1.webp';
+import golfCart2 from '../assets/golf-cart2.webp';
+import golfCart3 from '../assets/golf-cart3.webp';
+import golfCart4 from '../assets/golf-cart4.webp';
+import golfCart5 from '../assets/golf-cart5.webp';
 import frontPageBg from '../assets/frontPageBg.webp';
 import mainPageBgImg from '../assets/mainPageBgImg.webp';
 import mainPageBgImgMob from '../assets/mainPageBgImgMob.png';
@@ -20,6 +26,7 @@ import bottomLeftEffect from '../assets/bottomLeftEffect.svg';
 // Main UI assets
 import mainLogo from '../assets/mainLogo.webp';
 import mainLogoOld from '../assets/mainLogoOld.webp';
+import cartCoversIcon from '../assets/Icon.webp';
 import cart01 from '../assets/cart01.webp';
 import iframeDummyImg from '../assets/iframeDummyImg.webp';
 import golfCourseBg from '../assets/golf-course-bg.jpg';
@@ -33,6 +40,7 @@ import checkoutImg2 from '../assets/checkoutImg2.webp';
 import cartEnclosure from '../assets/cart-enclosure.jpg';
 import clubCarEnclosure from '../assets/ClubCar-enclosure.webp';
 import ezgoEnclosure from '../assets/ezgo-enclosure.webp';
+import libertyEnclosure from '../assets/liberty-enclosure.jpg';
 import yamahaEnclosure from '../assets/yamaha-enclosure.webp';
 
 // Category overlays & upgrades
@@ -93,11 +101,18 @@ export const ALL_PRELOAD_IMAGES: string[] = [
   cart3,
   cart4,
   cart5,
+  cart6,
+  golfCart1,
+  golfCart2,
+  golfCart3,
+  golfCart4,
+  golfCart5,
   frontPageBg,
 
   // Main UI
   mainLogo,
   mainLogoOld,
+  cartCoversIcon,
   cart01,
   iframeDummyImg,
   golfCourseBg,
@@ -111,6 +126,7 @@ export const ALL_PRELOAD_IMAGES: string[] = [
   cartEnclosure,
   clubCarEnclosure,
   ezgoEnclosure,
+  libertyEnclosure,
   yamahaEnclosure,
 
   // Categories & Upgrades
