@@ -59,13 +59,13 @@ export const Header: React.FC<HeaderProps> = ({
 
           {showCartWidget && (
             <>
-              <span className="w-px h-7 bg-white/20 shrink-0" aria-hidden="true" />
+              <span className="md:hidden w-px h-7 bg-white/20 shrink-0" aria-hidden="true" />
               <button
                 type="button"
-                id="btn-view-cart"
+                id="btn-view-cart-mobile"
                 onClick={onToggleCartDrawer}
                 title={isCartDrawerOpen ? 'Close cart' : 'View your cart'}
-                className="group inline-flex items-center gap-2.5 sm:gap-3 bg-transparent border-none cursor-pointer select-none py-1 transition-colors"
+                className="md:hidden group inline-flex items-center gap-2.5 sm:gap-3 bg-transparent border-none cursor-pointer select-none py-1 transition-colors"
               >
                 <div className="relative flex items-center justify-center">
                   <ShoppingCart

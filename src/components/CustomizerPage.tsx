@@ -959,6 +959,10 @@ export const CustomizerPage: React.FC<CustomizerPageProps> = ({
           switchingToTitle={switchingTargetTitle || brandDisplayTitle}
           onBackToCategories={() => setIsDetailDrawerOpen(false)}
           onBackToBrands={onBack}
+          cartTotalPrice={totalPrice}
+          cartItemCount={cartItemCount}
+          isCartDrawerOpen={isCartDrawerOpen}
+          onToggleCartDrawer={() => setIsCartDrawerOpen((prev) => !prev)}
         />
 
         <CategorySelectionOverlay

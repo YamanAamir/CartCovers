@@ -19,7 +19,7 @@ import golfCart4 from '../assets/golf-cart4.webp';
 import golfCart5 from '../assets/golf-cart5.webp';
 import frontPageBg from '../assets/frontPageBg.webp';
 import mainPageBgImg from '../assets/mainPageBgImg.webp';
-import mainPageBgImgMob from '../assets/mainPageBgImgMob.png';
+import mainPageBgImgMob from '../assets/mainPageBgImgMob.webp';
 import brandPageBgImage from '../assets/brandPageBgImage.webp';
 import bottomLeftEffect from '../assets/bottomLeftEffect.svg';
 

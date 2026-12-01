@@ -1,5 +1,5 @@
 import React, { useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { ArrowLeft, Box } from 'lucide-react';
+import { ArrowLeft, Box, ShoppingCart } from 'lucide-react';
 import cart01 from '../assets/cart01.webp';
 import iframeDummyImg from '../assets/iframeDummyImg.webp';
 import golfCourseBg from '../assets/golf-course-bg.jpg';
@@ -26,6 +26,10 @@ export interface CustomizerViewportProps {
   switchingToTitle?: string;
   onBackToCategories?: () => void;
   onBackToBrands?: () => void;
+  cartTotalPrice?: number;
+  cartItemCount?: number;
+  isCartDrawerOpen?: boolean;
+  onToggleCartDrawer?: () => void;
 }
 
 const GolfCourseMiniIcon: React.FC<{ className?: string }> = ({ className = 'w-3.5 h-3.5' }) => (
@@ -62,10 +66,16 @@ export const CustomizerViewport: React.FC<CustomizerViewportProps> = ({
   switchingToTitle,
   onBackToCategories,
   onBackToBrands,
+  cartTotalPrice,
+  cartItemCount = 0,
+  isCartDrawerOpen = false,
+  onToggleCartDrawer,
 }) => {
   const [fallbackUrl, setFallbackUrl] = useState<string | null>(null);
   const streamPixelAppId = useMemo(() => extractStreamPixelAppId(iframeUrl), [iframeUrl]);
   const shouldUseSdk = Boolean(streamPixelAppId) && fallbackUrl !== iframeUrl;
+  const showBottomCartWidget = Boolean(onToggleCartDrawer && typeof cartTotalPrice === 'number');
+  const isStudio = selectedOption === 'studio';
 
   const studioBtnRef = useRef<HTMLButtonElement | null>(null);
   const courseBtnRef = useRef<HTMLButtonElement | null>(null);
@@ -136,9 +146,8 @@ export const CustomizerViewport: React.FC<CustomizerViewportProps> = ({
                 alt={`${brandName} Studio View`}
                 className="w-full h-full object-cover select-none pointer-events-none transition-all duration-300"
                 style={{
-                  filter: `${selectedColor.cartTintFilter || 'none'} ${
-                    isStudioLightingOn ? 'brightness(1)' : 'brightness(0.7)'
-                  }`,
+                  filter: `${selectedColor.cartTintFilter || 'none'} ${isStudioLightingOn ? 'brightness(1)' : 'brightness(0.7)'
+                    }`,
                 }}
               />
             ) : (
@@ -156,8 +165,8 @@ export const CustomizerViewport: React.FC<CustomizerViewportProps> = ({
                       src={
                         selectedEnclosure
                           ? ENCLOSURE_IMAGE_MAP[selectedEnclosure.imageKey || ''] ||
-                            ENCLOSURE_IMAGE_MAP[selectedEnclosure.id] ||
-                            DEFAULT_ENCLOSURE_IMG
+                          ENCLOSURE_IMAGE_MAP[selectedEnclosure.id] ||
+                          DEFAULT_ENCLOSURE_IMG
                           : cartImage || cart01
                       }
                       alt={`${brandName} ${selectedEnclosure ? selectedEnclosure.name : 'Cart'}`}
@@ -180,14 +189,14 @@ export const CustomizerViewport: React.FC<CustomizerViewportProps> = ({
         cartName={switchingToTitle || brandName}
       />
 
-      {/* Top Overlay: Mobile Back Button + Floating Environment Toggle (Desktop Top-Left / Mobile Top-Right when categories shown) */}
-      <div className="absolute top-3 sm:top-4 left-3 sm:left-5 right-3 sm:right-5 z-20 flex items-center justify-between md:justify-start pointer-events-none">
+      {/* Top Overlay: Mobile-Only Back Button & Mobile Environment Toggle (Hidden on Desktop) */}
+      <div className="flex md:hidden absolute top-3 sm:top-4 left-3 sm:left-5 right-3 sm:right-5 z-20 items-center justify-between pointer-events-none">
         {(onBackToCategories || onBackToBrands) && (
           <button
             type="button"
             id="btn-mobile-back"
             onClick={isDetailDrawerOpen ? onBackToCategories : onBackToBrands}
-            className="flex md:hidden pointer-events-auto group items-center gap-1.5 px-3 py-1.5 rounded-[8px] border border-[#e2e5ea] bg-white/95 hover:bg-[#eef8e1] hover:border-[#7BB628]/60 text-[#111418] text-xs font-semibold shadow-[0_4px_14px_rgba(0,0,0,0.18)] backdrop-blur-xs transition-all cursor-pointer"
+            className="flex pointer-events-auto group items-center gap-1.5 px-3 py-1.5 rounded-[8px] border border-[#e2e5ea] bg-white/95 hover:bg-[#eef8e1] hover:border-[#7BB628]/60 text-[#111418] text-xs font-semibold shadow-[0_4px_14px_rgba(0,0,0,0.18)] backdrop-blur-xs transition-all cursor-pointer"
           >
             <ArrowLeft
               className="w-3.5 h-3.5 text-[#111418] group-hover:text-[#5e9418] transition-transform duration-150 group-hover:-translate-x-0.5"
@@ -197,12 +206,10 @@ export const CustomizerViewport: React.FC<CustomizerViewportProps> = ({
           </button>
         )}
 
-        {onEnvToggle && (
+        {onEnvToggle && !isDetailDrawerOpen && (
           <div
-            id="tour-env-toggle"
-            className={`relative ${
-              isDetailDrawerOpen ? 'hidden md:flex' : 'flex'
-            } pointer-events-auto items-center gap-1 bg-[#3c4d3f]/90 backdrop-blur-md border border-white/15 rounded-[6px] p-1 shadow-[0_6px_20px_rgba(0,0,0,0.2)] select-none`}
+            id="tour-env-toggle-mobile"
+            className="relative flex pointer-events-auto items-center gap-1 bg-[#3c4d3f]/90 backdrop-blur-md border border-white/15 rounded-[6px] p-1 shadow-[0_6px_20px_rgba(0,0,0,0.2)] select-none"
             role="group"
             aria-label="Toggle Environment"
           >
@@ -218,11 +225,10 @@ export const CustomizerViewport: React.FC<CustomizerViewportProps> = ({
               type="button"
               onClick={() => onEnvToggle(false)}
               aria-pressed={selectedOption === 'studio'}
-              className={`relative z-10 inline-flex items-center justify-center gap-1.5 px-2.5 sm:px-3.5 py-1.5 rounded-[4px] text-[10px] sm:text-xs font-medium uppercase tracking-wider cursor-pointer transition-colors duration-250 whitespace-nowrap ${
-                selectedOption === 'studio'
+              className={`relative z-10 inline-flex items-center justify-center gap-1.5 px-2.5 py-1.5 rounded-[4px] text-[10px] font-medium uppercase tracking-wider cursor-pointer transition-colors duration-250 whitespace-nowrap ${selectedOption === 'studio'
                   ? 'text-[#111418]'
                   : 'text-white/90 hover:text-white'
-              }`}
+                }`}
             >
               <Box className="w-3.5 h-3.5 shrink-0" strokeWidth={2.1} />
               <span>Studio</span>
@@ -232,17 +238,145 @@ export const CustomizerViewport: React.FC<CustomizerViewportProps> = ({
               type="button"
               onClick={() => onEnvToggle(true)}
               aria-pressed={selectedOption === 'environment'}
-              className={`relative z-10 inline-flex items-center justify-center gap-1.5 px-2.5 sm:px-3.5 py-1.5 rounded-[4px] text-[10px] sm:text-xs font-medium uppercase tracking-wider cursor-pointer transition-colors duration-250 whitespace-nowrap ${
-                selectedOption === 'environment'
+              className={`relative z-10 inline-flex items-center justify-center gap-1.5 px-2.5 py-1.5 rounded-[4px] text-[10px] font-medium uppercase tracking-wider cursor-pointer transition-colors duration-250 whitespace-nowrap ${selectedOption === 'environment'
                   ? 'text-[#111418]'
                   : 'text-white/90 hover:text-white'
-              }`}
+                }`}
             >
               <GolfCourseMiniIcon className="w-3.5 h-3.5 shrink-0" />
-              <span className="hidden sm:inline">Golf Course</span>
-              <span className="sm:hidden">Course</span>
+              <span>Course</span>
             </button>
           </div>
+        )}
+      </div>
+
+      {/* Desktop Bottom Overlay: Equal Fixed-Width Angled Studio/Golf Course Toggle (Left) + Angled Cart Dock (Right) */}
+      <div
+        className="hidden md:flex absolute bottom-0 left-0 right-0 z-20 items-end justify-between pointer-events-none select-none [--dock-w:244px] lg:[--dock-w:278px] xl:[--dock-w:296px] [--strip-w:58px] lg:[--strip-w:68px] xl:[--strip-w:72px]"
+      >
+        {/* Bottom-Left: Animated Diagonal Studio / Golf Course Toggle Bar (Fixed Total Width) */}
+        {onEnvToggle ? (
+          <div
+            id="tour-env-toggle"
+            role="group"
+            aria-label="Toggle Environment"
+            className="pointer-events-auto relative flex items-stretch w-[var(--dock-w)] max-w-[48%] h-[52px] lg:h-[56px] bg-white shadow-[0_-4px_24px_rgba(0,0,0,0.22)] overflow-hidden"
+            style={{
+              clipPath: 'polygon(0 0, calc(100% - 28px) 0, 100% 100%, 0 100%)',
+            }}
+          >
+            {/* Left Diagonal Green Studio Segment (glides smoothly inside the fixed-width dock) */}
+            <div
+              className="relative z-10 flex items-stretch shrink-0 transition-[width] duration-400 ease-[cubic-bezier(0.22,1,0.36,1)]"
+              style={{
+                width: isStudio ? 'calc(100% - var(--strip-w))' : 'calc(var(--strip-w) + 22px)',
+                filter: 'drop-shadow(7px 0 10px rgba(0, 0, 0, 0.22))',
+              }}
+            >
+              <button
+                type="button"
+                onClick={() => onEnvToggle(false)}
+                aria-pressed={isStudio}
+                title="Studio Environment"
+                className="group w-full h-full flex items-center justify-center pr-6 bg-[#7DB822] hover:bg-[#72aa1d] text-[#223328] cursor-pointer transition-colors duration-200"
+                style={{
+                  clipPath: 'polygon(0 0, calc(100% - 28px) 0, 100% 100%, 0 100%)',
+                }}
+              >
+                <Box
+                  className="w-[18px] h-[18px] lg:w-5 lg:h-5 shrink-0 transition-transform duration-300 group-hover:scale-105"
+                  strokeWidth={2}
+                />
+                <span
+                  className={`font-['Poppins',sans-serif] text-xs lg:text-[13px] font-semibold uppercase tracking-[0.08em] whitespace-nowrap overflow-hidden transition-all duration-400 ease-[cubic-bezier(0.22,1,0.36,1)] ${isStudio ? 'max-w-[90px] opacity-100 ml-2.5' : 'max-w-0 opacity-0 ml-0'
+                    }`}
+                >
+                  Studio
+                </span>
+              </button>
+            </div>
+
+            {/* Right Diagonal White Golf Course Segment (fills exact remaining width) */}
+            <button
+              type="button"
+              onClick={() => onEnvToggle(true)}
+              aria-pressed={!isStudio}
+              title="Golf Course Environment"
+              className="group relative z-0 flex-1 min-w-0 -ml-7 pl-7 pr-7 h-full flex items-center justify-center bg-white hover:bg-[#f7faf4] text-[#223328] cursor-pointer transition-colors duration-200"
+            >
+              <GolfCourseMiniIcon className="w-[19px] h-[19px] lg:w-[21px] lg:h-[21px] shrink-0 transition-transform duration-300 group-hover:scale-105" />
+              <span
+                className={`font-['Poppins',sans-serif] text-xs lg:text-[13px] font-semibold uppercase tracking-[0.08em] whitespace-nowrap overflow-hidden transition-all duration-400 ease-[cubic-bezier(0.22,1,0.36,1)] ${!isStudio ? 'max-w-[140px] opacity-100 ml-2' : 'max-w-0 opacity-0 ml-0'
+                  }`}
+              >
+                Golf Course
+              </span>
+            </button>
+          </div>
+        ) : (
+          <div />
+        )}
+
+        {/* Bottom-Right: Exact Same Fixed Width & White Strip Width as Left Toggle Dock */}
+        {showBottomCartWidget && (
+          <button
+            type="button"
+            id="btn-view-cart"
+            onClick={onToggleCartDrawer}
+            title={isCartDrawerOpen ? 'Close cart' : 'View your cart'}
+            className="pointer-events-auto group relative flex items-stretch justify-end w-[var(--dock-w)] max-w-[48%] h-[52px] lg:h-[56px] bg-white shadow-[0_-4px_24px_rgba(0,0,0,0.22)] cursor-pointer focus:outline-none overflow-hidden"
+            style={{
+              clipPath: 'polygon(28px 0, 100% 0, 100% 100%, 0 100%)',
+            }}
+          >
+            {/* Right Dark Forest Green Cart Body (exact mirror of Studio expanded trapezoid, leaving identical --strip-w white accent on left) */}
+            <div
+              className="relative z-10 flex items-stretch shrink-0"
+              style={{
+                width: 'calc(100% - var(--strip-w))',
+                filter: 'drop-shadow(-7px 0 10px rgba(0, 0, 0, 0.22))',
+              }}
+            >
+              <ArrowLeft className="absolute top-4.5 left-[-2vw] w-[19px] h-[19px] lg:w-[21px] lg:h-[21px] shrink-0 transition-transform duration-300 group-hover:scale-105" />
+              <div
+                className="w-full h-full flex items-center justify-end gap-3 pl-9 pr-4 lg:pl-10 lg:pr-5 bg-[#324339] group-hover:bg-[#2a3930] transition-colors duration-200"
+                style={{
+                  clipPath: 'polygon(28px 0, 100% 0, 100% 100%, 0 100%)',
+                }}
+              >
+
+                <div
+                  id="cart-calculated-price"
+                  className="text-white flex flex-col items-end justify-center leading-tight font-['Poppins',sans-serif] min-w-0"
+                >
+
+                  <span className="text-[14px] lg:text-[17px] font-bold tracking-tight truncate">
+                    $
+                    {cartTotalPrice!.toLocaleString('en-US', {
+                      minimumFractionDigits: 2,
+                      maximumFractionDigits: 2,
+                    })}
+                  </span>
+                  <span className="text-[9px] lg:text-[10px] font-semibold mt-0.5 underline underline-offset-2 uppercase text-white/90  tracking-wider whitespace-nowrap leading-none transition-colors">
+                    View Your Cart
+                  </span>
+                </div>
+
+                <div className="relative w-9 h-9 lg:w-10 lg:h-10 rounded-[6px] border border-white/55  flex items-center justify-center shrink-0 transition-colors">
+                  <ShoppingCart
+                    className="w-[18px] h-[18px] lg:w-5 lg:h-5 text-white transition-colors"
+                    strokeWidth={1.9}
+                  />
+                  {cartItemCount > 0 && (
+                    <span className="absolute -top-1.5 -right-1.5 min-w-[17px] h-[17px] px-1 rounded-full bg-[#94DF25] text-[#111418] text-[10px] font-bold flex items-center justify-center leading-none shadow-xs">
+                      {cartItemCount}
+                    </span>
+                  )}
+                </div>
+
+              </div>
+            </div>
+          </button>
         )}
       </div>
     </div>

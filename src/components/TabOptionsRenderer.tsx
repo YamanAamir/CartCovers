@@ -197,7 +197,7 @@ export const TabOptionsRenderer: React.FC<TabOptionsRendererProps> = ({
           {brandGroups.map((group) => (
             <div key={group.id} className="space-y-2.5">
               <div>
-                <span className="inline-flex items-center px-3 py-1 rounded-full bg-[#7BB628] text-white text-[10px] font-bold uppercase tracking-[1px] leading-none shadow-xs">
+                <span className="inline-flex items-center px-3 py-1 rounded-full bg-[#324339]/90 text-white text-[10px]  uppercase tracking-[1px] leading-none shadow-xs">
                   {group.displayName}
                 </span>
               </div>
