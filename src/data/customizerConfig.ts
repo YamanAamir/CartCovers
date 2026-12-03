@@ -43,6 +43,8 @@ import accessoriesCategoryImg from '../assets/accessories.webp';
 import cartColorsPreviewImg from '../assets/Cart_Colors.jpg';
 import enclosuresPreviewImg from '../assets/Enclosures.jpg';
 import enclosureColorsPreviewImg from '../assets/Enclosure_Colors.jpg';
+import cartCoverImg from '../assets/cart_cover.jpg';
+import tireCoverImg from '../assets/tire_cover.jpg';
 import wheelAndTiresImg from '../assets/wheel_and_tires.webp';
 import xCompXtImg from '../assets/x_comp_xt.png';
 import xCompAtImg from '../assets/x_comp_at.png';
@@ -98,7 +100,14 @@ export interface AccessoryOption {
   msrp?: number;
   brands?: string[];
   productUrl?: string;
+  image?: string;
+  disabled?: boolean;
   icon: React.ComponentType<{ className?: string }>;
+}
+
+export function isTireCoverId(coverId: string): boolean {
+  const lower = coverId.trim().toLowerCase();
+  return lower.includes('tire') || lower.includes('tyre');
 }
 
 export interface UpgradeCardItem {
@@ -139,6 +148,8 @@ export const PREVIEW_IMAGE_MAP: Record<string, string> = {
   enclosuresPreview: enclosuresCategoryImg || enclosuresPreviewImg,
   enclosureColorsPreview: enclosureColorsCategoryImg || enclosureColorsPreviewImg,
   accessoriesPreview: accessoriesCategoryImg,
+  cartCover: cartCoverImg,
+  tireCover: tireCoverImg,
   wheelAndTires: wheelAndTiresImg,
   seats: seatsImg,
   audio: audioImg,
@@ -191,9 +202,9 @@ export const WHEEL_IMAGE_MAP: Record<string, string> = {
 
 export const ENABLED_TAB_IDS: ReadonlySet<TabType> = new Set<TabType>([
   'carts',
+  'cartColor',
   'enclosure',
   'enclosureColors',
-  'cartColor',
   'accessories',
 ]);
 
@@ -213,16 +224,21 @@ export const TAB_PANEL_TITLES: Record<string, string> = Object.fromEntries(
   customizerOptionsJson.tabs.map((t) => [t.id, t.panelTitle])
 );
 
-export const ACCESSORY_OPTIONS: AccessoryOption[] = customizerOptionsJson.accessories.map((acc) => ({
-  id: acc.id,
-  name: acc.name,
-  tag: acc.tag,
-  price: acc.price,
-  msrp: acc.msrp,
-  brands: acc.brands,
-  productUrl: acc.productUrl,
-  icon: ACCESSORY_ICON_MAP[acc.iconKey] || Package,
-}));
+export const ACCESSORY_OPTIONS: AccessoryOption[] = customizerOptionsJson.accessories.map((acc) => {
+  const rec = acc as typeof acc & { imageKey?: string; disabled?: boolean };
+  return {
+    id: acc.id,
+    name: acc.name,
+    tag: acc.tag,
+    price: acc.price,
+    msrp: acc.msrp,
+    brands: acc.brands,
+    productUrl: acc.productUrl,
+    image: rec.imageKey ? PREVIEW_IMAGE_MAP[rec.imageKey] : undefined,
+    disabled: Boolean(rec.disabled),
+    icon: ACCESSORY_ICON_MAP[acc.iconKey] || Package,
+  };
+});
 
 export function getAccessoriesForBrand(brandId?: string | null): AccessoryOption[] {
   if (!brandId) return ACCESSORY_OPTIONS;

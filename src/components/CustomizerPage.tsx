@@ -75,7 +75,8 @@ export type EnclosureOption = CartEnclosureConfig;
 export type SeatOption = CartSeatConfig;
 export type WheelOption = CartWheelConfig;
 
-const CART_COVER_ACCESSORY_ID = 'storage-cover-2p';
+const CART_COVER_ACCESSORY_ID = 'cart-cover';
+const TIRE_COVER_ACCESSORY_ID = 'tyre-cover';
 
 const BRAND_DISPLAY_TITLES: Record<string, string> = {
   'club-car': 'Club Car Precedent',
@@ -421,9 +422,10 @@ export const CustomizerPage: React.FC<CustomizerPageProps> = ({
     hasSelectedEnclosureColorRef.current = false;
     isEnclosureHiddenByCoverRef.current = false;
     setIsCartDrawerOpen(false);
-    setIsDetailDrawerOpen(false);
-    setActiveTab('enclosure');
-    setSelectedOverlayCategory('enclosure');
+    // Keep user on the Carts selection view instead of resetting back to Categories
+    setIsDetailDrawerOpen(true);
+    setActiveTab('carts');
+    setSelectedOverlayCategory('carts');
     setSelectedOption('studio');
     setShowExperienceLoading(false);
 
@@ -613,6 +615,12 @@ export const CustomizerPage: React.FC<CustomizerPageProps> = ({
   };
 
   const toggleAccessory = (id: string) => {
+    const accObj =
+      brandAccessories.find((a) => a.id === id) || ACCESSORY_OPTIONS.find((a) => a.id === id);
+    if (accObj?.disabled) {
+      return;
+    }
+
     const isCurrentlySelected = selectedAccessories.includes(id);
     activeTargetIdsRef.current.accessories = id;
     setFocusedAccessoryId(id);
@@ -622,20 +630,23 @@ export const CustomizerPage: React.FC<CustomizerPageProps> = ({
 
     if (id === CART_COVER_ACCESSORY_ID) {
       if (!isCurrentlySelected) {
-        // Cover selected: hide active enclosure in Unreal via postMessage without removing it from UI
+        // Cart Cover selected: hide active enclosure in Unreal via postMessage without removing it from UI
         if (selectedEnclosure && !isEnclosureHiddenByCoverRef.current) {
           sendEnclosureMessage(selectedEnclosure.id, selectedEnclosure.name, brand.name);
           isEnclosureHiddenByCoverRef.current = true;
         }
         sendCoverMessage(id, brand.name, selectedWheel?.id);
       } else {
-        // Cover deselected: hide cover and restore the same active enclosure in Unreal via postMessage
+        // Cart Cover deselected: hide cover and restore the same active enclosure in Unreal via postMessage
         sendCoverMessage(id, brand.name, selectedWheel?.id);
         if (isEnclosureHiddenByCoverRef.current && selectedEnclosure) {
           emitEnclosureWithActiveColor(selectedEnclosure);
           isEnclosureHiddenByCoverRef.current = false;
         }
       }
+    } else if (id === TIRE_COVER_ACCESSORY_ID) {
+      // Tyre Cover is independent: sends its own postMessage without hiding/restoring enclosures
+      sendCoverMessage(id, brand.name, selectedWheel?.id);
     }
   };
 
@@ -823,6 +834,7 @@ export const CustomizerPage: React.FC<CustomizerPageProps> = ({
           id: `acc-${accId}`,
           label: 'Accessory',
           value: accItem.name,
+          image: accItem.image,
           priceLabel: accItem.price > 0 ? `+$${accItem.price.toFixed(2)}` : undefined,
           onRemove: () => toggleAccessory(accId),
         });
@@ -887,6 +899,7 @@ export const CustomizerPage: React.FC<CustomizerPageProps> = ({
             subtitle: accItem.tag || brandDisplayTitle,
             quantity: 1,
             price: accItem.price,
+            image: accItem.image,
           });
         }
       });
@@ -1153,6 +1166,9 @@ export const CustomizerPage: React.FC<CustomizerPageProps> = ({
         onClearCart={() => {
           if (selectedAccessories.includes(CART_COVER_ACCESSORY_ID)) {
             sendCoverMessage(CART_COVER_ACCESSORY_ID, brand.name, selectedWheel?.id);
+          }
+          if (selectedAccessories.includes(TIRE_COVER_ACCESSORY_ID)) {
+            sendCoverMessage(TIRE_COVER_ACCESSORY_ID, brand.name, selectedWheel?.id);
           }
           if (selectedEnclosure) {
             handleRemoveEnclosure();

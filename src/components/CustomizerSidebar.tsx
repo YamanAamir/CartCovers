@@ -128,7 +128,8 @@ export const CustomizerSidebar: React.FC<CustomizerSidebarProps> = ({
         return selectedEnclosure ? selectedEnclosureColor.name : 'Select enclosure first';
       case 'accessories': {
         if (selectedAccessories.length === 0) {
-          return `${accessoryOptions.length} accessories available`;
+          const unlockedCount = accessoryOptions.filter((a) => !a.disabled).length;
+          return `${unlockedCount} ${unlockedCount === 1 ? 'accessory' : 'accessories'} available`;
         }
         if (selectedAccessories.length === 1) {
           const single =

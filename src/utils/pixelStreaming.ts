@@ -270,14 +270,16 @@ let lastScheduledCart: string | null = null;
 let lastDeviceSent: 'Desktop' | 'Mobile' | null = null;
 let resizeDebounceTimer: ReturnType<typeof setTimeout> | null = null;
 const activeWheelByCart: Record<string, string> = {};
-const activeCoverByCart: Record<string, 'StandardCover' | 'AddonCover' | null> = {};
+const activeCartCoverByCart: Record<string, 'StandardCover' | 'AddonCover' | null> = {};
+const activeTireCoverByCart: Record<string, 'StandardTireCover' | 'AddonTireCover' | null> = {};
 
-/** Resets wheel, rim group, and cover tracking back to defaults for the specified cart. */
+/** Resets wheel, rim group, cart cover, and tire cover tracking back to defaults for the specified cart. */
 export function resetRimGroupState(cartName?: string | null): void {
   if (!cartName) return;
   const prefix = resolveCartPrefix(cartName);
   activeWheelByCart[prefix] = 'Standard';
-  activeCoverByCart[prefix] = null;
+  activeCartCoverByCart[prefix] = null;
+  activeTireCoverByCart[prefix] = null;
 }
 
 export function getDeviceType(deviceOverride?: 'Desktop' | 'Mobile'): 'Desktop' | 'Mobile' {
@@ -357,7 +359,8 @@ export function dispatchStartupSequenceNow(
   lastScheduledCart = cartName;
   const cartPrefix = resolveCartPrefix(cartName);
   activeWheelByCart[cartPrefix] = 'Standard';
-  activeCoverByCart[cartPrefix] = null;
+  activeCartCoverByCart[cartPrefix] = null;
+  activeTireCoverByCart[cartPrefix] = null;
 
   // 1. Startup postMessage
   emitUIInteraction({ cart: 'Startup' });
@@ -410,7 +413,8 @@ export function sendStartupSequence(
   lastScheduledCart = cartName;
   const cartPrefix = resolveCartPrefix(cartName);
   activeWheelByCart[cartPrefix] = 'Standard';
-  activeCoverByCart[cartPrefix] = null;
+  activeCartCoverByCart[cartPrefix] = null;
+  activeTireCoverByCart[cartPrefix] = null;
 
   console.log(
     `[StreamPixel] Waiting ${delayMs}ms after loadingComplete before sending startup postMessages for ${cartName}...`
@@ -497,6 +501,15 @@ const getRimGroup = (wheelName: string): 'Rims' | 'XRims' =>
 const getCoverVariantForWheel = (wheelName: string): 'StandardCover' | 'AddonCover' =>
   wheelName === 'Standard' ? 'StandardCover' : 'AddonCover';
 
+const getTireCoverVariantForWheel = (wheelName: string): 'StandardTireCover' | 'AddonTireCover' =>
+  wheelName === 'Standard' ? 'StandardTireCover' : 'AddonTireCover';
+
+const isTireCoverKey = (coverId?: string | null): boolean => {
+  if (!coverId) return false;
+  const lower = coverId.trim().toLowerCase();
+  return lower.includes('tire') || lower.includes('tyre');
+};
+
 const normalizeWheelName = (rimId: string): string => {
   const stripped = rimId
     .trim()
@@ -532,14 +545,25 @@ export function sendRimMessage(rimId: string, _rimName?: string, cartName?: stri
 
   activeWheelByCart[cartPrefix] = nextWheel;
 
-  // If Cover is currently ON and tire type crossed Standard <-> Aftermarket, swap StandardCover <-> AddonCover automatically
-  const activeCover = activeCoverByCart[cartPrefix];
-  if (activeCover) {
+  // If Cart Cover is currently ON and tire type crossed Standard <-> Aftermarket, swap StandardCover <-> AddonCover automatically
+  const activeCartCover = activeCartCoverByCart[cartPrefix];
+  if (activeCartCover) {
     const nextCoverVariant = getCoverVariantForWheel(nextWheel);
-    if (activeCover !== nextCoverVariant) {
-      emitUIInteraction({ cart: `${cartPrefix}_${activeCover}` });
+    if (activeCartCover !== nextCoverVariant) {
+      emitUIInteraction({ cart: `${cartPrefix}_${activeCartCover}` });
       emitUIInteraction({ cart: `${cartPrefix}_${nextCoverVariant}` });
-      activeCoverByCart[cartPrefix] = nextCoverVariant;
+      activeCartCoverByCart[cartPrefix] = nextCoverVariant;
+    }
+  }
+
+  // If Tyre Cover is currently ON and tire type crossed Standard <-> Aftermarket, swap StandardTireCover <-> AddonTireCover automatically
+  const activeTireCover = activeTireCoverByCart[cartPrefix];
+  if (activeTireCover) {
+    const nextTireCoverVariant = getTireCoverVariantForWheel(nextWheel);
+    if (activeTireCover !== nextTireCoverVariant) {
+      emitUIInteraction({ cart: `${cartPrefix}_${activeTireCover}` });
+      emitUIInteraction({ cart: `${cartPrefix}_${nextTireCoverVariant}` });
+      activeTireCoverByCart[cartPrefix] = nextTireCoverVariant;
     }
   }
 }
@@ -614,28 +638,43 @@ export function sendAccessoryMessage(accessories: string[]): void {
 }
 
 export function sendCoverMessage(
-  _coverId: string,
+  coverId: string,
   cartName?: string,
   wheelIdOrName?: string
 ): void {
-  void _coverId;
   const cartPrefix = resolveCartPrefix(cartName ?? lastScheduledCart);
   const currentWheel = wheelIdOrName
     ? normalizeWheelName(wheelIdOrName)
     : activeWheelByCart[cartPrefix] || 'Standard';
 
-  const activeCover = activeCoverByCart[cartPrefix];
-  if (activeCover) {
-    // Toggle OFF whichever cover variant is currently active
-    emitUIInteraction({ cart: `${cartPrefix}_${activeCover}` });
-    activeCoverByCart[cartPrefix] = null;
+  if (isTireCoverKey(coverId)) {
+    const activeTireCover = activeTireCoverByCart[cartPrefix];
+    if (activeTireCover) {
+      // Toggle OFF active Tyre Cover independently of Cart Cover
+      emitUIInteraction({ cart: `${cartPrefix}_${activeTireCover}` });
+      activeTireCoverByCart[cartPrefix] = null;
+      return;
+    }
+
+    // Toggle ON Tyre Cover: StandardTireCover for Standard wheels, AddonTireCover for aftermarket wheels
+    const tireCoverVariant = getTireCoverVariantForWheel(currentWheel);
+    emitUIInteraction({ cart: `${cartPrefix}_${tireCoverVariant}` });
+    activeTireCoverByCart[cartPrefix] = tireCoverVariant;
     return;
   }
 
-  // Toggle ON: StandardCover for Standard wheels, AddonCover for aftermarket wheels
+  const activeCartCover = activeCartCoverByCart[cartPrefix];
+  if (activeCartCover) {
+    // Toggle OFF whichever Cart Cover variant is currently active
+    emitUIInteraction({ cart: `${cartPrefix}_${activeCartCover}` });
+    activeCartCoverByCart[cartPrefix] = null;
+    return;
+  }
+
+  // Toggle ON Cart Cover: StandardCover for Standard wheels, AddonCover for aftermarket wheels
   const coverVariant = getCoverVariantForWheel(currentWheel);
   emitUIInteraction({ cart: `${cartPrefix}_${coverVariant}` });
-  activeCoverByCart[cartPrefix] = coverVariant;
+  activeCartCoverByCart[cartPrefix] = coverVariant;
 }
 
 export function sendMapMessage(mapId: string): void {

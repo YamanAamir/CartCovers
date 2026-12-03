@@ -47,6 +47,8 @@ import yamahaEnclosure from '../assets/yamaha-enclosure.webp';
 import cartColorsPreview from '../assets/Cart_Colors.jpg';
 import enclosuresPreview from '../assets/Enclosures.jpg';
 import enclosureColorsPreview from '../assets/Enclosure_Colors.jpg';
+import cartCover from '../assets/cart_cover.jpg';
+import tireCover from '../assets/tire_cover.jpg';
 import wheelAndTires from '../assets/wheel_and_tires.webp';
 import xCompXt from '../assets/x_comp_xt.png';
 import xCompAt from '../assets/x_comp_at.png';
@@ -133,6 +135,8 @@ export const ALL_PRELOAD_IMAGES: string[] = [
   cartColorsPreview,
   enclosuresPreview,
   enclosureColorsPreview,
+  cartCover,
+  tireCover,
   wheelAndTires,
   xCompXt,
   xCompAt,

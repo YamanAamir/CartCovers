@@ -9,6 +9,14 @@
       "disabled": false
     },
     {
+      "id": "cartColor",
+      "label": "Cart Colors",
+      "panelTitle": "Cart Colors",
+      "iconKey": "tabCartColor",
+      "previewKey": "cartColorsPreview",
+      "disabled": false
+    },
+    {
       "id": "enclosure",
       "label": "Enclosures",
       "panelTitle": "Enclosures",
@@ -25,14 +33,6 @@
       "disabled": false
     },
     {
-      "id": "cartColor",
-      "label": "Cart Colors",
-      "panelTitle": "Cart Colors",
-      "iconKey": "tabCartColor",
-      "previewKey": "cartColorsPreview",
-      "disabled": false
-    },
-    {
       "id": "accessories",
       "label": "Accessories",
       "panelTitle": "Accessories",
@@ -43,6 +43,28 @@
   ],
   "accessories": [
     {
+      "id": "cart-cover",
+      "name": "Cart Cover",
+      "tag": "CART COVERAGE",
+      "price": 199,
+      "msrp": 219,
+      "brands": ["all"],
+      "imageKey": "cartCover",
+      "iconKey": "Shield",
+      "disabled": false
+    },
+    {
+      "id": "tyre-cover",
+      "name": "Tyre Cover",
+      "tag": "TIRE COVERAGE",
+      "price": 69,
+      "msrp": 85,
+      "brands": ["all"],
+      "imageKey": "tireCover",
+      "iconKey": "Shield",
+      "disabled": false
+    },
+    {
       "id": "clubcar-cabana-bag-cover",
       "name": "Club Car Precedent Cabana Bag Cover",
       "tag": "CLUB CAR",
@@ -50,7 +72,8 @@
       "msrp": 239,
       "brands": ["clubcar", "club-car", "carryall"],
       "productUrl": "https://cartcovers.com/product/club-car-precedent-cabana-bag-cover/",
-      "iconKey": "Umbrella"
+      "iconKey": "Umbrella",
+      "disabled": true
     },
     {
       "id": "yamaha-cabana-bag-cover",
@@ -60,7 +83,8 @@
       "msrp": 259,
       "brands": ["yamaha", "umax"],
       "productUrl": "https://cartcovers.com/product/yamaha-drive-drive2-cabana-bag-cover/",
-      "iconKey": "Umbrella"
+      "iconKey": "Umbrella",
+      "disabled": true
     },
     {
       "id": "divot-station-yamaha",
@@ -70,7 +94,8 @@
       "msrp": 129.99,
       "brands": ["yamaha", "umax"],
       "productUrl": "https://cartcovers.com/product/divot-station/",
-      "iconKey": "Package"
+      "iconKey": "Package",
+      "disabled": true
     },
     {
       "id": "ranger-protector-yamaha",
@@ -80,7 +105,8 @@
       "msrp": 550,
       "brands": ["yamaha", "umax"],
       "productUrl": "https://cartcovers.com/product/ranger-protector-yamaha/",
-      "iconKey": "Shield"
+      "iconKey": "Shield",
+      "disabled": true
     },
     {
       "id": "ranger-protector",
@@ -90,7 +116,8 @@
       "msrp": 499,
       "brands": ["clubcar", "club-car", "carryall", "ezgo"],
       "productUrl": "https://cartcovers.com/product/ranger-protector/",
-      "iconKey": "Shield"
+      "iconKey": "Shield",
+      "disabled": true
     },
     {
       "id": "golf-car-cooler",
@@ -100,17 +127,8 @@
       "msrp": 119,
       "brands": ["all"],
       "productUrl": "https://cartcovers.com/product/the-golf-car-cooler/",
-      "iconKey": "Snowflake"
-    },
-    {
-      "id": "storage-cover-2p",
-      "name": "Storage Cover – 2 Passenger",
-      "tag": "UNIVERSAL",
-      "price": 89,
-      "msrp": 105,
-      "brands": ["all"],
-      "productUrl": "https://cartcovers.com/product/storage-cover-2-passenger/",
-      "iconKey": "Shield"
+      "iconKey": "Snowflake",
+      "disabled": true
     },
     {
       "id": "iron-maid-club-cleaner",
@@ -120,7 +138,8 @@
       "msrp": 64.99,
       "brands": ["all"],
       "productUrl": "https://cartcovers.com/product/iron-maid-club-cleaner/",
-      "iconKey": "Sparkles"
+      "iconKey": "Sparkles",
+      "disabled": true
     },
     {
       "id": "quiksand-dual-bottle-kit",
@@ -130,7 +149,8 @@
       "msrp": 64.99,
       "brands": ["all"],
       "productUrl": "https://cartcovers.com/product/quiksand-dual-bottle-kit/",
-      "iconKey": "Droplets"
+      "iconKey": "Droplets",
+      "disabled": true
     },
     {
       "id": "quiksand-bottle",
@@ -140,7 +160,8 @@
       "msrp": 34.99,
       "brands": ["all"],
       "productUrl": "https://cartcovers.com/product/quiksand-bottle/",
-      "iconKey": "Droplets"
+      "iconKey": "Droplets",
+      "disabled": true
     },
     {
       "id": "sand-and-speed-bottle",
@@ -150,7 +171,8 @@
       "msrp": 35,
       "brands": ["all"],
       "productUrl": "https://cartcovers.com/product/sand-and-speed-bottle/",
-      "iconKey": "Droplets"
+      "iconKey": "Droplets",
+      "disabled": true
     },
     {
       "id": "jam-cleats",
@@ -160,7 +182,8 @@
       "msrp": 13.99,
       "brands": ["all"],
       "productUrl": "https://cartcovers.com/product/jam-cleats/",
-      "iconKey": "Wrench"
+      "iconKey": "Wrench",
+      "disabled": true
     }
   ],
   "upgradeCategories": {

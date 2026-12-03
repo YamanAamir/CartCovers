@@ -1,5 +1,5 @@
 import React from 'react';
-import { Check, Sparkles } from 'lucide-react';
+import { Check, Lock, Sparkles } from 'lucide-react';
 import {
   ACCESSORY_OPTIONS,
   DEFAULT_ENCLOSURE_IMG,
@@ -88,6 +88,7 @@ interface UnifiedOptionCardProps {
   priceLabel?: string;
   isSelected: boolean;
   disabled?: boolean;
+  locked?: boolean;
   ariaLabel?: string;
   ariaPressed?: boolean;
   badgeIcon: React.ReactNode;
@@ -103,65 +104,90 @@ const UnifiedOptionCard: React.FC<UnifiedOptionCardProps> = ({
   priceLabel,
   isSelected,
   disabled = false,
+  locked = false,
   ariaLabel,
   ariaPressed,
   badgeIcon,
   media,
   onClick,
-}) => (
-  <button
-    id={id}
-    type="button"
-    data-item-id={itemId}
-    data-track-index={trackIndex}
-    data-selected={isSelected ? 'true' : 'false'}
-    disabled={disabled}
-    aria-label={ariaLabel}
-    aria-pressed={ariaPressed}
-    onClick={onClick}
-    className={`group w-full rounded-[14px] p-3 flex flex-col justify-between text-left transition-all duration-200 cursor-pointer select-none shadow-[0_6px_20px_rgba(0,0,0,0.06)] ${
-      isSelected
-        ? 'bg-[#dff1ca] border-[1.5px] border-[#7BB628]/60'
-        : 'bg-white border border-[#eceef1] hover:border-[#7BB628]/60 hover:shadow-[0_10px_24px_rgba(112,172,31,0.12)] hover:-translate-y-0.5'
-    } ${disabled ? 'opacity-65 cursor-wait' : ''}`}
-  >
-    <div className="relative w-full h-[78px] sm:h-[86px] flex items-center justify-end mb-2">
-      <span
-        className={`absolute top-0 left-0 w-7 h-7 sm:w-8 sm:h-8 rounded-[8px] flex items-center justify-center z-10 transition-colors ${
-          isSelected ? 'bg-[#c7e5a4] text-[#558815]' : 'bg-[#dff1ca] text-[#6aa61b]'
-        }`}
-      >
-        {badgeIcon}
-      </span>
-      {media}
-    </div>
-
-    <div className="flex items-end justify-between gap-2 mt-auto pt-0.5">
-      <div className="flex-1 min-w-0">
-        <span className="text-xs sm:text-[13px] font-bold text-[#111418] leading-snug line-clamp-2 block">
-          {name}
+}) => {
+  const isDisabled = disabled || locked;
+  return (
+    <button
+      id={id}
+      type="button"
+      data-item-id={itemId}
+      data-track-index={trackIndex}
+      data-selected={isSelected ? 'true' : 'false'}
+      disabled={isDisabled}
+      aria-label={ariaLabel}
+      aria-pressed={ariaPressed}
+      onClick={isDisabled ? undefined : onClick}
+      className={`group w-full rounded-[14px] p-3 flex flex-col justify-between text-left transition-all duration-200 select-none shadow-[0_6px_20px_rgba(0,0,0,0.06)] ${
+        locked
+          ? 'bg-[#f8f9fa] border border-[#e5e7eb] opacity-60 cursor-not-allowed'
+          : isSelected
+            ? 'bg-[#dff1ca] border-[1.5px] border-[#7BB628]/60 cursor-pointer'
+            : 'bg-white border border-[#eceef1] hover:border-[#7BB628]/60 hover:shadow-[0_10px_24px_rgba(112,172,31,0.12)] hover:-translate-y-0.5 cursor-pointer'
+      } ${disabled && !locked ? 'opacity-65 cursor-wait' : ''}`}
+    >
+      <div className="relative w-full h-[78px] sm:h-[86px] flex items-center justify-end mb-2">
+        <span
+          className={`absolute top-0 left-0 w-7 h-7 sm:w-8 sm:h-8 rounded-[8px] flex items-center justify-center z-10 transition-colors ${
+            locked
+              ? 'bg-[#e9ecef] text-[#7c838f] grayscale'
+              : isSelected
+                ? 'bg-[#c7e5a4] text-[#558815]'
+                : 'bg-[#dff1ca] text-[#6aa61b]'
+          }`}
+        >
+          {badgeIcon}
         </span>
-        {priceLabel && (
-          <span
-            className={`text-[11px] font-semibold leading-none block mt-1 ${
-              isSelected ? 'text-[#4e8012]' : 'text-[#6b7280]'
-            }`}
-          >
-            {priceLabel}
-          </span>
-        )}
+        {media}
       </div>
 
-      {isSelected ? (
-        <span className="w-6 h-6 rounded-full bg-[#7BB628] text-white flex items-center justify-center shrink-0 shadow-xs">
-          <Check className="w-3.5 h-3.5 stroke-[3]" />
-        </span>
-      ) : (
-        <span className="w-6 h-6 rounded-full border-[1.5px] border-[#b8bec7] bg-white group-hover:border-[#7BB628] shrink-0 transition-colors" />
-      )}
-    </div>
-  </button>
-);
+      <div className="flex items-end justify-between gap-2 mt-auto pt-0.5">
+        <div className="flex-1 min-w-0">
+          <span
+            className={`text-xs sm:text-[13px] font-bold leading-snug line-clamp-2 block ${
+              locked ? 'text-[#5b626e]' : 'text-[#111418]'
+            }`}
+          >
+            {name}
+          </span>
+          {priceLabel && (
+            <span
+              className={`text-[11px] font-semibold leading-none block mt-1 ${
+                locked
+                  ? 'text-[#8c939f]'
+                  : isSelected
+                    ? 'text-[#4e8012]'
+                    : 'text-[#6b7280]'
+              }`}
+            >
+              {priceLabel}
+            </span>
+          )}
+        </div>
+
+        {locked ? (
+          <span
+            className="w-6 h-6 rounded-full bg-[#e5e7eb] text-[#6b7280] flex items-center justify-center shrink-0"
+            title="Locked"
+          >
+            <Lock className="w-3.5 h-3.5 stroke-[2.2]" />
+          </span>
+        ) : isSelected ? (
+          <span className="w-6 h-6 rounded-full bg-[#7BB628] text-white flex items-center justify-center shrink-0 shadow-xs">
+            <Check className="w-3.5 h-3.5 stroke-[3]" />
+          </span>
+        ) : (
+          <span className="w-6 h-6 rounded-full border-[1.5px] border-[#b8bec7] bg-white group-hover:border-[#7BB628] shrink-0 transition-colors" />
+        )}
+      </div>
+    </button>
+  );
+};
 
 export const TabOptionsRenderer: React.FC<TabOptionsRendererProps> = ({
   activeTab,
@@ -407,34 +433,54 @@ export const TabOptionsRenderer: React.FC<TabOptionsRendererProps> = ({
       return (
         <div className="grid grid-cols-2 gap-3 pb-1">
           {accessoryOptions.map((acc) => {
-            const isChecked = selectedAccessories.includes(acc.id);
+            const isLocked = Boolean(acc.disabled);
+            const isChecked = !isLocked && selectedAccessories.includes(acc.id);
             const AccIcon = acc.icon;
             return (
               <UnifiedOptionCard
                 key={acc.id}
                 itemId={acc.id}
                 name={acc.name}
-                priceLabel={`$${acc.price.toFixed(2)}`}
+                priceLabel={isLocked ? 'Locked' : `$${acc.price.toFixed(2)}`}
                 isSelected={isChecked}
+                locked={isLocked}
                 ariaPressed={isChecked}
-                ariaLabel={`Toggle ${acc.name}`}
+                ariaLabel={isLocked ? `${acc.name} (Locked)` : `Toggle ${acc.name}`}
                 badgeIcon={renderBadgeImage(golfCartIcon4)}
                 media={
-                  <div
-                    className={`w-[66%] h-[68px] sm:h-[76px] rounded-[10px] border flex items-center justify-center transition-colors ${
-                      isChecked
-                        ? 'bg-white/80 border-[#7BB628]/35'
-                        : 'bg-[#f4f6f3] border-[#e5e7eb]'
-                    }`}
-                  >
-                    <AccIcon
-                      className={`w-7 h-7 transition-transform duration-300 group-hover:scale-110 ${
-                        isChecked ? 'text-[#5a8c18]' : 'text-[#4b525d]'
+                  acc.image ? (
+                    <img
+                      src={acc.image}
+                      alt={acc.name}
+                      className={`h-[74px] sm:h-[82px] w-[76%] object-contain object-right rounded-[8px] transition-transform duration-300 ${
+                        isLocked ? 'grayscale opacity-70' : 'group-hover:scale-105'
                       }`}
                     />
-                  </div>
+                  ) : (
+                    <div
+                      className={`w-[66%] h-[68px] sm:h-[76px] rounded-[10px] border flex items-center justify-center transition-colors ${
+                        isLocked
+                          ? 'bg-[#f1f3f5] border-[#e5e7eb]'
+                          : isChecked
+                            ? 'bg-white/80 border-[#7BB628]/35'
+                            : 'bg-[#f4f6f3] border-[#e5e7eb]'
+                      }`}
+                    >
+                      <AccIcon
+                        className={`w-7 h-7 transition-transform duration-300 ${
+                          isLocked
+                            ? 'text-[#9ca3af]'
+                            : isChecked
+                              ? 'text-[#5a8c18] group-hover:scale-110'
+                              : 'text-[#4b525d] group-hover:scale-110'
+                        }`}
+                      />
+                    </div>
+                  )
                 }
-                onClick={() => onToggleAccessory(acc.id)}
+                onClick={() => {
+                  if (!isLocked) onToggleAccessory(acc.id);
+                }}
               />
             );
           })}

@@ -254,62 +254,74 @@ export const CustomizerViewport: React.FC<CustomizerViewportProps> = ({
       <div
         className="hidden md:flex absolute bottom-0 left-0 right-0 z-20 items-end justify-between pointer-events-none select-none [--dock-w:244px] lg:[--dock-w:268px] xl:[--dock-w:284px] [--strip-w:56px] lg:[--strip-w:64px] xl:[--strip-w:68px]"
       >
-        {/* Bottom-Left: Animated Rectangular Studio / Golf Course Toggle Bar (Active = Lime Icon Only, Inactive = Dark Green Full Label) */}
+        {/* Bottom-Left: Sliding Two-Tab Studio / Golf Course Dock (Both Labels Always Clear, Sliding White + Lime Accent Panel on Active) */}
         {onEnvToggle ? (
           <div
             id="tour-env-toggle"
             role="group"
             aria-label="Toggle Environment"
-            className="pointer-events-auto relative flex items-stretch w-[var(--dock-w)] max-w-[48%] h-[52px] lg:h-[56px] shadow-[0_-4px_24px_rgba(0,0,0,0.24)] overflow-hidden"
+            className="pointer-events-auto relative grid grid-cols-2 items-stretch w-[264px] lg:w-[292px] xl:w-[308px] max-w-[49%] h-[52px] lg:h-[56px] bg-[#2b3b32]/95 backdrop-blur-md border-t border-r border-white/12 shadow-[0_-4px_24px_rgba(0,0,0,0.26)] overflow-hidden"
           >
-            {/* Studio Segment: Active -> Compact Lime Green Icon Only | Inactive -> Expanded Dark Green [Icon + STUDIO] */}
+            {/* Sliding Active White Surface + Top CartCovers Lime Accent Bar */}
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute top-0 bottom-0 left-0 w-1/2 bg-white shadow-[0_2px_18px_rgba(0,0,0,0.18)] transition-transform duration-350 ease-[cubic-bezier(0.22,1,0.36,1)] will-change-transform"
+              style={{
+                transform: isStudio ? 'translate3d(0%, 0, 0)' : 'translate3d(100%, 0, 0)',
+              }}
+            >
+              <span className="block w-full h-[3px] bg-[#8DD62B]" />
+            </div>
+
+            {/* Studio Tab */}
             <button
               type="button"
               onClick={() => onEnvToggle(false)}
               aria-pressed={isStudio}
-              title="Studio Environment"
-              style={{
-                width: isStudio ? 'var(--strip-w)' : 'calc(100% - var(--strip-w))',
-              }}
-              className={`group shrink-0 h-full flex items-center justify-center cursor-pointer transition-[width,background-color,color] duration-350 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+              title="Switch to Studio Environment"
+              className={`group relative z-10 h-full flex items-center justify-center gap-2 px-2.5 lg:px-3 cursor-pointer transition-colors duration-300 ${
                 isStudio
-                  ? 'bg-white hover:bg-[#f4f6f3] text-[#1B2B22]'
-                  : 'bg-[#324339] hover:bg-[#2a3930] text-white px-4'
+                  ? 'text-[#111418]'
+                  : 'text-white/65 hover:text-white hover:bg-white/[0.06]'
               }`}
             >
               <Box
-                className="w-[19px] h-[19px] lg:w-5 lg:h-5 shrink-0 transition-transform duration-300 group-hover:scale-105"
-                strokeWidth={2}
-              />
-              <span
-                className={`font-['Poppins',sans-serif] text-xs lg:text-[13px] font-semibold uppercase tracking-[0.08em] whitespace-nowrap overflow-hidden transition-all duration-350 ease-[cubic-bezier(0.22,1,0.36,1)] ${
-                  !isStudio ? 'max-w-[90px] opacity-100 ml-2.5' : 'max-w-0 opacity-0 ml-0'
+                className={`w-[17px] h-[17px] lg:w-[19px] lg:h-[19px] shrink-0 transition-all duration-300 ${
+                  isStudio
+                    ? 'text-[#5f9917] scale-105'
+                    : 'text-white/70 group-hover:text-white group-hover:scale-105'
                 }`}
-              >
+                strokeWidth={2.1}
+              />
+              <span className="font-['Poppins',sans-serif] text-[11px] lg:text-xs font-semibold uppercase tracking-[0.07em] whitespace-nowrap">
                 Studio
               </span>
+              
             </button>
 
-            {/* Golf Course Segment: Active -> Compact Lime Green Icon Only | Inactive -> Expanded Dark Green [Icon + GOLF COURSE] */}
+            {/* Golf Course Tab */}
             <button
               type="button"
               onClick={() => onEnvToggle(true)}
               aria-pressed={!isStudio}
-              title="Golf Course Environment"
-              className={`group flex-1 min-w-0 h-full flex items-center justify-center cursor-pointer transition-[background-color,color] duration-350 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+              title="Switch to Golf Course Environment"
+              className={`group relative z-10 h-full flex items-center justify-center gap-1.5 lg:gap-2 px-2 lg:px-3 cursor-pointer transition-colors duration-300 ${
                 !isStudio
-                  ? 'bg-white hover:bg-[#f4f6f3] text-[#1B2B22]'
-                  : 'bg-[#324339] hover:bg-[#2a3930] text-white px-4'
+                  ? 'text-[#111418]'
+                  : 'text-white/65 hover:text-white hover:bg-white/[0.06]'
               }`}
             >
-              <GolfCourseMiniIcon className="w-[19px] h-[19px] lg:w-[21px] lg:h-[21px] shrink-0 transition-transform duration-300 group-hover:scale-105" />
-              <span
-                className={`font-['Poppins',sans-serif] text-xs lg:text-[13px] font-semibold uppercase tracking-[0.08em] whitespace-nowrap overflow-hidden transition-all duration-350 ease-[cubic-bezier(0.22,1,0.36,1)] ${
-                  isStudio ? 'max-w-[140px] opacity-100 ml-2.5' : 'max-w-0 opacity-0 ml-0'
+              <GolfCourseMiniIcon
+                className={`w-[17px] h-[17px] lg:w-[19px] lg:h-[19px] shrink-0 transition-all duration-300 ${
+                  !isStudio
+                    ? 'text-[#5f9917] scale-105'
+                    : 'text-white/70 group-hover:text-white group-hover:scale-105'
                 }`}
-              >
+              />
+              <span className="font-['Poppins',sans-serif] text-[11px] lg:text-xs font-semibold uppercase tracking-[0.06em] whitespace-nowrap">
                 Golf Course
               </span>
+              
             </button>
           </div>
         ) : (

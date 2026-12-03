@@ -1,5 +1,5 @@
 import React from 'react';
-import { ArrowLeft, ArrowRight, Box, Check } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Box, Check, Lock } from 'lucide-react';
 import { useDraggableScroll } from '../utils/useDraggableScroll';
 import {
   UPGRADE_CATEGORIES,
@@ -85,6 +85,7 @@ interface MobileHorizontalOptionCardProps {
   icon?: React.ComponentType<{ className?: string }>;
   isSelected: boolean;
   disabled?: boolean;
+  locked?: boolean;
   onClick: () => void;
 }
 
@@ -96,59 +97,86 @@ const MobileHorizontalOptionCard: React.FC<MobileHorizontalOptionCardProps> = ({
   icon: ItemIcon,
   isSelected,
   disabled = false,
+  locked = false,
   onClick,
-}) => (
-  <button
-    type="button"
-    data-active={isSelected ? 'true' : 'false'}
-    data-item-id={id}
-    disabled={disabled}
-    onClick={onClick}
-    className={`relative shrink-0 h-[82px] w-[215px] sm:w-[235px] rounded-[12px] p-2.5 flex items-center gap-3 text-left transition-all duration-200 cursor-pointer select-none shadow-[0_4px_14px_rgba(0,0,0,0.06)] ${
-      isSelected
-        ? 'bg-[#dff1ca] border-[1.5px] border-[#7BB628]'
-        : 'bg-white border border-[#e2e5ea] hover:border-[#7BB628]/60'
-    } ${disabled ? 'opacity-60 cursor-wait' : ''}`}
-  >
-    <div
-      className={`w-[62px] h-[62px] rounded-[8px] border shrink-0 flex items-center justify-center overflow-hidden p-1 ${
-        isSelected ? 'bg-white border-[#7BB628]/40' : 'bg-[#f8faf5] border-[#eceef1]'
-      }`}
+}) => {
+  const isDisabled = disabled || locked;
+  return (
+    <button
+      type="button"
+      data-active={isSelected ? 'true' : 'false'}
+      data-item-id={id}
+      disabled={isDisabled}
+      onClick={isDisabled ? undefined : onClick}
+      className={`relative shrink-0 h-[82px] w-[215px] sm:w-[235px] rounded-[12px] p-2.5 flex items-center gap-3 text-left transition-all duration-200 select-none shadow-[0_4px_14px_rgba(0,0,0,0.06)] ${
+        locked
+          ? 'bg-[#f8f9fa] border border-[#e5e7eb] opacity-60 cursor-not-allowed'
+          : isSelected
+            ? 'bg-[#dff1ca] border-[1.5px] border-[#7BB628] cursor-pointer'
+            : 'bg-white border border-[#e2e5ea] hover:border-[#7BB628]/60 cursor-pointer'
+      } ${disabled && !locked ? 'opacity-60 cursor-wait' : ''}`}
     >
-      {imageSrc ? (
-        <img
-          src={imageSrc}
-          alt={name}
-          draggable={false}
-          className="w-full h-full object-contain pointer-events-none"
-        />
-      ) : ItemIcon ? (
-        <ItemIcon className={`w-6 h-6 ${isSelected ? 'text-[#5a8c18]' : 'text-[#4b525d]'}`} />
-      ) : null}
-    </div>
+      <div
+        className={`w-[62px] h-[62px] rounded-[8px] border shrink-0 flex items-center justify-center overflow-hidden p-1 ${
+          locked
+            ? 'bg-[#f1f3f5] border-[#e5e7eb] grayscale'
+            : isSelected
+              ? 'bg-white border-[#7BB628]/40'
+              : 'bg-[#f8faf5] border-[#eceef1]'
+        }`}
+      >
+        {imageSrc ? (
+          <img
+            src={imageSrc}
+            alt={name}
+            draggable={false}
+            className="w-full h-full object-contain pointer-events-none"
+          />
+        ) : ItemIcon ? (
+          <ItemIcon
+            className={`w-6 h-6 ${
+              locked ? 'text-[#8c939f]' : isSelected ? 'text-[#5a8c18]' : 'text-[#4b525d]'
+            }`}
+          />
+        ) : null}
+      </div>
 
-    <div className="flex-1 min-w-0 flex flex-col justify-center">
-      <span className="text-xs font-bold text-[#111418] leading-snug line-clamp-2">{name}</span>
-      {priceLabel && (
+      <div className="flex-1 min-w-0 flex flex-col justify-center">
         <span
-          className={`text-[11px] font-semibold mt-1 leading-none ${
-            isSelected ? 'text-[#4e8012]' : 'text-[#6b7280]'
+          className={`text-xs font-bold leading-snug line-clamp-2 ${
+            locked ? 'text-[#5b626e]' : 'text-[#111418]'
           }`}
         >
-          {priceLabel}
+          {name}
         </span>
-      )}
-    </div>
+        {priceLabel && (
+          <span
+            className={`text-[11px] font-semibold mt-1 leading-none ${
+              locked ? 'text-[#8c939f]' : isSelected ? 'text-[#4e8012]' : 'text-[#6b7280]'
+            }`}
+          >
+            {priceLabel}
+          </span>
+        )}
+      </div>
 
-    {isSelected ? (
-      <span className="w-5 h-5 rounded-full bg-[#7BB628] text-white flex items-center justify-center shrink-0 shadow-xs">
-        <Check className="w-3 h-3 stroke-[3]" />
-      </span>
-    ) : (
-      <span className="w-5 h-5 rounded-full border-[1.5px] border-[#b8bec7] bg-white shrink-0" />
-    )}
-  </button>
-);
+      {locked ? (
+        <span
+          className="w-5 h-5 rounded-full bg-[#e5e7eb] text-[#6b7280] flex items-center justify-center shrink-0"
+          title="Locked"
+        >
+          <Lock className="w-3 h-3 stroke-[2.2]" />
+        </span>
+      ) : isSelected ? (
+        <span className="w-5 h-5 rounded-full bg-[#7BB628] text-white flex items-center justify-center shrink-0 shadow-xs">
+          <Check className="w-3 h-3 stroke-[3]" />
+        </span>
+      ) : (
+        <span className="w-5 h-5 rounded-full border-[1.5px] border-[#b8bec7] bg-white shrink-0" />
+      )}
+    </button>
+  );
+};
 
 export const MobileCustomizerBar: React.FC<MobileCustomizerBarProps> = ({
   showDetailDrawer,
@@ -415,16 +443,21 @@ export const MobileCustomizerBar: React.FC<MobileCustomizerBarProps> = ({
               className="w-full flex items-center gap-3 flex-1 overflow-x-auto overflow-y-hidden touch-pan-x no-scrollbar py-1.5 px-3.5 justify-start"
             >
               {accessoryOptions.map((acc) => {
-                const isChecked = selectedAccessories.includes(acc.id);
+                const isLocked = Boolean(acc.disabled);
+                const isChecked = !isLocked && selectedAccessories.includes(acc.id);
                 return (
                   <MobileHorizontalOptionCard
                     key={acc.id}
                     id={acc.id}
                     name={acc.name}
-                    priceLabel={`$${acc.price.toFixed(2)}`}
+                    priceLabel={isLocked ? 'Locked' : `$${acc.price.toFixed(2)}`}
+                    imageSrc={acc.image}
                     icon={acc.icon}
                     isSelected={isChecked}
-                    onClick={() => toggleAccessory(acc.id)}
+                    locked={isLocked}
+                    onClick={() => {
+                      if (!isLocked) toggleAccessory(acc.id);
+                    }}
                   />
                 );
               })}
