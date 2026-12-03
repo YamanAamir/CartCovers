@@ -283,31 +283,55 @@ export function resetRimGroupState(cartName?: string | null): void {
 export function getDeviceType(deviceOverride?: 'Desktop' | 'Mobile'): 'Desktop' | 'Mobile' {
   if (deviceOverride) return deviceOverride;
   if (typeof window === 'undefined') return 'Desktop';
-  return window.innerWidth <= 768 ? 'Mobile' : 'Desktop';
+  // Match Tailwind's md breakpoint (< 768px = Mobile, >= 768px = Desktop)
+  return window.innerWidth < 768 ? 'Mobile' : 'Desktop';
 }
 
-// Global listener: whenever screen size/width changes, send 'Desktop' or 'Mobile' postMessage
+const hasActiveStreamTarget = (): boolean => {
+  if (activeStreamTransport) return true;
+  if (typeof document !== 'undefined' && document.querySelector('iframe')) return true;
+  return false;
+};
+
+// Global listener: whenever screen size/width changes while stream is active,
+// send 'Desktop' (>= 768px) or 'Mobile' (< 768px) postMessage
 if (typeof window !== 'undefined') {
   const handleWindowResize = () => {
+    if (!hasActiveStreamTarget()) return;
+
     const currentDevice = getDeviceType();
-    // If device classification (Desktop <-> Mobile) crossed, emit immediately
+    let emittedImmediately = false;
+    // If Desktop <-> Mobile breakpoint crossed, emit immediately
     if (lastDeviceSent !== currentDevice) {
       lastDeviceSent = currentDevice;
       emitUIInteraction({ cart: currentDevice });
+      emittedImmediately = true;
     }
-    // Also re-verify after settled resize delay
+
+    // After resize settles, emit current Desktop/Mobile mode once (without duplicating an immediate crossing)
     if (resizeDebounceTimer) clearTimeout(resizeDebounceTimer);
     resizeDebounceTimer = setTimeout(() => {
+      resizeDebounceTimer = null;
+      if (!hasActiveStreamTarget()) return;
       const settledDevice = getDeviceType();
-      if (lastDeviceSent !== settledDevice) {
+      if (!emittedImmediately || lastDeviceSent !== settledDevice) {
         lastDeviceSent = settledDevice;
         emitUIInteraction({ cart: settledDevice });
       }
-    }, 120);
+    }, 200);
   };
 
   window.addEventListener('resize', handleWindowResize);
   window.addEventListener('orientationchange', handleWindowResize);
+  window.visualViewport?.addEventListener('resize', handleWindowResize);
+
+  if (typeof window.matchMedia === 'function') {
+    const mobileQuery = window.matchMedia('(max-width: 767px)');
+    const handleBreakpointChange = () => handleWindowResize();
+    if (typeof mobileQuery.addEventListener === 'function') {
+      mobileQuery.addEventListener('change', handleBreakpointChange);
+    }
+  }
 }
 
 /** Cancels any pending scheduled startup/sub timers cleanly (used when switching carts or receiving early stream-ready). */

@@ -250,64 +250,63 @@ export const CustomizerViewport: React.FC<CustomizerViewportProps> = ({
         )}
       </div>
 
-      {/* Desktop Bottom Overlay: Equal Fixed-Width Angled Studio/Golf Course Toggle (Left) + Angled Cart Dock (Right) */}
+      {/* Desktop Bottom Overlay: Equal Fixed-Width Rectangular Studio/Golf Course Toggle (Left) + Cart Dock (Right) */}
       <div
-        className="hidden md:flex absolute bottom-0 left-0 right-0 z-20 items-end justify-between pointer-events-none select-none [--dock-w:244px] lg:[--dock-w:278px] xl:[--dock-w:296px] [--strip-w:58px] lg:[--strip-w:68px] xl:[--strip-w:72px]"
+        className="hidden md:flex absolute bottom-0 left-0 right-0 z-20 items-end justify-between pointer-events-none select-none [--dock-w:244px] lg:[--dock-w:268px] xl:[--dock-w:284px] [--strip-w:56px] lg:[--strip-w:64px] xl:[--strip-w:68px]"
       >
-        {/* Bottom-Left: Animated Diagonal Studio / Golf Course Toggle Bar (Fixed Total Width) */}
+        {/* Bottom-Left: Animated Rectangular Studio / Golf Course Toggle Bar (Active = Lime Icon Only, Inactive = Dark Green Full Label) */}
         {onEnvToggle ? (
           <div
             id="tour-env-toggle"
             role="group"
             aria-label="Toggle Environment"
-            className="pointer-events-auto relative flex items-stretch w-[var(--dock-w)] max-w-[48%] h-[52px] lg:h-[56px] bg-white shadow-[0_-4px_24px_rgba(0,0,0,0.22)] overflow-hidden"
-            style={{
-              clipPath: 'polygon(0 0, calc(100% - 28px) 0, 100% 100%, 0 100%)',
-            }}
+            className="pointer-events-auto relative flex items-stretch w-[var(--dock-w)] max-w-[48%] h-[52px] lg:h-[56px] shadow-[0_-4px_24px_rgba(0,0,0,0.24)] overflow-hidden"
           >
-            {/* Left Diagonal Green Studio Segment (glides smoothly inside the fixed-width dock) */}
-            <div
-              className="relative z-10 flex items-stretch shrink-0 transition-[width] duration-400 ease-[cubic-bezier(0.22,1,0.36,1)]"
+            {/* Studio Segment: Active -> Compact Lime Green Icon Only | Inactive -> Expanded Dark Green [Icon + STUDIO] */}
+            <button
+              type="button"
+              onClick={() => onEnvToggle(false)}
+              aria-pressed={isStudio}
+              title="Studio Environment"
               style={{
-                width: isStudio ? 'calc(100% - var(--strip-w))' : 'calc(var(--strip-w) + 22px)',
-                filter: 'drop-shadow(7px 0 10px rgba(0, 0, 0, 0.22))',
+                width: isStudio ? 'var(--strip-w)' : 'calc(100% - var(--strip-w))',
               }}
+              className={`group shrink-0 h-full flex items-center justify-center cursor-pointer transition-[width,background-color,color] duration-350 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                isStudio
+                  ? 'bg-white hover:bg-[#f4f6f3] text-[#1B2B22]'
+                  : 'bg-[#324339] hover:bg-[#2a3930] text-white px-4'
+              }`}
             >
-              <button
-                type="button"
-                onClick={() => onEnvToggle(false)}
-                aria-pressed={isStudio}
-                title="Studio Environment"
-                className="group w-full h-full flex items-center justify-center pr-6 bg-[#7DB822] hover:bg-[#72aa1d] text-[#223328] cursor-pointer transition-colors duration-200"
-                style={{
-                  clipPath: 'polygon(0 0, calc(100% - 28px) 0, 100% 100%, 0 100%)',
-                }}
+              <Box
+                className="w-[19px] h-[19px] lg:w-5 lg:h-5 shrink-0 transition-transform duration-300 group-hover:scale-105"
+                strokeWidth={2}
+              />
+              <span
+                className={`font-['Poppins',sans-serif] text-xs lg:text-[13px] font-semibold uppercase tracking-[0.08em] whitespace-nowrap overflow-hidden transition-all duration-350 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                  !isStudio ? 'max-w-[90px] opacity-100 ml-2.5' : 'max-w-0 opacity-0 ml-0'
+                }`}
               >
-                <Box
-                  className="w-[18px] h-[18px] lg:w-5 lg:h-5 shrink-0 transition-transform duration-300 group-hover:scale-105"
-                  strokeWidth={2}
-                />
-                <span
-                  className={`font-['Poppins',sans-serif] text-xs lg:text-[13px] font-semibold uppercase tracking-[0.08em] whitespace-nowrap overflow-hidden transition-all duration-400 ease-[cubic-bezier(0.22,1,0.36,1)] ${isStudio ? 'max-w-[90px] opacity-100 ml-2.5' : 'max-w-0 opacity-0 ml-0'
-                    }`}
-                >
-                  Studio
-                </span>
-              </button>
-            </div>
+                Studio
+              </span>
+            </button>
 
-            {/* Right Diagonal White Golf Course Segment (fills exact remaining width) */}
+            {/* Golf Course Segment: Active -> Compact Lime Green Icon Only | Inactive -> Expanded Dark Green [Icon + GOLF COURSE] */}
             <button
               type="button"
               onClick={() => onEnvToggle(true)}
               aria-pressed={!isStudio}
               title="Golf Course Environment"
-              className="group relative z-0 flex-1 min-w-0 -ml-7 pl-7 pr-7 h-full flex items-center justify-center bg-white hover:bg-[#f7faf4] text-[#223328] cursor-pointer transition-colors duration-200"
+              className={`group flex-1 min-w-0 h-full flex items-center justify-center cursor-pointer transition-[background-color,color] duration-350 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                !isStudio
+                  ? 'bg-white hover:bg-[#f4f6f3] text-[#1B2B22]'
+                  : 'bg-[#324339] hover:bg-[#2a3930] text-white px-4'
+              }`}
             >
               <GolfCourseMiniIcon className="w-[19px] h-[19px] lg:w-[21px] lg:h-[21px] shrink-0 transition-transform duration-300 group-hover:scale-105" />
               <span
-                className={`font-['Poppins',sans-serif] text-xs lg:text-[13px] font-semibold uppercase tracking-[0.08em] whitespace-nowrap overflow-hidden transition-all duration-400 ease-[cubic-bezier(0.22,1,0.36,1)] ${!isStudio ? 'max-w-[140px] opacity-100 ml-2' : 'max-w-0 opacity-0 ml-0'
-                  }`}
+                className={`font-['Poppins',sans-serif] text-xs lg:text-[13px] font-semibold uppercase tracking-[0.08em] whitespace-nowrap overflow-hidden transition-all duration-350 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                  isStudio ? 'max-w-[140px] opacity-100 ml-2.5' : 'max-w-0 opacity-0 ml-0'
+                }`}
               >
                 Golf Course
               </span>
@@ -317,63 +316,53 @@ export const CustomizerViewport: React.FC<CustomizerViewportProps> = ({
           <div />
         )}
 
-        {/* Bottom-Right: Exact Same Fixed Width & White Strip Width as Left Toggle Dock */}
+        {/* Bottom-Right: Exact Same Fixed-Width Rectangle & Lime Arrow Strip as Left Toggle Dock */}
         {showBottomCartWidget && (
           <button
             type="button"
             id="btn-view-cart"
             onClick={onToggleCartDrawer}
             title={isCartDrawerOpen ? 'Close cart' : 'View your cart'}
-            className="pointer-events-auto group relative flex items-stretch justify-end w-[var(--dock-w)] max-w-[48%] h-[52px] lg:h-[56px] bg-white shadow-[0_-4px_24px_rgba(0,0,0,0.22)] cursor-pointer focus:outline-none overflow-hidden"
-            style={{
-              clipPath: 'polygon(28px 0, 100% 0, 100% 100%, 0 100%)',
-            }}
+            className="pointer-events-auto group relative flex items-stretch w-[var(--dock-w)] max-w-[48%] h-[52px] lg:h-[56px] shadow-[0_-4px_24px_rgba(0,0,0,0.24)] cursor-pointer focus:outline-none overflow-hidden"
           >
-            {/* Right Dark Forest Green Cart Body (exact mirror of Studio expanded trapezoid, leaving identical --strip-w white accent on left) */}
-            <div
-              className="relative z-10 flex items-stretch shrink-0"
-              style={{
-                width: 'calc(100% - var(--strip-w))',
-                filter: 'drop-shadow(-7px 0 10px rgba(0, 0, 0, 0.22))',
-              }}
+            {/* Left White Arrow Box (identical --strip-w width to active environment icon box) */}
+            <span
+              className="w-[var(--strip-w)] h-full bg-white group-hover:bg-[#f4f6f3] text-[#1B2B22] flex items-center justify-center shrink-0 transition-colors duration-200"
             >
-              <ArrowLeft className="absolute top-4.5 left-[-2vw] w-[19px] h-[19px] lg:w-[21px] lg:h-[21px] shrink-0 transition-transform duration-300 group-hover:scale-105" />
+              <ArrowLeft
+                className={`w-[19px] h-[19px] lg:w-[21px] lg:h-[21px] transition-transform duration-300`}
+                strokeWidth={2.2}
+              />
+            </span>
+
+            {/* Right Dark Forest Green Cart Info Panel */}
+            <div className="flex-1 min-w-0 h-full flex items-center justify-end gap-3 px-4 lg:px-5 bg-[#324339] group-hover:bg-[#2a3930] transition-colors duration-200">
               <div
-                className="w-full h-full flex items-center justify-end gap-3 pl-9 pr-4 lg:pl-10 lg:pr-5 bg-[#324339] group-hover:bg-[#2a3930] transition-colors duration-200"
-                style={{
-                  clipPath: 'polygon(28px 0, 100% 0, 100% 100%, 0 100%)',
-                }}
+                id="cart-calculated-price"
+                className="text-white flex flex-col items-end justify-center leading-tight font-['Poppins',sans-serif] min-w-0"
               >
+                <span className="text-[14px] lg:text-[17px] font-bold tracking-tight truncate">
+                  $
+                  {cartTotalPrice!.toLocaleString('en-US', {
+                    minimumFractionDigits: 2,
+                    maximumFractionDigits: 2,
+                  })}
+                </span>
+                <span className="text-[9px] lg:text-[10px] font-semibold mt-0.5 underline underline-offset-2 uppercase text-white/90 tracking-wider whitespace-nowrap leading-none">
+                  View Your Cart
+                </span>
+              </div>
 
-                <div
-                  id="cart-calculated-price"
-                  className="text-white flex flex-col items-end justify-center leading-tight font-['Poppins',sans-serif] min-w-0"
-                >
-
-                  <span className="text-[14px] lg:text-[17px] font-bold tracking-tight truncate">
-                    $
-                    {cartTotalPrice!.toLocaleString('en-US', {
-                      minimumFractionDigits: 2,
-                      maximumFractionDigits: 2,
-                    })}
+              <div className="relative w-9 h-9 lg:w-10 lg:h-10 rounded-[6px] border border-white/55 flex items-center justify-center shrink-0">
+                <ShoppingCart
+                  className="w-[18px] h-[18px] lg:w-5 lg:h-5 text-white"
+                  strokeWidth={1.9}
+                />
+                {cartItemCount > 0 && (
+                  <span className="absolute -top-1.5 -right-1.5 min-w-[17px] h-[17px] px-1 rounded-full bg-[#94DF25] text-[#111418] text-[10px] font-bold flex items-center justify-center leading-none shadow-xs">
+                    {cartItemCount}
                   </span>
-                  <span className="text-[9px] lg:text-[10px] font-semibold mt-0.5 underline underline-offset-2 uppercase text-white/90  tracking-wider whitespace-nowrap leading-none transition-colors">
-                    View Your Cart
-                  </span>
-                </div>
-
-                <div className="relative w-9 h-9 lg:w-10 lg:h-10 rounded-[6px] border border-white/55  flex items-center justify-center shrink-0 transition-colors">
-                  <ShoppingCart
-                    className="w-[18px] h-[18px] lg:w-5 lg:h-5 text-white transition-colors"
-                    strokeWidth={1.9}
-                  />
-                  {cartItemCount > 0 && (
-                    <span className="absolute -top-1.5 -right-1.5 min-w-[17px] h-[17px] px-1 rounded-full bg-[#94DF25] text-[#111418] text-[10px] font-bold flex items-center justify-center leading-none shadow-xs">
-                      {cartItemCount}
-                    </span>
-                  )}
-                </div>
-
+                )}
               </div>
             </div>
           </button>
