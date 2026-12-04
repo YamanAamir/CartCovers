@@ -1,8 +1,6 @@
-import React, { useRef, useState, useEffect } from 'react';
+import React, { useState, useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import {
-  ChevronLeft,
-  ChevronRight,
   Layers,
   Lock,
   Palette,
@@ -13,7 +11,6 @@ import {
 } from 'lucide-react';
 import { Swiper, SwiperSlide } from 'swiper/react';
 import { Mousewheel } from 'swiper/modules';
-import type { Swiper as SwiperType } from 'swiper';
 import 'swiper/css';
 import { CATEGORY_CARD_IMAGE_MAP, type TabType } from '../data/customizerConfig';
 
@@ -79,10 +76,10 @@ export const CategorySelectionOverlay: React.FC<CategorySelectionOverlayProps> =
   showCategoryOverlay,
   isCategoryOverlayVisible,
   tabsList,
-  selectedOverlayCategory,
+  selectedOverlayCategory: _selectedOverlayCategory,
   onSelectCategory,
 }) => {
-  const swiperRef = useRef<SwiperType | null>(null);
+  void _selectedOverlayCategory;
   const [lockedModalCategory, setLockedModalCategory] = useState<CategoryTabItem | null>(null);
 
   useEffect(() => {
@@ -100,43 +97,30 @@ export const CategorySelectionOverlay: React.FC<CategorySelectionOverlayProps> =
 
   return (
     <>
-      {/* MOBILE-ONLY VIEW (< md): Floating Bottom Category Cards Swiper Slider over 3D Viewport */}
+      {/* MOBILE-ONLY VIEW (< md): Full-Width Floating Bottom Category Cards Swiper Slider over 3D Viewport */}
       <div
         id="category-selection-overlay"
-        className={`flex md:hidden justify-center absolute bottom-3 left-0 right-0 z-30 px-8 sm:px-9 pointer-events-none select-none transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] ${
+        className={`flex md:hidden justify-center absolute bottom-3 left-0 right-0 z-30 px-2 pointer-events-none select-none transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] ${
           isCategoryOverlayVisible
             ? 'opacity-100 translate-y-0 scale-100'
             : 'opacity-0 translate-y-6 scale-[0.98]'
         }`}
       >
         <div
-          className={`relative flex w-full max-w-2xl min-w-0 items-center justify-between py-1 ${
+          className={`relative flex w-full min-w-0 items-center py-1 ${
             isCategoryOverlayVisible ? 'pointer-events-auto' : 'pointer-events-none'
           }`}
         >
-          {/* Scroll Left Button */}
-          <button
-            type="button"
-            onClick={() => swiperRef.current?.slidePrev()}
-            aria-label="Previous categories"
-            className="absolute -left-7 w-7 h-7 rounded-full bg-white/90 hover:bg-white border border-[#e2e5ea] text-[#111418] hover:text-[#5e9418] shadow-md flex items-center justify-center shrink-0 cursor-pointer transition-all active:scale-90 z-20"
-          >
-            <ChevronLeft className="w-4 h-4 stroke-[2.5]" />
-          </button>
-
-          {/* Swiper Track: 3 Visible Cards on Mobile (matching Customizer layout) */}
-          <div className="w-full min-w-0 overflow-hidden py-1.5 px-0.5">
+          {/* Swiper Track: Full Width with 3 Visible Cards on Mobile */}
+          <div className="w-full min-w-0 overflow-hidden py-1.5">
             <Swiper
               modules={[Mousewheel]}
-              onSwiper={(swiper) => {
-                swiperRef.current = swiper;
-              }}
               observer={true}
               observeParents={true}
               slidesPerView={3}
-              slidesPerGroup={3}
-              spaceBetween={10}
-              speed={500}
+              slidesPerGroup={1}
+              spaceBetween={8}
+              speed={450}
               grabCursor={true}
               simulateTouch={true}
               allowTouchMove={true}
@@ -150,11 +134,10 @@ export const CategorySelectionOverlay: React.FC<CategorySelectionOverlayProps> =
                 sensitivity: 1,
                 releaseOnEdges: true,
               }}
-              className="w-full !overflow-visible"
+              className="w-full"
             >
               {tabsList.map((tab) => {
                 const isLocked = Boolean(tab.disabled);
-                const isActive = !isLocked && selectedOverlayCategory === tab.id;
                 const cardImage = CATEGORY_CARD_IMAGE_MAP[tab.id] || tab.previewImg || tab.iconSrc;
 
                 return (
@@ -174,11 +157,7 @@ export const CategorySelectionOverlay: React.FC<CategorySelectionOverlayProps> =
                     >
                       <div
                         data-cat-box="true"
-                        className={`w-full aspect-[156/198] max-h-[156px] rounded-[14px] flex flex-col overflow-hidden bg-white shadow-[0_8px_22px_rgba(0,0,0,0.22)] transition-all duration-200 ${
-                          isActive
-                            ? 'border-[2px] border-[#7BB628]'
-                            : 'border border-[#e2e5ea] group-hover:border-[#7BB628]/70'
-                        }`}
+                        className="w-full aspect-[156/198] max-h-[156px] rounded-[14px] flex flex-col overflow-hidden bg-white border border-[#e2e5ea] shadow-[0_8px_22px_rgba(0,0,0,0.22)] transition-all duration-200"
                       >
                         {/* Top Preview Image Area */}
                         <div className="h-[72%] w-full relative overflow-hidden bg-white flex items-center justify-center p-2 pt-3">
@@ -190,7 +169,7 @@ export const CategorySelectionOverlay: React.FC<CategorySelectionOverlayProps> =
                             src={cardImage}
                             alt={tab.label}
                             draggable={false}
-                            className={`w-full h-full object-contain select-none pointer-events-none transition-transform duration-300 group-hover:scale-105 ${
+                            className={`w-full h-full object-contain select-none pointer-events-none transition-transform duration-300 ${
                               isLocked ? 'grayscale-[70%] opacity-75' : ''
                             }`}
                           />
@@ -206,13 +185,7 @@ export const CategorySelectionOverlay: React.FC<CategorySelectionOverlayProps> =
                         </div>
 
                         {/* Bottom Footer Label Area */}
-                        <div
-                          className={`h-[28%] w-full px-2 py-1 flex items-center justify-center transition-colors duration-200 border-t ${
-                            isActive
-                              ? 'bg-[#7BB628] border-[#7BB628] text-white'
-                              : 'bg-[#f8faf5] border-[#eceef1] text-[#111418] group-hover:bg-[#7BB628] group-hover:text-white'
-                          }`}
-                        >
+                        <div className="h-[28%] w-full px-2 py-1 flex items-center justify-center border-t bg-[#f8faf5] border-[#eceef1] text-[#111418]">
                           <span className="text-[11px] font-['Poppins',sans-serif] font-semibold leading-tight text-center line-clamp-2">
                             {tab.label}
                           </span>
@@ -224,16 +197,6 @@ export const CategorySelectionOverlay: React.FC<CategorySelectionOverlayProps> =
               })}
             </Swiper>
           </div>
-
-          {/* Scroll Right Button */}
-          <button
-            type="button"
-            onClick={() => swiperRef.current?.slideNext()}
-            aria-label="Next categories"
-            className="absolute -right-7 w-7 h-7 rounded-full bg-white/90 hover:bg-white border border-[#e2e5ea] text-[#111418] hover:text-[#5e9418] shadow-md flex items-center justify-center shrink-0 cursor-pointer transition-all active:scale-90 z-20"
-          >
-            <ChevronRight className="w-4 h-4 stroke-[2.5]" />
-          </button>
         </div>
       </div>
 

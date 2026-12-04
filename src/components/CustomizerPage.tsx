@@ -49,6 +49,7 @@ import {
   sendEnclosureMessage,
   sendEnclosureColorMessage,
   sendCoverMessage,
+  sendFoldMessage,
   sendMapMessage,
 } from '../utils/pixelStreaming';
 
@@ -77,6 +78,17 @@ export type WheelOption = CartWheelConfig;
 
 const CART_COVER_ACCESSORY_ID = 'cart-cover';
 const TIRE_COVER_ACCESSORY_ID = 'tyre-cover';
+
+// Enclosures that support the Fold / Unfold toggle in Unreal Engine
+const FOLDABLE_ENCLOSURE_IDS: ReadonlySet<string> = new Set([
+  'clubcar_precedent_rail_enclosure',
+  'ezgo_rxv_3sided_enclosure',
+  '3_sided_enclosure_rxv',
+  'yamaha_rail_enclosure',
+]);
+
+const isFoldableEnclosure = (enclosureId?: string | null): boolean =>
+  Boolean(enclosureId && FOLDABLE_ENCLOSURE_IDS.has(enclosureId.trim().toLowerCase()));
 
 const BRAND_DISPLAY_TITLES: Record<string, string> = {
   'club-car': 'Club Car Precedent',
@@ -301,6 +313,7 @@ export const CustomizerPage: React.FC<CustomizerPageProps> = ({
     setSelectedWheel(defWheel);
     resetRimGroupState(brand.name);
     setSelectedAccessories([]);
+    setFoldStateByEnclosure({});
   }, [brand.id, brand.name]);
 
   // Empty cart localStorage on refresh/mount as requested
@@ -352,8 +365,9 @@ export const CustomizerPage: React.FC<CustomizerPageProps> = ({
     };
   }, []);
 
-  // Environment state (studio vs environment)
+  // Environment state (studio vs environment) & per-enclosure Fold/Unfold saved state
   const [selectedOption, setSelectedOption] = useState<'studio' | 'environment'>('studio');
+  const [foldStateByEnclosure, setFoldStateByEnclosure] = useState<Record<string, boolean>>({});
   const isStudioLightingOn = true;
   const [isCartDrawerOpen, setIsCartDrawerOpen] = useState(false);
 
@@ -419,6 +433,7 @@ export const CustomizerPage: React.FC<CustomizerPageProps> = ({
     // Clear cart & previous selections so user re-configures from scratch for the new cart
     setSelectedEnclosure(null);
     setSelectedAccessories([]);
+    setFoldStateByEnclosure({});
     hasSelectedEnclosureColorRef.current = false;
     isEnclosureHiddenByCoverRef.current = false;
     setIsCartDrawerOpen(false);
@@ -546,6 +561,26 @@ export const CustomizerPage: React.FC<CustomizerPageProps> = ({
     }
   };
 
+  // Show the enclosure mesh matching its saved Fold/Unfold state
+  const showActiveEnclosureMesh = (enc: EnclosureOption) => {
+    const isEncFolded = isFoldableEnclosure(enc.id) && Boolean(foldStateByEnclosure[enc.id]);
+    if (isEncFolded) {
+      sendFoldMessage(true, enc.id, brand.name);
+    } else {
+      emitEnclosureWithActiveColor(enc);
+    }
+  };
+
+  // Hide whichever enclosure mesh (folded or unfolded) is currently visible in Unreal
+  const hideActiveEnclosureMesh = (enc: EnclosureOption) => {
+    const isEncFolded = isFoldableEnclosure(enc.id) && Boolean(foldStateByEnclosure[enc.id]);
+    if (isEncFolded) {
+      sendFoldMessage(true, enc.id, brand.name);
+    } else {
+      sendEnclosureMessage(enc.id, enc.name, brand.name);
+    }
+  };
+
   const handleSelectTab = (tabId: TabType) => {
     setActiveTab(tabId);
     setSelectedOverlayCategory(tabId);
@@ -570,6 +605,35 @@ export const CustomizerPage: React.FC<CustomizerPageProps> = ({
     const newEnv = isEnvironment ? 'environment' : 'studio';
     setSelectedOption(newEnv);
     sendMapMessage(isEnvironment ? 'GolfCourse' : 'Studio');
+  };
+
+  const canShowFoldToggle = Boolean(
+    selectedEnclosure &&
+      isFoldableEnclosure(selectedEnclosure.id) &&
+      !selectedAccessories.includes(CART_COVER_ACCESSORY_ID)
+  );
+  const isFolded = selectedEnclosure
+    ? Boolean(foldStateByEnclosure[selectedEnclosure.id])
+    : false;
+
+  const handleFoldToggle = (shouldFold: boolean) => {
+    if (!selectedEnclosure || !isFoldableEnclosure(selectedEnclosure.id)) return;
+    const currentFolded = Boolean(foldStateByEnclosure[selectedEnclosure.id]);
+    if (currentFolded === shouldFold) return;
+    setFoldStateByEnclosure((prev) => ({
+      ...prev,
+      [selectedEnclosure.id]: shouldFold,
+    }));
+
+    if (shouldFold) {
+      // 1. Turn OFF the active unfolded enclosure first, then 2. Turn ON the folded enclosure
+      sendEnclosureMessage(selectedEnclosure.id, selectedEnclosure.name, brand.name);
+      sendFoldMessage(true, selectedEnclosure.id, brand.name);
+    } else {
+      // 1. Turn OFF the folded enclosure first, then 2. Turn ON the active unfolded enclosure
+      sendFoldMessage(true, selectedEnclosure.id, brand.name);
+      emitEnclosureWithActiveColor(selectedEnclosure);
+    }
   };
 
   const handlePrevTab = () => {
@@ -630,17 +694,17 @@ export const CustomizerPage: React.FC<CustomizerPageProps> = ({
 
     if (id === CART_COVER_ACCESSORY_ID) {
       if (!isCurrentlySelected) {
-        // Cart Cover selected: hide active enclosure in Unreal via postMessage without removing it from UI
+        // Cart Cover selected: hide active enclosure mesh (folded or unfolded) in Unreal without removing it from UI
         if (selectedEnclosure && !isEnclosureHiddenByCoverRef.current) {
-          sendEnclosureMessage(selectedEnclosure.id, selectedEnclosure.name, brand.name);
+          hideActiveEnclosureMesh(selectedEnclosure);
           isEnclosureHiddenByCoverRef.current = true;
         }
         sendCoverMessage(id, brand.name, selectedWheel?.id);
       } else {
-        // Cart Cover deselected: hide cover and restore the same active enclosure in Unreal via postMessage
+        // Cart Cover deselected: hide cover and restore the same active enclosure mesh (preserving folded/unfolded state)
         sendCoverMessage(id, brand.name, selectedWheel?.id);
         if (isEnclosureHiddenByCoverRef.current && selectedEnclosure) {
-          emitEnclosureWithActiveColor(selectedEnclosure);
+          showActiveEnclosureMesh(selectedEnclosure);
           isEnclosureHiddenByCoverRef.current = false;
         }
       }
@@ -671,9 +735,6 @@ export const CustomizerPage: React.FC<CustomizerPageProps> = ({
 
   const totalPrice =
     (ENABLED_TAB_IDS.has('enclosure') && selectedEnclosure ? selectedEnclosure.price : 0) +
-    (ENABLED_TAB_IDS.has('enclosureColors') && selectedEnclosure && selectedEnclosureColor
-      ? selectedEnclosureColor.price || 0
-      : 0) +
     (ENABLED_TAB_IDS.has('seats') ? selectedSeats.price : 0) +
     (ENABLED_TAB_IDS.has('wheels') ? selectedWheel.price : 0) +
     (ENABLED_TAB_IDS.has('accessories')
@@ -694,7 +755,7 @@ export const CustomizerPage: React.FC<CustomizerPageProps> = ({
     const enclosureToRemove = selectedEnclosure;
 
     if (!isEnclosureHiddenByCoverRef.current) {
-      emitEnclosureWithActiveColor(enclosureToRemove);
+      hideActiveEnclosureMesh(enclosureToRemove);
     }
     isEnclosureHiddenByCoverRef.current = false;
     setSelectedEnclosure(null);
@@ -764,10 +825,6 @@ export const CustomizerPage: React.FC<CustomizerPageProps> = ({
       value: selectedEnclosureColor.name,
       image: selectedEnclosureColor.imageSrc,
       colorHex: selectedEnclosureColor.hex,
-      priceLabel:
-        selectedEnclosureColor.price && selectedEnclosureColor.price > 0
-          ? `+$${selectedEnclosureColor.price.toFixed(2)}`
-          : 'Included',
     });
   }
 
@@ -846,10 +903,6 @@ export const CustomizerPage: React.FC<CustomizerPageProps> = ({
     const items: CheckoutOrderItem[] = [];
 
     if (ENABLED_TAB_IDS.has('enclosure') && selectedEnclosure) {
-      const encColorPrice =
-        ENABLED_TAB_IDS.has('enclosureColors') && selectedEnclosureColor
-          ? selectedEnclosureColor.price || 0
-          : 0;
       const encLabel =
         ENABLED_TAB_IDS.has('enclosureColors') && selectedEnclosureColor
           ? `${selectedEnclosure.name} (${selectedEnclosureColor.name})`
@@ -859,7 +912,7 @@ export const CustomizerPage: React.FC<CustomizerPageProps> = ({
         name: encLabel,
         subtitle: brandDisplayTitle,
         quantity: 1,
-        price: selectedEnclosure.price + encColorPrice,
+        price: selectedEnclosure.price,
         image: enclosureImg,
       });
     }
@@ -906,14 +959,15 @@ export const CustomizerPage: React.FC<CustomizerPageProps> = ({
     }
 
     if (items.length === 0) {
+      const showCartColor = ENABLED_TAB_IDS.has('cartColor') || ENABLED_TAB_IDS.has('color');
       items.push({
         id: `cart-${brand.id}`,
         name: brandDisplayTitle,
-        subtitle: `Cart Color — ${selectedColor.name}`,
+        subtitle: showCartColor ? `Cart Color — ${selectedColor.name}` : 'Selected Golf Cart',
         quantity: 1,
         price: 0,
         image: brand.cartImage,
-        colorHex: selectedColor.hex,
+        ...(showCartColor ? { colorHex: selectedColor.hex } : {}),
       });
     }
 
@@ -964,6 +1018,9 @@ export const CustomizerPage: React.FC<CustomizerPageProps> = ({
           brandName={brand.name}
           selectedOption={selectedOption}
           onEnvToggle={handleEnvToggle}
+          showFoldToggle={canShowFoldToggle}
+          isFolded={isFolded}
+          onFoldToggle={handleFoldToggle}
           selectedColor={selectedColor}
           selectedEnclosure={selectedEnclosure}
           isStudioLightingOn={isStudioLightingOn}
@@ -1021,7 +1078,7 @@ export const CustomizerPage: React.FC<CustomizerPageProps> = ({
                 selectedEnclosure.id !== enc.id &&
                 !isEnclosureHiddenByCoverRef.current
               ) {
-                emitEnclosureWithActiveColor(selectedEnclosure);
+                hideActiveEnclosureMesh(selectedEnclosure);
               }
               activeTargetIdsRef.current.enclosure = enc.id;
               setSelectedEnclosure(enc);
@@ -1029,7 +1086,7 @@ export const CustomizerPage: React.FC<CustomizerPageProps> = ({
                 isEnclosureHiddenByCoverRef.current = true;
               } else {
                 isEnclosureHiddenByCoverRef.current = false;
-                emitEnclosureWithActiveColor(enc);
+                showActiveEnclosureMesh(enc);
               }
             }
           }}
@@ -1100,7 +1157,7 @@ export const CustomizerPage: React.FC<CustomizerPageProps> = ({
                 selectedEnclosure.id !== enc.id &&
                 !isEnclosureHiddenByCoverRef.current
               ) {
-                emitEnclosureWithActiveColor(selectedEnclosure);
+                hideActiveEnclosureMesh(selectedEnclosure);
               }
               activeTargetIdsRef.current.enclosure = enc.id;
               setSelectedEnclosure(enc);
@@ -1108,7 +1165,7 @@ export const CustomizerPage: React.FC<CustomizerPageProps> = ({
                 isEnclosureHiddenByCoverRef.current = true;
               } else {
                 isEnclosureHiddenByCoverRef.current = false;
-                emitEnclosureWithActiveColor(enc);
+                showActiveEnclosureMesh(enc);
               }
             }
           }}

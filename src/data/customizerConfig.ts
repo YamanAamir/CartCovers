@@ -202,23 +202,25 @@ export const WHEEL_IMAGE_MAP: Record<string, string> = {
 
 export const ENABLED_TAB_IDS: ReadonlySet<TabType> = new Set<TabType>([
   'carts',
-  'cartColor',
+  // 'cartColor', // Temporarily commented out — hidden across desktop, mobile, and cart summary
   'enclosure',
   'enclosureColors',
   'accessories',
 ]);
 
-export const TABS_LIST: TabConfigItem[] = customizerOptionsJson.tabs.map((tab) => {
-  const id = tab.id as TabType;
-  return {
-    id,
-    label: tab.label,
-    panelTitle: tab.panelTitle,
-    iconSrc: TAB_ICON_MAP[tab.iconKey] || tabCartColorImg,
-    previewImg: PREVIEW_IMAGE_MAP[tab.previewKey] || cartColorsPreviewImg,
-    disabled: Boolean(tab.disabled) || !ENABLED_TAB_IDS.has(id),
-  };
-});
+export const TABS_LIST: TabConfigItem[] = customizerOptionsJson.tabs
+  .filter((tab) => ENABLED_TAB_IDS.has(tab.id as TabType))
+  .map((tab) => {
+    const id = tab.id as TabType;
+    return {
+      id,
+      label: tab.label,
+      panelTitle: tab.panelTitle,
+      iconSrc: TAB_ICON_MAP[tab.iconKey] || tabCartColorImg,
+      previewImg: PREVIEW_IMAGE_MAP[tab.previewKey] || cartColorsPreviewImg,
+      disabled: Boolean(tab.disabled) || !ENABLED_TAB_IDS.has(id),
+    };
+  });
 
 export const TAB_PANEL_TITLES: Record<string, string> = Object.fromEntries(
   customizerOptionsJson.tabs.map((t) => [t.id, t.panelTitle])

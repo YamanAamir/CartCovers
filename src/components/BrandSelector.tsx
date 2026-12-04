@@ -264,7 +264,7 @@ export const BrandSelector: React.FC<BrandSelectorProps> = ({
       </div>
 
       {/* Main Content Area: Left Headline + Vertical Divider + Right 3 Brand Cards */}
-      <div className="relative z-20 flex-1 min-h-0 w-full max-w-[1440px] mx-auto px-6 sm:px-8 md:px-10 py-4 flex flex-col lg:flex-row items-center justify-center gap-6 sm:gap-8 lg:gap-12 overflow-y-auto no-scrollbar">
+      <div className="relative z-20 flex-1 min-h-0 w-full max-w-[1440px] mx-auto px-4 sm:px-8 md:px-10 py-4 flex flex-col lg:flex-row items-center justify-center gap-6 sm:gap-8 lg:gap-12 overflow-y-auto no-scrollbar">
         {/* Left Column: Title + Green Underline + Description */}
         <section className="w-full lg:w-[32%] max-w-[460px] lg:max-w-[380px] text-center lg:text-left shrink-0">
           <span className="font-['Poppins',sans-serif] text-xs sm:text-[13px] xl:text-[14px] font-medium text-[#111418] tracking-[0.26em] uppercase block">
@@ -293,9 +293,9 @@ export const BrandSelector: React.FC<BrandSelectorProps> = ({
           aria-hidden="true"
         />
 
-        {/* Right Column: 3 Large Square White Brand Cards */}
+        {/* Right Column: 3 Square White Brand Cards (3-column grid on mobile & desktop) */}
         <section
-          className="w-full lg:flex-1 max-w-[800px] grid grid-cols-1 sm:grid-cols-3 gap-4 sm:gap-5"
+          className="w-full lg:flex-1 max-w-[800px] grid grid-cols-3 gap-2.5 sm:gap-5"
           aria-label="Cart Brands"
         >
           {BRAND_GROUPS.map((group) => {
@@ -320,7 +320,7 @@ export const BrandSelector: React.FC<BrandSelectorProps> = ({
                       }
                     : undefined
                 }
-                className={`group relative w-full h-[96px] sm:h-auto sm:aspect-square rounded-[22px] sm:rounded-[28px] bg-white px-6 py-4 sm:p-6 flex items-center justify-center transition-all duration-200 cursor-pointer outline-none ${
+                className={`group relative w-full aspect-square rounded-[16px] sm:rounded-[28px] bg-white p-3 sm:p-6 flex items-center justify-center transition-all duration-200 cursor-pointer outline-none ${
                   isSelected
                     ? 'shadow-[0_14px_34px_rgba(0,0,0,0.12)] scale-[1.01]'
                     : 'border border-black/8 shadow-[0_8px_24px_rgba(0,0,0,0.06)] hover:border-[#70AC1F]/55 hover:shadow-[0_12px_28px_rgba(0,0,0,0.09)] hover:-translate-y-0.5'
@@ -331,8 +331,8 @@ export const BrandSelector: React.FC<BrandSelectorProps> = ({
                   alt={`${group.displayName} logo`}
                   className={`object-contain transition-transform duration-200 group-hover:scale-105 ${
                     group.id === 'ezgo'
-                      ? 'max-h-[42px] sm:max-h-[54px] max-w-[78%]'
-                      : 'max-h-[46px] sm:max-h-[60px] max-w-[78%]'
+                      ? 'max-h-[30px] sm:max-h-[54px] max-w-[88%] sm:max-w-[78%]'
+                      : 'max-h-[34px] sm:max-h-[60px] max-w-[88%] sm:max-w-[78%]'
                   }`}
                 />
               </button>

@@ -677,6 +677,22 @@ export function sendCoverMessage(
   activeCartCoverByCart[cartPrefix] = coverVariant;
 }
 
+export function sendFoldMessage(
+  isFolded: boolean,
+  enclosureId?: string | null,
+  cartName?: string
+): void {
+  if (!enclosureId || enclosureId.toLowerCase() === 'none') {
+    return;
+  }
+  const cartPrefix = resolveCartPrefix(cartName ?? lastScheduledCart);
+  let prefixedEnclosure = applyActiveCartPrefix(enclosureId, cartName);
+  if (!prefixedEnclosure.toLowerCase().startsWith(`${cartPrefix.toLowerCase()}_`)) {
+    prefixedEnclosure = `${cartPrefix}_${prefixedEnclosure}`;
+  }
+  emitUIInteraction({ cart: `${prefixedEnclosure}_${isFolded ? 'Fold' : 'Unfold'}` });
+}
+
 export function sendMapMessage(mapId: string): void {
   emitUIInteraction({ cart: mapId });
 }

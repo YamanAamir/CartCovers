@@ -18,6 +18,9 @@ export interface CustomizerViewportProps {
   brandName: string;
   selectedOption: 'studio' | 'environment';
   onEnvToggle?: (isEnvironment: boolean) => void;
+  showFoldToggle?: boolean;
+  isFolded?: boolean;
+  onFoldToggle?: (folded: boolean) => void;
   selectedColor: CartColorConfig;
   selectedEnclosure: CartEnclosureConfig | null;
   isStudioLightingOn: boolean;
@@ -31,6 +34,45 @@ export interface CustomizerViewportProps {
   isCartDrawerOpen?: boolean;
   onToggleCartDrawer?: () => void;
 }
+
+/** Rolled-up enclosure panel icon for FOLD */
+const EnclosureFoldIcon: React.FC<{ className?: string }> = ({ className = 'w-4 h-4' }) => (
+  <svg
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="1.9"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+    className={className}
+    aria-hidden="true"
+  >
+    <rect x="3" y="4" width="18" height="5" rx="2.5" />
+    <line x1="7.5" y1="4.5" x2="7.5" y2="8.5" />
+    <line x1="16.5" y1="4.5" x2="16.5" y2="8.5" />
+    <path d="M12 20V12.5" />
+    <path d="M8.5 15.5L12 12l3.5 3.5" />
+  </svg>
+);
+
+/** Extended full enclosure panel icon for UNFOLD */
+const EnclosureUnfoldIcon: React.FC<{ className?: string }> = ({ className = 'w-4 h-4' }) => (
+  <svg
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="1.9"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+    className={className}
+    aria-hidden="true"
+  >
+    <line x1="3" y1="4.5" x2="21" y2="4.5" />
+    <path d="M5 4.5v13.5a1.5 1.5 0 0 0 1.5 1.5h11a1.5 1.5 0 0 0 1.5-1.5V4.5" />
+    <path d="M12 8.5V16" />
+    <path d="M8.8 13L12 16.2 15.2 13" />
+  </svg>
+);
 
 const GolfCourseMiniIcon: React.FC<{ className?: string }> = ({ className = 'w-3.5 h-3.5' }) => (
   <svg
@@ -58,6 +100,9 @@ export const CustomizerViewport: React.FC<CustomizerViewportProps> = ({
   brandName,
   selectedOption,
   onEnvToggle,
+  showFoldToggle = false,
+  isFolded = false,
+  onFoldToggle,
   selectedColor,
   selectedEnclosure,
   isStudioLightingOn,
@@ -189,9 +234,9 @@ export const CustomizerViewport: React.FC<CustomizerViewportProps> = ({
         cartName={switchingToTitle || brandName}
       />
 
-      {/* Top Overlay: Mobile-Only Back Button & Mobile Environment Toggle (Hidden on Desktop) */}
-      <div className="flex md:hidden absolute top-3 sm:top-4 left-3 sm:left-5 right-3 sm:right-5 z-20 items-center justify-between pointer-events-none">
-        {(onBackToCategories || onBackToBrands) && (
+      {/* Top Overlay: Mobile-Only Back Button, Mobile Environment Toggle & Mobile Fold/Unfold Toggle */}
+      <div className="flex md:hidden absolute top-3 sm:top-4 left-3 sm:left-5 right-3 sm:right-5 z-20 items-start justify-between gap-2 pointer-events-none">
+        {(onBackToCategories || onBackToBrands) ? (
           <button
             type="button"
             id="btn-mobile-back"
@@ -204,51 +249,166 @@ export const CustomizerViewport: React.FC<CustomizerViewportProps> = ({
             />
             <span>{isDetailDrawerOpen ? 'Back to Categories' : 'Back to Brands'}</span>
           </button>
+        ) : (
+          <div />
         )}
 
-        {onEnvToggle && !isDetailDrawerOpen && (
-          <div
-            id="tour-env-toggle-mobile"
-            className="relative flex pointer-events-auto items-center gap-1 bg-[#3c4d3f]/90 backdrop-blur-md border border-white/15 rounded-[6px] p-1 shadow-[0_6px_20px_rgba(0,0,0,0.2)] select-none"
-            role="group"
-            aria-label="Toggle Environment"
-          >
-            {/* Sliding Active Pill Indicator */}
-            <span
-              ref={togglePillRef}
-              aria-hidden="true"
-              className="pointer-events-none absolute left-0 top-1 bottom-1 rounded-[4px] bg-[#94DF25] shadow-xs opacity-0 will-change-transform"
-            />
+        <div className="flex flex-col items-end gap-2 pointer-events-none">
+          {onEnvToggle && !isDetailDrawerOpen && (
+            <div
+              id="tour-env-toggle-mobile"
+              className="relative flex pointer-events-auto items-center gap-1 bg-[#3c4d3f]/90 backdrop-blur-md border border-white/15 rounded-[6px] p-1 shadow-[0_6px_20px_rgba(0,0,0,0.2)] select-none"
+              role="group"
+              aria-label="Toggle Environment"
+            >
+              {/* Sliding Active Pill Indicator */}
+              <span
+                ref={togglePillRef}
+                aria-hidden="true"
+                className="pointer-events-none absolute left-0 top-1 bottom-1 rounded-[4px] bg-[#94DF25] shadow-xs opacity-0 will-change-transform"
+              />
 
-            <button
-              ref={studioBtnRef}
-              type="button"
-              onClick={() => onEnvToggle(false)}
-              aria-pressed={selectedOption === 'studio'}
-              className={`relative z-10 inline-flex items-center justify-center gap-1.5 px-2.5 py-1.5 rounded-[4px] text-[10px] font-medium uppercase tracking-wider cursor-pointer transition-colors duration-250 whitespace-nowrap ${selectedOption === 'studio'
-                  ? 'text-[#111418]'
-                  : 'text-white/90 hover:text-white'
-                }`}
+              <button
+                ref={studioBtnRef}
+                type="button"
+                onClick={() => onEnvToggle(false)}
+                aria-pressed={selectedOption === 'studio'}
+                className={`relative z-10 inline-flex items-center justify-center gap-1.5 px-2.5 py-1.5 rounded-[4px] text-[10px] font-medium uppercase tracking-wider cursor-pointer transition-colors duration-250 whitespace-nowrap ${selectedOption === 'studio'
+                    ? 'text-[#111418]'
+                    : 'text-white/90 hover:text-white'
+                  }`}
+              >
+                <Box className="w-3.5 h-3.5 shrink-0" strokeWidth={2.1} />
+                <span>Studio</span>
+              </button>
+              <button
+                ref={courseBtnRef}
+                type="button"
+                onClick={() => onEnvToggle(true)}
+                aria-pressed={selectedOption === 'environment'}
+                className={`relative z-10 inline-flex items-center justify-center gap-1.5 px-2.5 py-1.5 rounded-[4px] text-[10px] font-medium uppercase tracking-wider cursor-pointer transition-colors duration-250 whitespace-nowrap ${selectedOption === 'environment'
+                    ? 'text-[#111418]'
+                    : 'text-white/90 hover:text-white'
+                  }`}
+              >
+                <GolfCourseMiniIcon className="w-3.5 h-3.5 shrink-0" />
+                <span>Course</span>
+              </button>
+            </div>
+          )}
+
+          {/* Mobile Fold / Unfold Toggle (Visible only for supported foldable enclosures) */}
+          {onFoldToggle && showFoldToggle && selectedEnclosure && (
+            <div
+              id="tour-fold-toggle-mobile"
+              role="group"
+              aria-label="Toggle Enclosure Fold or Unfold"
+              className="relative grid grid-cols-2 pointer-events-auto items-center h-[32px] min-w-[162px] p-1 rounded-[6px] bg-[#2b3b32]/95 backdrop-blur-md border border-white/15 shadow-[0_6px_20px_rgba(0,0,0,0.24)] select-none"
             >
-              <Box className="w-3.5 h-3.5 shrink-0" strokeWidth={2.1} />
-              <span>Studio</span>
+              <span
+                aria-hidden="true"
+                className="pointer-events-none absolute top-1 bottom-1 left-1 w-[calc(50%-4px)] rounded-[4px] bg-[#94DF25] shadow-xs transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] will-change-transform"
+                style={{
+                  transform: isFolded ? 'translateX(0%)' : 'translateX(100%)',
+                }}
+              />
+              <button
+                type="button"
+                onClick={() => onFoldToggle(true)}
+                aria-pressed={isFolded}
+                className={`relative z-10 h-full inline-flex items-center justify-center gap-1 px-2 text-[10px] font-semibold font-['Poppins',sans-serif] uppercase tracking-wider cursor-pointer transition-colors duration-200 whitespace-nowrap ${
+                  isFolded ? 'text-[#111418]' : 'text-white/85 hover:text-white'
+                }`}
+              >
+                <EnclosureFoldIcon className="w-3.5 h-3.5 shrink-0" />
+                <span>Fold</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => onFoldToggle(false)}
+                aria-pressed={!isFolded}
+                className={`relative z-10 h-full inline-flex items-center justify-center gap-1 px-2 text-[10px] font-semibold font-['Poppins',sans-serif] uppercase tracking-wider cursor-pointer transition-colors duration-200 whitespace-nowrap ${
+                  !isFolded ? 'text-[#111418]' : 'text-white/85 hover:text-white'
+                }`}
+              >
+                <EnclosureUnfoldIcon className="w-3.5 h-3.5 shrink-0" />
+                <span>Unfold</span>
+              </button>
+            </div>
+          )}
+        </div>
+      </div>
+
+      {/* Desktop Top-Right Fold / Unfold Toggle (Visible only for supported foldable enclosures) */}
+      {onFoldToggle && showFoldToggle && selectedEnclosure && (
+        <div className="hidden md:flex absolute top-4 right-4 lg:top-5 lg:right-5 z-20 pointer-events-none select-none">
+          <div
+            id="tour-fold-toggle"
+            role="group"
+            aria-label="Toggle Enclosure Fold or Unfold"
+            className="pointer-events-auto relative grid grid-cols-2 items-stretch w-[212px] lg:w-[232px] h-[42px] lg:h-[46px] rounded-[8px] bg-[#2b3b32]/95 backdrop-blur-md border border-white/15 shadow-[0_8px_24px_rgba(0,0,0,0.28)] overflow-hidden"
+          >
+            {/* Sliding Active White Surface + Top CartCovers Lime Accent Bar */}
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute top-0 bottom-0 left-0 w-1/2 bg-white shadow-[0_2px_14px_rgba(0,0,0,0.18)] transition-transform duration-350 ease-[cubic-bezier(0.22,1,0.36,1)] will-change-transform"
+              style={{
+                transform: isFolded ? 'translate3d(0%, 0, 0)' : 'translate3d(100%, 0, 0)',
+              }}
+            >
+              <span className="block w-full h-[3px] bg-[#8DD62B]" />
+            </div>
+
+            {/* Fold Button */}
+            <button
+              type="button"
+              onClick={() => onFoldToggle(true)}
+              aria-pressed={isFolded}
+              title="Fold Enclosure"
+              className={`group relative z-10 h-full flex items-center justify-center gap-1.5 lg:gap-2 px-3 cursor-pointer transition-colors duration-300 ${
+                isFolded
+                  ? 'text-[#111418]'
+                  : 'text-white/75 hover:text-white hover:bg-white/[0.06]'
+              }`}
+            >
+              <EnclosureFoldIcon
+                className={`w-4 h-4 lg:w-[17px] lg:h-[17px] shrink-0 transition-all duration-300 ${
+                  isFolded
+                    ? 'text-[#5f9917] scale-105'
+                    : 'text-white/75 group-hover:text-white group-hover:scale-105'
+                }`}
+              />
+              <span className="font-['Poppins',sans-serif] text-[11px] lg:text-xs font-semibold uppercase tracking-[0.07em] whitespace-nowrap">
+                Fold
+              </span>
             </button>
+
+            {/* Unfold Button */}
             <button
-              ref={courseBtnRef}
               type="button"
-              onClick={() => onEnvToggle(true)}
-              aria-pressed={selectedOption === 'environment'}
-              className={`relative z-10 inline-flex items-center justify-center gap-1.5 px-2.5 py-1.5 rounded-[4px] text-[10px] font-medium uppercase tracking-wider cursor-pointer transition-colors duration-250 whitespace-nowrap ${selectedOption === 'environment'
+              onClick={() => onFoldToggle(false)}
+              aria-pressed={!isFolded}
+              title="Unfold Enclosure"
+              className={`group relative z-10 h-full flex items-center justify-center gap-1.5 lg:gap-2 px-3 cursor-pointer transition-colors duration-300 ${
+                !isFolded
                   ? 'text-[#111418]'
-                  : 'text-white/90 hover:text-white'
-                }`}
+                  : 'text-white/75 hover:text-white hover:bg-white/[0.06]'
+              }`}
             >
-              <GolfCourseMiniIcon className="w-3.5 h-3.5 shrink-0" />
-              <span>Course</span>
+              <EnclosureUnfoldIcon
+                className={`w-4 h-4 lg:w-[17px] lg:h-[17px] shrink-0 transition-all duration-300 ${
+                  !isFolded
+                    ? 'text-[#5f9917] scale-105'
+                    : 'text-white/75 group-hover:text-white group-hover:scale-105'
+                }`}
+              />
+              <span className="font-['Poppins',sans-serif] text-[11px] lg:text-xs font-semibold uppercase tracking-[0.07em] whitespace-nowrap">
+                Unfold
+              </span>
             </button>
           </div>
-        )}
-      </div>
+        </div>
+      )}
 
       {/* Desktop Bottom Overlay: Equal Fixed-Width Rectangular Studio/Golf Course Toggle (Left) + Cart Dock (Right) */}
       <div

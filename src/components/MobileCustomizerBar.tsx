@@ -234,10 +234,10 @@ export const MobileCustomizerBar: React.FC<MobileCustomizerBarProps> = ({
       case 'carts': {
         const totalModels = brandGroups.reduce((sum, g) => sum + g.models.length, 0);
         return (
-          <div className="flex flex-col justify-center flex-1 w-full min-w-0 h-full overflow-hidden">
+          <div key="mobile-tab-carts" className="flex flex-col justify-center flex-1 w-full min-w-0 h-full overflow-hidden">
             <div
               ref={mobileSliderRef}
-              className={`w-full flex items-center gap-3 flex-1 overflow-x-auto overflow-y-hidden touch-pan-x no-scrollbar py-1.5 px-3.5 ${
+              className={`w-full flex items-center gap-2.5 flex-1 overflow-x-auto overflow-y-hidden touch-pan-x no-scrollbar py-1.5 px-1 ${
                 totalModels <= 1 ? 'justify-center' : 'justify-start'
               }`}
             >
@@ -323,10 +323,10 @@ export const MobileCustomizerBar: React.FC<MobileCustomizerBarProps> = ({
 
       case 'enclosure':
         return (
-          <div className="flex flex-col justify-center flex-1 w-full min-w-0 h-full overflow-hidden">
+          <div key="mobile-tab-enclosure" className="flex flex-col justify-center flex-1 w-full min-w-0 h-full overflow-hidden">
             <div
               ref={mobileSliderRef}
-              className={`w-full flex items-center gap-3 flex-1 overflow-x-auto overflow-y-hidden touch-pan-x no-scrollbar py-1.5 px-3.5 ${
+              className={`w-full flex items-center gap-2.5 flex-1 overflow-x-auto overflow-y-hidden touch-pan-x no-scrollbar py-1.5 px-1 ${
                 enclosureOptions.length <= 1 ? 'justify-center' : 'justify-start'
               }`}
             >
@@ -354,9 +354,9 @@ export const MobileCustomizerBar: React.FC<MobileCustomizerBarProps> = ({
 
       case 'enclosureColors':
         return (
-          <div className="relative flex flex-col justify-center flex-1 w-full min-w-0 h-full overflow-hidden">
+          <div key="mobile-tab-enclosureColors" className="relative flex flex-col justify-center flex-1 w-full min-w-0 h-full overflow-hidden">
             {!selectedEnclosure ? (
-              <div className="relative flex items-center justify-between py-2 px-4 text-left select-none">
+              <div className="relative flex items-center justify-between py-2 px-2 text-left select-none">
                 <div className="min-w-0 flex-1 pr-3">
                   <span className="text-[#111418] text-xs font-bold font-['Poppins',sans-serif] uppercase tracking-wider block">
                     Enclosure Required
@@ -378,7 +378,7 @@ export const MobileCustomizerBar: React.FC<MobileCustomizerBarProps> = ({
               <>
                 <div
                   ref={mobileSliderRef}
-                  className="w-full flex items-center gap-3 flex-1 overflow-x-auto overflow-y-hidden touch-pan-x no-scrollbar py-2 px-4 justify-start"
+                  className="w-full flex items-center gap-3 flex-1 overflow-x-auto overflow-y-hidden touch-pan-x no-scrollbar py-2 px-1.5 justify-start"
                 >
                   {enclosureColorOptions.map((color) => {
                     const isSelected = selectedEnclosureColor.id === color.id;
@@ -425,9 +425,6 @@ export const MobileCustomizerBar: React.FC<MobileCustomizerBarProps> = ({
                 <div className="w-full text-center pb-0.5">
                   <span className="text-[#111418] text-xs font-semibold font-['Poppins',sans-serif] tracking-wide">
                     {selectedEnclosureColor.name}
-                    {selectedEnclosureColor.price > 0
-                      ? ` (+$${selectedEnclosureColor.price.toFixed(2)})`
-                      : ''}
                   </span>
                 </div>
               </>
@@ -437,10 +434,10 @@ export const MobileCustomizerBar: React.FC<MobileCustomizerBarProps> = ({
 
       case 'accessories':
         return (
-          <div className="flex flex-col justify-center flex-1 w-full min-w-0 h-full overflow-hidden">
+          <div key="mobile-tab-accessories" className="flex flex-col justify-center flex-1 w-full min-w-0 h-full overflow-hidden">
             <div
               ref={mobileSliderRef}
-              className="w-full flex items-center gap-3 flex-1 overflow-x-auto overflow-y-hidden touch-pan-x no-scrollbar py-1.5 px-3.5 justify-start"
+              className="w-full flex items-center gap-2.5 flex-1 overflow-x-auto overflow-y-hidden touch-pan-x no-scrollbar py-1.5 px-1 justify-start"
             >
               {accessoryOptions.map((acc) => {
                 const isLocked = Boolean(acc.disabled);
@@ -624,7 +621,7 @@ export const MobileCustomizerBar: React.FC<MobileCustomizerBarProps> = ({
       {/* Mobile Bottom White Customizer Bar (CartCovers Theme) */}
       <div className="relative flex md:hidden flex-col w-full h-[166px] min-h-[166px] max-h-[166px] bg-white border-t border-[#e2e5ea] rounded-t-[16px] shadow-[0_-8px_30px_rgba(0,0,0,0.16)] pointer-events-auto overflow-hidden">
         {/* Options Slider */}
-        <div className="w-full pt-2 pb-1 flex flex-col justify-center h-[108px] min-h-[108px] max-h-[108px] overflow-hidden">
+        <div className="w-full pt-2 pb-1 px-2 flex flex-col justify-center h-[108px] min-h-[108px] max-h-[108px] overflow-hidden">
           <div className="flex items-center w-full h-full min-w-0 overflow-hidden">
             {renderMobileTabContent()}
           </div>

@@ -333,7 +333,6 @@ export const TabOptionsRenderer: React.FC<TabOptionsRendererProps> = ({
                 itemId={item.color.id}
                 trackIndex={item.trackIndex}
                 name={item.color.name}
-                priceLabel={item.color.price > 0 ? `+$${item.color.price.toFixed(2)}` : 'Included'}
                 isSelected={isSelected}
                 ariaLabel={`Select ${item.color.name}`}
                 badgeIcon={renderBadgeImage(golfCartIcon5)}
