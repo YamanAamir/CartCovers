@@ -1029,10 +1029,6 @@ export const CustomizerPage: React.FC<CustomizerPageProps> = ({
           switchingToTitle={switchingTargetTitle || brandDisplayTitle}
           onBackToCategories={() => setIsDetailDrawerOpen(false)}
           onBackToBrands={onBack}
-          cartTotalPrice={totalPrice}
-          cartItemCount={cartItemCount}
-          isCartDrawerOpen={isCartDrawerOpen}
-          onToggleCartDrawer={() => setIsCartDrawerOpen((prev) => !prev)}
         />
 
         <CategorySelectionOverlay
@@ -1192,6 +1188,26 @@ export const CustomizerPage: React.FC<CustomizerPageProps> = ({
           onToggleAccessory={toggleAccessory}
           selectedUpgrades={selectedUpgrades}
           onSelectUpgrade={handleSelectUpgrade}
+          cartTotalPrice={totalPrice}
+          cartItemCount={cartItemCount}
+          isCartOpen={isCartDrawerOpen}
+          onToggleCart={() => setIsCartDrawerOpen((prev) => !prev)}
+          onCloseCart={() => setIsCartDrawerOpen(false)}
+          configurationItems={configurationItems}
+          onRemoveEnclosure={selectedEnclosure ? handleRemoveEnclosure : undefined}
+          onProceedToCheckout={handleProceedToCheckout}
+          onClearCart={() => {
+            if (selectedAccessories.includes(CART_COVER_ACCESSORY_ID)) {
+              sendCoverMessage(CART_COVER_ACCESSORY_ID, brand.name, selectedWheel?.id);
+            }
+            if (selectedAccessories.includes(TIRE_COVER_ACCESSORY_ID)) {
+              sendCoverMessage(TIRE_COVER_ACCESSORY_ID, brand.name, selectedWheel?.id);
+            }
+            if (selectedEnclosure) {
+              handleRemoveEnclosure();
+            }
+            setSelectedAccessories([]);
+          }}
         />
       </div>
 

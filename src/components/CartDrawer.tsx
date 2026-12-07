@@ -64,9 +64,9 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [isOpen, onClose]);
 
-  // Prevent background scrolling when open
+  // Prevent background scrolling when open on mobile (< md)
   useEffect(() => {
-    if (isOpen) {
+    if (isOpen && window.innerWidth < 768) {
       document.body.style.overflow = 'hidden';
     } else {
       document.body.style.overflow = '';
@@ -174,22 +174,22 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
 
   return (
     <>
-      {/* Dimmed Backdrop */}
+      {/* Mobile-Only Dimmed Backdrop (Desktop uses inline Cart inside CustomizerSidebar) */}
       <div
-        className={`fixed inset-0 bg-black/60 backdrop-blur-[2px] z-50 transition-opacity duration-300 ${isOpen ? 'opacity-100 pointer-events-auto' : 'opacity-0 pointer-events-none'
+        className={`md:hidden fixed inset-0 bg-black/60 backdrop-blur-[2px] z-50 transition-opacity duration-300 ${isOpen ? 'opacity-100 pointer-events-auto' : 'opacity-0 pointer-events-none'
           }`}
         onClick={onClose}
         aria-hidden="true"
       />
 
-      {/* Slide-In Side Drawer (Bottom 68vh Sheet on Mobile, Full-Height Side Drawer on Desktop) */}
+      {/* Mobile-Only Bottom Sheet Drawer (Desktop right-side drawer disabled — handled inline in sidepanel) */}
       <aside
-        className={`fixed bottom-0 left-0 right-0 h-[68vh] max-h-[70vh] w-full rounded-t-2xl border-t border-[#e5e7eb] sm:rounded-none sm:border-t-0 sm:border-l sm:top-0 sm:bottom-auto sm:left-auto sm:right-0 sm:h-full sm:max-h-none sm:max-w-[420px] bg-white text-[#111418] z-50 shadow-[0_-10px_30px_rgba(0,0,0,0.16)] sm:shadow-[-10px_0_30px_rgba(0,0,0,0.15)] flex flex-col transform ${isDragging
+        className={`md:hidden fixed bottom-0 left-0 right-0 h-[68vh] max-h-[70vh] w-full rounded-t-2xl border-t border-[#e5e7eb] bg-white text-[#111418] z-50 shadow-[0_-10px_30px_rgba(0,0,0,0.16)] flex flex-col transform ${isDragging
             ? 'transition-none'
             : 'transition-transform duration-300 ease-[cubic-bezier(0.16,1,0.3,1)]'
           } ${isOpen
-            ? 'translate-y-0 sm:translate-x-0'
-            : 'translate-y-full sm:translate-y-0 sm:translate-x-full'
+            ? 'translate-y-0'
+            : 'translate-y-full'
           }`}
         style={
           isOpen && dragOffsetY > 0

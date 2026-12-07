@@ -249,53 +249,64 @@ export const BrandSelector: React.FC<BrandSelectorProps> = ({
         aria-hidden="true"
       />
 
-      {/* Top Bar: Back Button */}
-      <div className="relative z-20 w-full px-6 sm:px-8 md:px-10 pt-4 sm:pt-6 shrink-0">
+      {/* Top Bar: Back Button (aligned directly beneath Header logo) */}
+      <div className="relative z-20 w-full px-3 sm:px-5 md:px-6 pt-3.5 sm:pt-5 shrink-0">
         <button
           type="button"
           onClick={() => navigate('/')}
-          className="inline-flex items-center gap-2 text-xs sm:text-sm font-medium text-[#111418] hover:text-[#5e9418] font-['Poppins',sans-serif] transition-colors cursor-pointer group py-1"
+          className="inline-flex items-center gap-2 lg:gap-2.5 text-xs sm:text-sm lg:text-[15px] xl:text-base 2xl:text-lg font-medium text-[#111418] hover:text-[#5e9418] font-['Poppins',sans-serif] transition-colors cursor-pointer group py-1"
           title="Back to Home"
           aria-label="Back to Home"
         >
-          <ArrowLeft className="w-4 h-4 stroke-[2.2] transition-transform duration-150 group-hover:-translate-x-0.5" />
+          <ArrowLeft className="w-4 h-4 xl:w-5 xl:h-5 stroke-[2.2] transition-transform duration-150 group-hover:-translate-x-0.5" />
           <span>Back</span>
         </button>
       </div>
 
-      {/* Main Content Area: Left Headline + Vertical Divider + Right 3 Brand Cards */}
-      <div className="relative z-20 flex-1 min-h-0 w-full max-w-[1440px] mx-auto px-4 sm:px-8 md:px-10 py-4 flex flex-col lg:flex-row items-center justify-center gap-6 sm:gap-8 lg:gap-12 overflow-y-auto no-scrollbar">
-        {/* Left Column: Title + Green Underline + Description */}
-        <section className="w-full lg:w-[32%] max-w-[460px] lg:max-w-[380px] text-center lg:text-left shrink-0">
-          <span className="font-['Poppins',sans-serif] text-xs sm:text-[13px] xl:text-[14px] font-medium text-[#111418] tracking-[0.26em] uppercase block">
+      {/* Main Content Area: Left Headline + CTA | Vertical Divider | Right 3 Square Brand Cards */}
+      <div className="relative z-20 flex-1 min-h-0 w-full max-w-[1760px] mx-auto px-4 sm:px-8 md:px-12 lg:px-14 xl:px-16 2xl:px-20 py-4 pb-8 sm:pb-10 flex flex-col lg:flex-row items-center justify-center gap-6 sm:gap-8 lg:gap-12 xl:gap-16 2xl:gap-20 overflow-y-auto no-scrollbar">
+        {/* Left Column: Title + Green Underline + Description + Desktop Continue CTA */}
+        <section className="w-full lg:w-[34%] xl:w-[33%] max-w-[520px] lg:max-w-[460px] xl:max-w-[520px] 2xl:max-w-[580px] text-center lg:text-left shrink-0 flex flex-col items-center lg:items-start">
+          <span className="font-['Poppins',sans-serif] text-[clamp(0.7rem,1.05vw,1.15rem)] font-medium text-[#111418] tracking-[0.26em] uppercase block">
             START YOUR BUILD
           </span>
 
-          <h1 className="font-['Poppins',sans-serif] text-4xl sm:text-[46px] lg:text-[50px] xl:text-[56px] 2xl:text-[62px] font-medium text-[#111418] tracking-tight leading-[1.08] mt-3">
+          <h1 className="font-['Poppins',sans-serif] text-[clamp(2.1rem,8vw,3.1rem)] lg:text-[clamp(3rem,min(4.8vw,9vh),5.85rem)] font-medium text-[#111418] tracking-tight leading-[1.06] mt-2.5 lg:mt-3.5">
             <span className="block">Choose</span>
             <span>Your </span>
             <span className="text-[#5e9418]">Brand</span>
           </h1>
 
           <div
-            className="w-14 sm:w-16 h-[3.5px] bg-[#649f1a] mt-5 mb-5 sm:mb-7 mx-auto lg:mx-0 rounded-full"
+            className="w-14 sm:w-16 lg:w-20 xl:w-24 2xl:w-28 h-[3.5px] xl:h-[4px] bg-[#649f1a] mt-4 mb-4 sm:mt-5 sm:mb-6 lg:mt-6 lg:mb-6 xl:mt-7 xl:mb-7 mx-auto lg:mx-0 rounded-full"
             aria-hidden="true"
           />
 
-          <p className="font-['Poppins',sans-serif] text-sm sm:text-[15px] xl:text-[16px] 2xl:text-[17px] text-[#1f242c] leading-relaxed font-normal max-w-[340px] mx-auto lg:mx-0">
+          <p className="font-['Poppins',sans-serif] text-[clamp(0.82rem,3.3vw,1rem)] lg:text-[clamp(0.95rem,min(1.22vw,2.2vh),1.4rem)] text-[#1f242c] leading-relaxed font-normal max-w-[330px] sm:max-w-[420px] lg:max-w-[390px] xl:max-w-[460px] 2xl:max-w-[520px] mx-auto lg:mx-0">
             Select your preferred manufacturer to begin customizing your golf cart.
           </p>
+
+          {/* Desktop Continue CTA — directly aligned on the left editorial axis below description */}
+          <button
+            type="button"
+            id={`btn-select-${activeGroup.id}`}
+            onClick={() => handleContinue(activeGroup)}
+            className="hidden lg:inline-flex items-center justify-center gap-3.5 mt-7 xl:mt-9 rounded-[8px] bg-[#B0E31E] hover:bg-[#9ed018] active:bg-[#8cb814] text-[#111418] font-['Poppins',sans-serif] text-base xl:text-lg 2xl:text-[19px] font-medium px-9 py-3.5 xl:px-11 xl:py-4 2xl:px-12 2xl:py-4.5 shadow-[0_8px_22px_rgba(0,0,0,0.12)] hover:-translate-y-0.5 active:translate-y-0 transition-all duration-200 cursor-pointer group"
+          >
+            <span>Continue</span>
+            <ArrowRight className="w-[18px] h-[18px] xl:w-5 xl:h-5 stroke-[2.2] transition-transform duration-200 group-hover:translate-x-1" />
+          </button>
         </section>
 
         {/* Vertical Divider */}
         <div
-          className="hidden lg:block w-px h-[280px] xl:h-[320px] bg-[#111418]/20 shrink-0"
+          className="hidden lg:block w-px h-[300px] xl:h-[360px] 2xl:h-[420px] bg-[#111418]/20 shrink-0"
           aria-hidden="true"
         />
 
-        {/* Right Column: 3 Square White Brand Cards (3-column grid on mobile & desktop) */}
+        {/* Right Column: 3 Clean Square White Brand Cards */}
         <section
-          className="w-full lg:flex-1 max-w-[800px] grid grid-cols-3 gap-2.5 sm:gap-5"
+          className="w-full lg:flex-1 max-w-[560px] md:max-w-[680px] lg:max-w-[min(780px,125vh)] xl:max-w-[min(960px,130vh)] 2xl:max-w-[min(1100px,135vh)] grid grid-cols-3 gap-2.5 sm:gap-4 md:gap-5 xl:gap-7 2xl:gap-8"
           aria-label="Cart Brands"
         >
           {BRAND_GROUPS.map((group) => {
@@ -320,7 +331,7 @@ export const BrandSelector: React.FC<BrandSelectorProps> = ({
                       }
                     : undefined
                 }
-                className={`group relative w-full aspect-square rounded-[16px] sm:rounded-[28px] bg-white p-3 sm:p-6 flex items-center justify-center transition-all duration-200 cursor-pointer outline-none ${
+                className={`group relative w-full aspect-square rounded-[16px] sm:rounded-[24px] lg:rounded-[28px] xl:rounded-[32px] bg-white p-3 sm:p-5 lg:p-7 xl:p-9 flex items-center justify-center transition-all duration-200 cursor-pointer outline-none ${
                   isSelected
                     ? 'shadow-[0_14px_34px_rgba(0,0,0,0.12)] scale-[1.01]'
                     : 'border border-black/8 shadow-[0_8px_24px_rgba(0,0,0,0.06)] hover:border-[#70AC1F]/55 hover:shadow-[0_12px_28px_rgba(0,0,0,0.09)] hover:-translate-y-0.5'
@@ -331,27 +342,27 @@ export const BrandSelector: React.FC<BrandSelectorProps> = ({
                   alt={`${group.displayName} logo`}
                   className={`object-contain transition-transform duration-200 group-hover:scale-105 ${
                     group.id === 'ezgo'
-                      ? 'max-h-[30px] sm:max-h-[54px] max-w-[88%] sm:max-w-[78%]'
-                      : 'max-h-[34px] sm:max-h-[60px] max-w-[88%] sm:max-w-[78%]'
+                      ? 'w-[82%] sm:w-[76%] max-h-[34%] sm:max-h-[28%]'
+                      : 'w-[82%] sm:w-[76%] max-h-[38%] sm:max-h-[32%]'
                   }`}
                 />
               </button>
             );
           })}
         </section>
-      </div>
 
-      {/* Bottom Bar: Right-Aligned Continue CTA Button */}
-      <div className="relative z-20 w-full max-w-[1440px] mx-auto px-6 sm:px-8 md:px-10 pb-6 sm:pb-8 flex justify-end shrink-0">
-        <button
-          type="button"
-          id={`btn-select-${activeGroup.id}`}
-          onClick={() => handleContinue(activeGroup)}
-          className="w-full sm:w-auto inline-flex items-center justify-center gap-3.5 rounded-[6px] bg-[#B0E31E] hover:bg-[#9ed018] active:bg-[#8cb814] text-[#111418] font-['Poppins',sans-serif] text-sm sm:text-[15px] lg:text-base font-medium px-8 py-3.5 lg:px-9 lg:py-4 shadow-[0_6px_18px_rgba(0,0,0,0.12)] hover:-translate-y-0.5 active:translate-y-0 transition-all duration-200 cursor-pointer group"
-        >
-          <span>Continue</span>
-          <ArrowRight className="w-[18px] h-[18px] stroke-[2.2] transition-transform duration-200 group-hover:translate-x-1" />
-        </button>
+        {/* Mobile / Tablet Continue CTA — centered below the 3 brand cards */}
+        <div className="flex lg:hidden w-full max-w-[560px] md:max-w-[680px] justify-center pt-1">
+          <button
+            type="button"
+            id={`btn-select-mobile-${activeGroup.id}`}
+            onClick={() => handleContinue(activeGroup)}
+            className="w-full sm:w-auto sm:min-w-[220px] inline-flex items-center justify-center gap-3 rounded-[8px] bg-[#B0E31E] hover:bg-[#9ed018] active:bg-[#8cb814] text-[#111418] font-['Poppins',sans-serif] text-sm sm:text-[15px] font-medium px-8 py-3.5 shadow-[0_6px_18px_rgba(0,0,0,0.12)] active:scale-[0.99] transition-all duration-200 cursor-pointer group"
+          >
+            <span>Continue</span>
+            <ArrowRight className="w-[18px] h-[18px] stroke-[2.2] transition-transform duration-200 group-hover:translate-x-1" />
+          </button>
+        </div>
       </div>
     </main>
   );
