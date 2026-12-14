@@ -249,12 +249,12 @@ export const BrandSelector: React.FC<BrandSelectorProps> = ({
         aria-hidden="true"
       />
 
-      {/* Top Bar: Back Button (aligned directly beneath Header logo) */}
-      <div className="relative z-20 w-full px-3 sm:px-5 md:px-6 pt-3.5 sm:pt-5 shrink-0">
+      {/* Top Bar: Back Button (aligned directly beneath Header logo; overlaid on desktop so hero vertical centering matches LandingPage) */}
+      <div className="relative lg:absolute lg:top-0 lg:left-0 lg:right-0 z-30 w-full px-3 sm:px-5 md:px-6 pt-3.5 sm:pt-5 shrink-0 pointer-events-none">
         <button
           type="button"
           onClick={() => navigate('/')}
-          className="inline-flex items-center gap-2 lg:gap-2.5 text-xs sm:text-sm lg:text-[15px] xl:text-base 2xl:text-lg font-medium text-[#111418] hover:text-[#5e9418] font-['Poppins',sans-serif] transition-colors cursor-pointer group py-1"
+          className="pointer-events-auto inline-flex items-center gap-2 lg:gap-2.5 text-xs sm:text-sm lg:text-[15px] xl:text-base 2xl:text-lg font-medium text-[#111418] hover:text-[#5e9418] font-['Poppins',sans-serif] transition-colors cursor-pointer group py-1"
           title="Back to Home"
           aria-label="Back to Home"
         >
@@ -263,50 +263,55 @@ export const BrandSelector: React.FC<BrandSelectorProps> = ({
         </button>
       </div>
 
-      {/* Main Content Area: Left Headline + CTA | Vertical Divider | Right 3 Square Brand Cards */}
-      <div className="relative z-20 flex-1 min-h-0 w-full max-w-[1760px] mx-auto px-4 sm:px-8 md:px-12 lg:px-14 xl:px-16 2xl:px-20 py-4 pb-8 sm:pb-10 flex flex-col lg:flex-row items-center justify-center gap-6 sm:gap-8 lg:gap-12 xl:gap-16 2xl:gap-20 overflow-y-auto no-scrollbar">
-        {/* Left Column: Title + Green Underline + Description + Desktop Continue CTA */}
-        <section className="w-full lg:w-[34%] xl:w-[33%] max-w-[520px] lg:max-w-[460px] xl:max-w-[520px] 2xl:max-w-[580px] text-center lg:text-left shrink-0 flex flex-col items-center lg:items-start">
-          <span className="font-['Poppins',sans-serif] text-[clamp(0.7rem,1.05vw,1.15rem)] font-medium text-[#111418] tracking-[0.26em] uppercase block">
-            START YOUR BUILD
-          </span>
+      {/* Main Content Area: Exact LandingPage Desktop Left Alignment (same pl, vertical centering, typography rhythm & CTA position) */}
+      <div className="relative z-20 flex-1 min-h-0 w-full h-full px-4 sm:px-8 md:px-10 lg:pl-[6.5vw] xl:pl-[7.5vw] 2xl:pl-[5vw] lg:pr-[5vw] xl:pr-[5.5vw] 2xl:pr-[5vw] pt-4 pb-8 sm:pb-10 lg:pt-8 lg:pb-8 flex flex-col lg:flex-row items-center justify-center lg:justify-between gap-6 sm:gap-8 lg:gap-10 xl:gap-12 2xl:gap-16 overflow-y-auto no-scrollbar">
+        {/* Left Column: Exact LandingPage Rhythm (Eyebrow + Line -> Headline -> Subtitle -> Continue CTA) */}
+        <section className="w-full lg:w-auto lg:max-w-[44%] xl:max-w-[42%] text-center lg:text-left shrink-0 flex flex-col items-center lg:items-start">
+          {/* Eyebrow + Accent Horizontal Line (matches 3D CONFIGURATOR ---- on LandingPage) */}
+          <div className="flex items-center justify-center lg:justify-start gap-3 lg:gap-4 xl:gap-5 mb-3 lg:mb-4 xl:mb-5">
+            <span className="font-['Poppins',sans-serif] text-[clamp(0.75rem,1.05vw,1rem)] font-medium text-[#111418] tracking-[0.26em] uppercase whitespace-nowrap">
+              START YOUR BUILD
+            </span>
+            <span
+              className="w-10 sm:w-14 lg:w-20 xl:w-28 2xl:w-36 h-[2px] bg-[#649f1a] inline-block shrink-0 rounded-full"
+              aria-hidden="true"
+            />
+          </div>
 
-          <h1 className="font-['Poppins',sans-serif] text-[clamp(2.1rem,8vw,3.1rem)] lg:text-[clamp(3rem,min(4.8vw,9vh),5.85rem)] font-medium text-[#111418] tracking-tight leading-[1.06] mt-2.5 lg:mt-3.5">
-            <span className="block">Choose</span>
-            <span>Your </span>
-            <span className="text-[#5e9418]">Brand</span>
+          {/* Main Headline (exact same font-size scale & line-height as LandingPage) */}
+          <h1 className="font-['Poppins',sans-serif] text-[clamp(2.1rem,8vw,3.1rem)] lg:text-[clamp(2.75rem,min(5.2vw,10vh),6.85rem)] font-light text-[#111418] tracking-tight leading-[1.05] mb-4 lg:mb-5 xl:mb-6">
+            <span className="block whitespace-nowrap">Choose</span>
+            <span className="block whitespace-nowrap">
+              Your <span className="text-[#5e9418]">Brand</span>
+            </span>
           </h1>
 
-          <div
-            className="w-14 sm:w-16 lg:w-20 xl:w-24 2xl:w-28 h-[3.5px] xl:h-[4px] bg-[#649f1a] mt-4 mb-4 sm:mt-5 sm:mb-6 lg:mt-6 lg:mb-6 xl:mt-7 xl:mb-7 mx-auto lg:mx-0 rounded-full"
-            aria-hidden="true"
-          />
-
-          <p className="font-['Poppins',sans-serif] text-[clamp(0.82rem,3.3vw,1rem)] lg:text-[clamp(0.95rem,min(1.22vw,2.2vh),1.4rem)] text-[#1f242c] leading-relaxed font-normal max-w-[330px] sm:max-w-[420px] lg:max-w-[390px] xl:max-w-[460px] 2xl:max-w-[520px] mx-auto lg:mx-0">
+          {/* Subtitle Description (exact same font-size & bottom spacing as LandingPage) */}
+          <p className="font-['Poppins',sans-serif] text-[clamp(0.82rem,3.3vw,1rem)] lg:text-[clamp(0.9rem,min(1.28vw,2.4vh),1.45rem)] text-[#1f242c] leading-relaxed font-normal max-w-[330px] sm:max-w-[420px] lg:max-w-[380px] xl:max-w-[460px] 2xl:max-w-[540px] lg:mb-8 xl:mb-10 mx-auto lg:mx-0">
             Select your preferred manufacturer to begin customizing your golf cart.
           </p>
 
-          {/* Desktop Continue CTA — directly aligned on the left editorial axis below description */}
+          {/* Desktop Continue CTA — sits at the EXACT same (x, y) spot as Start Building on LandingPage */}
           <button
             type="button"
             id={`btn-select-${activeGroup.id}`}
             onClick={() => handleContinue(activeGroup)}
-            className="hidden lg:inline-flex items-center justify-center gap-3.5 mt-7 xl:mt-9 rounded-[8px] bg-[#B0E31E] hover:bg-[#9ed018] active:bg-[#8cb814] text-[#111418] font-['Poppins',sans-serif] text-base xl:text-lg 2xl:text-[19px] font-medium px-9 py-3.5 xl:px-11 xl:py-4 2xl:px-12 2xl:py-4.5 shadow-[0_8px_22px_rgba(0,0,0,0.12)] hover:-translate-y-0.5 active:translate-y-0 transition-all duration-200 cursor-pointer group"
+            className="hidden lg:inline-flex items-center justify-center gap-3.5 lg:gap-4 rounded-[6px] bg-[#B0E31E] hover:bg-[#9ed018] active:bg-[#8cb814] text-[#111418] px-6 py-3 lg:px-8 lg:py-3.5 xl:px-9 xl:py-4 2xl:px-11 2xl:py-4.5 text-sm lg:text-base xl:text-lg 2xl:text-[19px] font-['Poppins',sans-serif] font-medium transition-all duration-200 cursor-pointer shadow-[0_8px_24px_rgba(0,0,0,0.16)] hover:-translate-y-0.5 active:translate-y-0 active:scale-[0.99] group select-none w-fit"
           >
             <span>Continue</span>
-            <ArrowRight className="w-[18px] h-[18px] xl:w-5 xl:h-5 stroke-[2.2] transition-transform duration-200 group-hover:translate-x-1" />
+            <ArrowRight className="w-4 h-4 lg:w-[18px] lg:h-[18px] xl:w-5 xl:h-5 stroke-[2.2] transition-transform duration-200 group-hover:translate-x-1" />
           </button>
         </section>
 
         {/* Vertical Divider */}
         <div
-          className="hidden lg:block w-px h-[300px] xl:h-[360px] 2xl:h-[420px] bg-[#111418]/20 shrink-0"
+          className="hidden lg:block w-px h-[280px] xl:h-[340px] 2xl:h-[400px] bg-[#111418]/20 shrink-0"
           aria-hidden="true"
         />
 
         {/* Right Column: 3 Clean Square White Brand Cards */}
         <section
-          className="w-full lg:flex-1 max-w-[560px] md:max-w-[680px] lg:max-w-[min(780px,125vh)] xl:max-w-[min(960px,130vh)] 2xl:max-w-[min(1100px,135vh)] grid grid-cols-3 gap-2.5 sm:gap-4 md:gap-5 xl:gap-7 2xl:gap-8"
+          className="w-full lg:flex-1 max-w-[560px] md:max-w-[680px] lg:max-w-[min(740px,120vh)] xl:max-w-[min(900px,125vh)] 2xl:max-w-[min(1060px,130vh)] grid grid-cols-3 gap-2.5 sm:gap-4 md:gap-5 xl:gap-6 2xl:gap-8"
           aria-label="Cart Brands"
         >
           {BRAND_GROUPS.map((group) => {

@@ -38,17 +38,17 @@ import checkoutImg2 from '../assets/checkoutImg2.webp';
 
 // Enclosure assets
 import cartEnclosure from '../assets/cart-enclosure.jpg';
-import clubCarEnclosure from '../assets/ClubCar-enclosure.webp';
-import ezgoEnclosure from '../assets/ezgo-enclosure.webp';
+import clubCarEnclosure from '../assets/ClubCar-enclosure.png';
+import ezgoEnclosure from '../assets/ezgo-enclosure.png';
 import libertyEnclosure from '../assets/liberty-enclosure.jpg';
-import yamahaEnclosure from '../assets/yamaha-enclosure.webp';
+import yamahaEnclosure from '../assets/yamaha-enclosure.png';
 
 // Category overlays & upgrades
 import cartColorsPreview from '../assets/Cart_Colors.jpg';
 import enclosuresPreview from '../assets/Enclosures.jpg';
 import enclosureColorsPreview from '../assets/Enclosure_Colors.jpg';
-import cartCover from '../assets/cart_cover.jpg';
-import tireCover from '../assets/tire_cover.jpg';
+import cartCover from '../assets/cart_cover.png';
+import tireCover from '../assets/tire_cover.png';
 import wheelAndTires from '../assets/wheel_and_tires.webp';
 import xCompXt from '../assets/x_comp_xt.png';
 import xCompAt from '../assets/x_comp_at.png';

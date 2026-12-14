@@ -50,7 +50,6 @@ import {
   sendEnclosureColorMessage,
   sendCoverMessage,
   sendFoldMessage,
-  sendMapMessage,
 } from '../utils/pixelStreaming';
 
 declare global {
@@ -365,8 +364,8 @@ export const CustomizerPage: React.FC<CustomizerPageProps> = ({
     };
   }, []);
 
-  // Environment state (studio vs environment) & per-enclosure Fold/Unfold saved state
-  const [selectedOption, setSelectedOption] = useState<'studio' | 'environment'>('studio');
+  // Default GolfCourse environment & per-enclosure Fold/Unfold saved state
+  const selectedOption: 'studio' | 'environment' = 'environment';
   const [foldStateByEnclosure, setFoldStateByEnclosure] = useState<Record<string, boolean>>({});
   const isStudioLightingOn = true;
   const [isCartDrawerOpen, setIsCartDrawerOpen] = useState(false);
@@ -441,7 +440,6 @@ export const CustomizerPage: React.FC<CustomizerPageProps> = ({
     setIsDetailDrawerOpen(true);
     setActiveTab('carts');
     setSelectedOverlayCategory('carts');
-    setSelectedOption('studio');
     setShowExperienceLoading(false);
 
     try {
@@ -601,12 +599,6 @@ export const CustomizerPage: React.FC<CustomizerPageProps> = ({
     }
   };
 
-  const handleEnvToggle = (isEnvironment: boolean) => {
-    const newEnv = isEnvironment ? 'environment' : 'studio';
-    setSelectedOption(newEnv);
-    sendMapMessage(isEnvironment ? 'GolfCourse' : 'Studio');
-  };
-
   const canShowFoldToggle = Boolean(
     selectedEnclosure &&
       isFoldableEnclosure(selectedEnclosure.id) &&
@@ -659,7 +651,7 @@ export const CustomizerPage: React.FC<CustomizerPageProps> = ({
         enclosureId: selectedEnclosure ? selectedEnclosure.id : null,
         enclosureColor: selectedEnclosure ? selectedEnclosureColor.name : 'None',
         enclosureColorId: selectedEnclosure ? selectedEnclosureColor.id : null,
-        roof: selectedOption === 'studio' ? 'Studio' : 'Golf Course',
+        roof: 'Golf Course',
         color: selectedColor.name,
         colorId: selectedColor.id,
         seats: selectedSeats.displayName || selectedSeats.name,
@@ -779,7 +771,7 @@ export const CustomizerPage: React.FC<CustomizerPageProps> = ({
         enclosureId: null,
         enclosureColor: 'None',
         enclosureColorId: null,
-        roof: selectedOption === 'studio' ? 'Studio' : 'Golf Course',
+        roof: 'Golf Course',
         color: selectedColor.name,
         colorId: selectedColor.id,
         seats: selectedSeats.displayName || selectedSeats.name,
@@ -995,7 +987,7 @@ export const CustomizerPage: React.FC<CustomizerPageProps> = ({
 
   return (
     <div
-      className="flex flex-col flex-1 min-h-0 h-full w-full overflow-hidden select-none bg-[#f6f5f3]"
+      className="flex flex-col flex-1 min-h-0 h-full w-full overflow-hidden select-none bg-[#141615]"
     >
       {/* Top Header with Logo, Contact Us & Cart */}
       <Header
@@ -1017,7 +1009,6 @@ export const CustomizerPage: React.FC<CustomizerPageProps> = ({
           cartImage={brand.cartImage}
           brandName={brand.name}
           selectedOption={selectedOption}
-          onEnvToggle={handleEnvToggle}
           showFoldToggle={canShowFoldToggle}
           isFolded={isFolded}
           onFoldToggle={handleFoldToggle}
@@ -1048,8 +1039,6 @@ export const CustomizerPage: React.FC<CustomizerPageProps> = ({
           showDetailDrawer={showDetailDrawer}
           isDetailDrawerVisible={isDetailDrawerVisible}
           onCloseDrawer={() => setIsDetailDrawerOpen(false)}
-          selectedOption={selectedOption}
-          handleEnvToggle={handleEnvToggle}
           tabsList={TABS_LIST}
           activeTab={activeTab}
           handleSelectTab={handleSelectTab}

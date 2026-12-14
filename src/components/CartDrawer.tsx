@@ -174,17 +174,17 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
 
   return (
     <>
-      {/* Mobile-Only Dimmed Backdrop (Desktop uses inline Cart inside CustomizerSidebar) */}
+      {/* Mobile-Only Backdrop (No backdrop blur so 3D viewport stays sharp; Desktop uses inline Cart inside CustomizerSidebar) */}
       <div
-        className={`md:hidden fixed inset-0 bg-black/60 backdrop-blur-[2px] z-50 transition-opacity duration-300 ${isOpen ? 'opacity-100 pointer-events-auto' : 'opacity-0 pointer-events-none'
+        className={`md:hidden fixed inset-0 bg-black/25 z-50 transition-opacity duration-300 ${isOpen ? 'opacity-100 pointer-events-auto' : 'opacity-0 pointer-events-none'
           }`}
         onClick={onClose}
         aria-hidden="true"
       />
 
-      {/* Mobile-Only Bottom Sheet Drawer (Desktop right-side drawer disabled — handled inline in sidepanel) */}
+      {/* Mobile-Only Compact Bottom Sheet Drawer (Desktop right-side drawer disabled — handled inline in sidepanel) */}
       <aside
-        className={`md:hidden fixed bottom-0 left-0 right-0 h-[68vh] max-h-[70vh] w-full rounded-t-2xl border-t border-[#e5e7eb] bg-white text-[#111418] z-50 shadow-[0_-10px_30px_rgba(0,0,0,0.16)] flex flex-col transform ${isDragging
+        className={`md:hidden fixed bottom-0 left-0 right-0 max-h-[48vh] w-full rounded-t-2xl border-t border-[#e5e7eb] bg-white text-[#111418] z-50 shadow-[0_-10px_30px_rgba(0,0,0,0.16)] flex flex-col transform ${isDragging
             ? 'transition-none'
             : 'transition-transform duration-300 ease-[cubic-bezier(0.16,1,0.3,1)]'
           } ${isOpen
@@ -246,7 +246,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
             }
           }}
           onTouchEnd={endDrag}
-          className="flex-1 overflow-y-auto no-scrollbar px-5 py-3.5 sm:py-5 space-y-4 sm:space-y-5"
+          className="flex-1 min-h-0 overflow-y-auto no-scrollbar px-5 py-3.5 sm:py-5 space-y-4 sm:space-y-5"
         >
           {/* Enclosure Product Card (Cart item card replacing cart with enclosure) */}
           {selectedEnclosure ? (

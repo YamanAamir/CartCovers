@@ -13,10 +13,10 @@ import {
 import customizerOptionsJson from './customizerOptions.json';
 
 import cartEnclosureImg from '../assets/cart-enclosure.jpg';
-import clubCarEnclosureImg from '../assets/ClubCar-enclosure.webp';
-import ezgoEnclosureImg from '../assets/ezgo-enclosure.webp';
+import clubCarEnclosureImg from '../assets/ClubCar-enclosure.png';
+import ezgoEnclosureImg from '../assets/ezgo-enclosure.png';
 import libertyEnclosureImg from '../assets/liberty-enclosure.jpg';
-import yamahaEnclosureImg from '../assets/yamaha-enclosure.webp';
+import yamahaEnclosureImg from '../assets/yamaha-enclosure.png';
 
 // Tab icon assets
 import tab03Img from '../assets/tab03.webp';
@@ -43,8 +43,8 @@ import accessoriesCategoryImg from '../assets/accessories.webp';
 import cartColorsPreviewImg from '../assets/Cart_Colors.jpg';
 import enclosuresPreviewImg from '../assets/Enclosures.jpg';
 import enclosureColorsPreviewImg from '../assets/Enclosure_Colors.jpg';
-import cartCoverImg from '../assets/cart_cover.jpg';
-import tireCoverImg from '../assets/tire_cover.jpg';
+import cartCoverImg from '../assets/cart_cover.png';
+import tireCoverImg from '../assets/tire_cover.png';
 import wheelAndTiresImg from '../assets/wheel_and_tires.webp';
 import xCompXtImg from '../assets/x_comp_xt.png';
 import xCompAtImg from '../assets/x_comp_at.png';

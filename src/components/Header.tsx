@@ -24,7 +24,7 @@ export const Header: React.FC<HeaderProps> = ({
 
   return (
     <header
-      className="w-full h-[54px] md:h-[60px] shrink-0 relative z-50 flex items-center border-b border-[#777777]/40"
+      className="w-full h-[54px] md:h-[60px] shrink-0 relative z-50 flex items-center"
       style={{
         background: 'linear-gradient(90deg, #3C483A 0%, #334639 52%, #29423B 100%)',
       }}

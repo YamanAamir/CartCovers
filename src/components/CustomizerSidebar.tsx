@@ -222,7 +222,7 @@ export const CustomizerSidebar: React.FC<CustomizerSidebarProps> = ({
 
   return (
     <>
-      <aside className="hidden md:flex md:flex-none md:w-[370px] lg:w-[410px] xl:w-[440px] md:h-full bg-white md:border-l border-[#e2e5ea] flex-col z-20 shrink-0 select-none overflow-hidden">
+      <aside className="hidden md:flex md:flex-none md:w-[370px] lg:w-[410px] xl:w-[440px] md:h-full bg-white flex-col z-20 shrink-0 select-none overflow-hidden">
         {/* Main Sidepanel Content Area: Previous window stays visible while Dark Green Cart Bar rises upward */}
         <div className="relative flex-1 min-h-0 overflow-hidden">
           {/* LAYER 1: Category Grid OR Active Options + Prev/Next (reserves bottom space for collapsed Cart bar) */}

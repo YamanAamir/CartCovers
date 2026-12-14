@@ -262,11 +262,11 @@ export const StreamPixelPlayer: React.FC<StreamPixelPlayerProps> = ({
   }, [appId]);
 
   return (
-    <div className="relative w-full h-full bg-[#eae8e4] overflow-hidden select-none">
+    <div className="relative w-full h-full bg-[#141615] overflow-hidden select-none">
       {/* Keep this container empty in JSX: @streampixel/web-sdk mounts its <video> inside */}
       <div
         ref={containerRef}
-        className="w-full h-full cursor-grab active:cursor-grabbing"
+        className="w-full h-full bg-[#141615] cursor-grab active:cursor-grabbing"
       />
 
       {/* Shown ONLY if the browser blocks muted autoplay (e.g. strict Safari/Edge policy) */}

@@ -1,5 +1,5 @@
 import React from 'react';
-import { ArrowLeft, ArrowRight, Box, Check, Lock } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Check, Lock } from 'lucide-react';
 import { useDraggableScroll } from '../utils/useDraggableScroll';
 import {
   UPGRADE_CATEGORIES,
@@ -22,8 +22,8 @@ export interface MobileCustomizerBarProps {
   showDetailDrawer: boolean;
   isDetailDrawerVisible: boolean;
   onCloseDrawer: () => void;
-  selectedOption: 'studio' | 'environment';
-  handleEnvToggle: (isEnvironment: boolean) => void;
+  selectedOption?: 'studio' | 'environment';
+  handleEnvToggle?: (isEnvironment: boolean) => void;
   tabsList: CategoryTabItem[];
   activeTab: TabType;
   handleSelectTab: (tab: TabType) => void;
@@ -59,23 +59,6 @@ export interface MobileCustomizerBarProps {
   selectedUpgrades?: Record<UpgradeTabType, string>;
   onSelectUpgrade?: (category: UpgradeTabType, itemId: string) => void;
 }
-
-const GolfCourseMiniIcon: React.FC<{ className?: string }> = ({ className = 'w-4 h-4' }) => (
-  <svg
-    viewBox="0 0 24 24"
-    fill="none"
-    stroke="currentColor"
-    strokeWidth="2"
-    strokeLinecap="round"
-    strokeLinejoin="round"
-    className={className}
-    aria-hidden="true"
-  >
-    <path d="M9 3v14" />
-    <path d="M9 3.5l8 3-8 3" fill="currentColor" fillOpacity="0.18" />
-    <ellipse cx="9" cy="18.5" rx="5.5" ry="2" />
-  </svg>
-);
 
 interface MobileHorizontalOptionCardProps {
   id: string;
@@ -181,8 +164,6 @@ const MobileHorizontalOptionCard: React.FC<MobileHorizontalOptionCardProps> = ({
 export const MobileCustomizerBar: React.FC<MobileCustomizerBarProps> = ({
   showDetailDrawer,
   isDetailDrawerVisible,
-  selectedOption,
-  handleEnvToggle,
   tabsList,
   activeTab,
   handleSelectTab,
@@ -574,50 +555,6 @@ export const MobileCustomizerBar: React.FC<MobileCustomizerBarProps> = ({
           : 'opacity-0 translate-y-6 scale-[0.98] pointer-events-none'
       }`}
     >
-      {/* Mobile Studio / Golf Course Floating Toggle Pill (CartCovers Theme) */}
-      <div className="flex md:hidden pointer-events-auto mb-2 z-30 select-none">
-        <div
-          className="relative flex items-center h-[36px] w-[112px] p-1 rounded-[8px] bg-[#3c4d3f]/95 backdrop-blur-md border border-white/15 shadow-[0_6px_20px_rgba(0,0,0,0.28)]"
-          role="group"
-          aria-label="Toggle Environment Mobile"
-        >
-          {/* Sliding Green Indicator */}
-          <div
-            className="absolute top-1 bottom-1 left-1 w-[calc(50%-4px)] rounded-[5px] bg-[#94DF25] transition-transform duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] will-change-transform pointer-events-none shadow-xs"
-            style={{
-              transform:
-                selectedOption === 'environment' ? 'translateX(100%)' : 'translateX(0%)',
-            }}
-          />
-
-          <button
-            type="button"
-            onClick={() => handleEnvToggle(false)}
-            aria-pressed={selectedOption === 'studio'}
-            aria-label="Studio environment"
-            className={`relative z-10 w-1/2 h-full flex items-center justify-center cursor-pointer transition-colors duration-200 ${
-              selectedOption === 'studio' ? 'text-[#111418]' : 'text-white/85 hover:text-white'
-            }`}
-          >
-            <Box className="w-4 h-4" strokeWidth={2.2} />
-          </button>
-
-          <button
-            type="button"
-            onClick={() => handleEnvToggle(true)}
-            aria-pressed={selectedOption === 'environment'}
-            aria-label="Golf course environment"
-            className={`relative z-10 w-1/2 h-full flex items-center justify-center cursor-pointer transition-colors duration-200 ${
-              selectedOption === 'environment'
-                ? 'text-[#111418]'
-                : 'text-white/85 hover:text-white'
-            }`}
-          >
-            <GolfCourseMiniIcon className="w-4 h-4" />
-          </button>
-        </div>
-      </div>
-
       {/* Mobile Bottom White Customizer Bar (CartCovers Theme) */}
       <div className="relative flex md:hidden flex-col w-full h-[166px] min-h-[166px] max-h-[166px] bg-white border-t border-[#e2e5ea] rounded-t-[16px] shadow-[0_-8px_30px_rgba(0,0,0,0.16)] pointer-events-auto overflow-hidden">
         {/* Options Slider */}
