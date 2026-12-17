@@ -514,6 +514,19 @@ export function resolveProductColor(wanted: string, options?: string[]): string 
 
 const label = (v: string) => v.replace(/[^\w .&/+()-]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 60);
 
+function normalizeCartUrl(cartUrl: string): string {
+  if (!cartUrl) return cartUrl;
+  try {
+    const target = new URL(cartUrl, CARTCOVERS_BASE_URL);
+    const base = new URL(CARTCOVERS_BASE_URL);
+    target.protocol = base.protocol;
+    target.host = base.host;
+    return target.toString();
+  } catch {
+    return cartUrl;
+  }
+}
+
 /**
  * Prices the build on Cart Covers (`POST /api/customizer/build`) and returns the link that puts it in the
  * customer's Cart Covers cart, tagged as a configurator build.
@@ -536,7 +549,11 @@ export async function createCartCoversBuild(input: {
       : [];
     throw new Error([data?.message || data?.error || `The cart could not be reached (HTTP ${res.status}).`, ...details].join(' '));
   }
-  return data as CartCoversBuildResult;
+  const result = data as CartCoversBuildResult;
+  return {
+    ...result,
+    cartUrl: normalizeCartUrl(result.cartUrl),
+  };
 }
 
 /** Leaves the configurator for the Cart Covers cart (the whole page, also when the configurator is embedded). */
