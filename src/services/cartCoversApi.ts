@@ -1,7 +1,22 @@
 import type { CartEnclosureConfig } from '../data';
 import type { AccessoryOption } from '../data/customizerConfig';
 
-export const CARTCOVERS_PRODUCTS_API_URL = 'https://dev.cartcovers.com/api/customizer/products';
+/**
+ * Cart Covers site that serves the customizer API and the shopping cart.
+ * Set VITE_CARTCOVERS_URL (e.g. https://cartcovers.com, or http://localhost:3000 locally) at build time.
+ */
+export const CARTCOVERS_BASE_URL = (
+  (import.meta.env.VITE_CARTCOVERS_URL as string | undefined) || 'https://dev.cartcovers.com'
+).replace(/\/+$/, '');
+export const CARTCOVERS_PRODUCTS_API_URL = `${CARTCOVERS_BASE_URL}/api/customizer/products`;
+export const CARTCOVERS_BUILD_API_URL = `${CARTCOVERS_BASE_URL}/api/customizer/build`;
+/** Optional: only needed when the Cart Covers backend sets CUSTOMIZER_API_KEY. */
+const CARTCOVERS_API_KEY = (import.meta.env.VITE_CARTCOVERS_API_KEY as string | undefined) || '';
+const apiHeaders = (): Record<string, string> => ({
+  'Content-Type': 'application/json',
+  Accept: 'application/json',
+  ...(CARTCOVERS_API_KEY ? { 'x-api-key': CARTCOVERS_API_KEY } : {}),
+});
 
 export interface CartCoversProductSearchPayload {
   brand?: string;
@@ -21,6 +36,8 @@ export interface CartCoversApiItem {
   regularPrice?: number | string | null;
   brands?: string[];
   colors?: string[];
+  /** Colors the customer can buy it in; a build line's color must be one of these. */
+  colorOptions?: string[];
   image?: string | null;
   images?: string[];
   inStock?: boolean;
@@ -56,10 +73,7 @@ export async function searchCartCoversProducts(
   const promise = (async () => {
     const res = await fetch(CARTCOVERS_PRODUCTS_API_URL, {
       method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        Accept: 'application/json',
-      },
+      headers: apiHeaders(),
       body: JSON.stringify(payload),
     });
 
@@ -353,6 +367,7 @@ export function hydrateCartCoversEnclosures(
       productUrl: primary.url ?? null,
       inStock: true,
       availableColors: Array.isArray(primary.colors) ? primary.colors : undefined,
+      colorOptions: Array.isArray(primary.colorOptions) ? primary.colorOptions : undefined,
       description: primary.shortDescription?.trim() || enc.description,
       price: unitPrice > 0 ? unitPrice : enc.price,
       msrp: regularPrice > 0 ? regularPrice : enc.msrp,
@@ -450,4 +465,89 @@ export function hydrateCartCoversAccessories(
   }
 
   return hydrated;
+}
+
+// ---- Add the build to the Cart Covers cart -----------------------------------------------------------
+
+export interface CartCoversBuildLine {
+  productId: string;
+  quantity: number;
+  color: string;
+}
+
+export interface CartCoversBuildResult {
+  items: { productId: string; name: string; price: number | null; color: string; quantity: number }[];
+  skipped: { productId: string; reason: string }[];
+  subtotal: number;
+  cartUrl: string;
+}
+
+/**
+ * One id per cart model per browser tab: adding the same build again replaces it in the Cart Covers cart
+ * instead of adding a second copy.
+ */
+export function getBuildId(cartModelId: string): string {
+  const key = `cc_build_id:${cartModelId.toLowerCase()}`;
+  try {
+    const saved = sessionStorage.getItem(key);
+    if (saved && /^[A-Za-z0-9_-]{1,40}$/.test(saved)) return saved;
+  } catch {
+    // storage blocked: a fresh id still works, it just will not replace an earlier copy
+  }
+  const id = `${cartModelId.toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 16)}-${Date.now().toString(36)}${Math.random()
+    .toString(36)
+    .slice(2, 7)}`;
+  try {
+    sessionStorage.setItem(key, id);
+  } catch {
+    // ignore
+  }
+  return id;
+}
+
+/** The product's own spelling of `wanted` from its color options; '' when it has none; null when it is not sold in it. */
+export function resolveProductColor(wanted: string, options?: string[]): string | null {
+  if (!options || options.length === 0) return '';
+  const norm = (v: string) => v.toLowerCase().replace(/[^a-z0-9]/g, '');
+  return options.find((o) => norm(o) === norm(wanted)) ?? null;
+}
+
+const label = (v: string) => v.replace(/[^\w .&/+()-]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 60);
+
+/**
+ * Prices the build on Cart Covers (`POST /api/customizer/build`) and returns the link that puts it in the
+ * customer's Cart Covers cart, tagged as a configurator build.
+ */
+export async function createCartCoversBuild(input: {
+  brand: string;
+  model: string;
+  buildId: string;
+  items: CartCoversBuildLine[];
+}): Promise<CartCoversBuildResult> {
+  const res = await fetch(CARTCOVERS_BUILD_API_URL, {
+    method: 'POST',
+    headers: apiHeaders(),
+    body: JSON.stringify({ ...input, brand: label(input.brand), model: label(input.model) }),
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) {
+    const details = Array.isArray(data?.details)
+      ? data.details.map((d: { reason?: string; message?: string }) => d.reason || d.message).filter(Boolean)
+      : [];
+    throw new Error([data?.message || data?.error || `The cart could not be reached (HTTP ${res.status}).`, ...details].join(' '));
+  }
+  return data as CartCoversBuildResult;
+}
+
+/** Leaves the configurator for the Cart Covers cart (the whole page, also when the configurator is embedded). */
+export function goToCartCovers(cartUrl: string): void {
+  try {
+    if (window.top && window.top !== window.self) {
+      window.top.location.href = cartUrl;
+      return;
+    }
+  } catch {
+    // a cross-origin parent can block this: fall through
+  }
+  window.location.href = cartUrl;
 }

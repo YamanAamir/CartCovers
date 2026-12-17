@@ -282,6 +282,8 @@ export interface CartEnclosureConfig {
   productUrl?: string | null;
   inStock?: boolean;
   availableColors?: string[];
+  /** Colors Cart Covers sells it in (from the API); the cart line's color must be one of these. */
+  colorOptions?: string[];
   name: string;
   brandTag?: string;
   sides: string;

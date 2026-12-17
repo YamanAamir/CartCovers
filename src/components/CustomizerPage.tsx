@@ -1,7 +1,8 @@
 import React, { useState, useRef, useEffect, useMemo } from 'react';
 import { useParams, useSearchParams, useNavigate, useLocation } from 'react-router-dom';
 import type { BrandOption, CartModelItem } from './BrandSelector';
-import { BRAND_GROUPS, getBrandByParam } from './BrandSelector';
+import { BRAND_GROUPS, getBrandByParam, getBrandGroupByModelId } from './BrandSelector';
+import type { AddToCartState } from './AddToCartButton';
 import Header from './Header';
 import IframeSettingsModal from './IframeSettingsModal';
 import CartDrawer, { type ConfigurationSummaryItem } from './CartDrawer';
@@ -12,6 +13,11 @@ import {
   hydrateCartCoversAccessories,
   hydrateCartCoversEnclosures,
   type CartCoversApiItem,
+  type CartCoversBuildLine,
+  createCartCoversBuild,
+  getBuildId,
+  goToCartCovers,
+  resolveProductColor,
 } from '../services/cartCoversApi';
 import CustomizerViewport from './CustomizerViewport';
 import CustomizerSidebar from './CustomizerSidebar';
@@ -894,6 +900,128 @@ export const CustomizerPage: React.FC<CustomizerPageProps> = ({
     }
   };
 
+  // ---- Add the build to the Cart Covers cart ----------------------------------------------------------
+  // A message / "continue" link belongs to the build it was made for: once the build changes it is dropped,
+  // so the next click sends the build as it is now.
+  const buildSignature = [
+    selectedEnclosure?.id ?? '',
+    selectedEnclosure?.apiProductId ?? '',
+    selectedEnclosureColor?.id ?? '',
+    selectedAccessories.join(','),
+  ].join('|');
+  const [addToCartResult, setAddToCartResult] = useState<{ sig: string; state: AddToCartState }>({
+    sig: '',
+    state: { status: 'idle' },
+  });
+  const addToCartState: AddToCartState =
+    addToCartResult.sig === buildSignature ? addToCartResult.state : { status: 'idle' };
+  const setAddToCartState = (state: AddToCartState) => setAddToCartResult({ sig: buildSignature, state });
+
+  /** Cart Covers lines for the current build, and the names of picks that cannot be bought online. */
+  const collectBuildLines = () => {
+    const lines: CartCoversBuildLine[] = [];
+    const notOnline: string[] = [];
+    let colorProblem = '';
+
+    if (ENABLED_TAB_IDS.has('enclosure') && selectedEnclosure) {
+      if (!selectedEnclosure.apiProductId) {
+        notOnline.push(selectedEnclosure.name);
+      } else {
+        const wanted = ENABLED_TAB_IDS.has('enclosureColors') ? selectedEnclosureColor?.name || '' : '';
+        const color = resolveProductColor(wanted, selectedEnclosure.colorOptions);
+        if (color === null) {
+          colorProblem = `${selectedEnclosure.name} is not sold in ${wanted}. Choose ${(
+            selectedEnclosure.colorOptions || []
+          ).join(', ')}.`;
+        } else {
+          lines.push({ productId: selectedEnclosure.apiProductId, quantity: 1, color });
+        }
+      }
+    }
+
+    if (ENABLED_TAB_IDS.has('accessories')) {
+      for (const accId of selectedAccessories) {
+        const acc =
+          brandAccessories.find((a) => a.id === accId) || ACCESSORY_OPTIONS.find((a) => a.id === accId);
+        if (!acc) continue;
+        if (acc.apiProductId) lines.push({ productId: acc.apiProductId, quantity: 1, color: '' });
+        else notOnline.push(acc.name);
+      }
+    }
+    return { lines, notOnline, colorProblem };
+  };
+
+  const canAddToCart =
+    (ENABLED_TAB_IDS.has('enclosure') && Boolean(selectedEnclosure)) ||
+    (ENABLED_TAB_IDS.has('accessories') && selectedAccessories.length > 0);
+
+  const handleAddBuildToCart = async () => {
+    const { lines, notOnline, colorProblem } = collectBuildLines();
+    if (colorProblem) {
+      setAddToCartState({ status: 'error', message: colorProblem });
+      return;
+    }
+    if (lines.length === 0) {
+      setAddToCartState({
+        status: 'error',
+        message: notOnline.length
+          ? `${notOnline.join(', ')} cannot be ordered online yet. Contact us and we will help you order it.`
+          : 'Pick an enclosure or an accessory first.',
+      });
+      return;
+    }
+
+    setAddToCartState({ status: 'busy' });
+    try {
+      const group = getBrandGroupByModelId(brand.id);
+      const model = group.models.find((m) => m.id === brand.id);
+      const result = await createCartCoversBuild({
+        brand: group.displayName || brand.name,
+        model: model?.shortLabel || model?.name || '',
+        buildId: getBuildId(brand.id),
+        items: lines,
+      });
+
+      const quoteOnly = result.items.filter((i) => i.price == null).map((i) => i.name);
+      const skipped = result.skipped.map((s) => s.reason);
+      const leftOut = [...notOnline, ...quoteOnly];
+      if (leftOut.length === 0 && skipped.length === 0) {
+        goToCartCovers(result.cartUrl);
+        return;
+      }
+      if (result.items.every((i) => i.price == null)) {
+        setAddToCartState({
+          status: 'error',
+          message: `${leftOut.join(', ')} ${leftOut.length === 1 ? 'is' : 'are'} priced by quote. Contact us and we will price ${leftOut.length === 1 ? 'it' : 'them'} for you.`,
+        });
+        return;
+      }
+      setAddToCartState({
+        status: 'notice',
+        cartUrl: result.cartUrl,
+        message: [
+          leftOut.length ? `${leftOut.join(', ')} cannot be added online (contact us to order).` : '',
+          skipped.length ? `Not added: ${skipped.join('; ')}.` : '',
+          'The rest of your build is ready.',
+        ]
+          .filter(Boolean)
+          .join(' '),
+      });
+    } catch (err) {
+      setAddToCartState({
+        status: 'error',
+        message: err instanceof Error ? err.message : 'The cart could not be reached. Please try again.',
+      });
+    }
+  };
+
+  const addToCartProps = {
+    addToCartState,
+    canAddToCart,
+    onAddToCart: handleAddBuildToCart,
+    onContinueToCart: goToCartCovers,
+  };
+
   const cartItemCount =
     (ENABLED_TAB_IDS.has('enclosure') && selectedEnclosure ? 1 : 0) +
     (ENABLED_TAB_IDS.has('wheels') && selectedWheel.price > 0 ? 1 : 0) +
@@ -1198,6 +1326,7 @@ export const CustomizerPage: React.FC<CustomizerPageProps> = ({
           onCloseCart={() => setIsCartDrawerOpen(false)}
           configurationItems={configurationItems}
           onRemoveEnclosure={selectedEnclosure ? handleRemoveEnclosure : undefined}
+          {...addToCartProps}
           onClearCart={() => {
             if (selectedAccessories.includes(CART_COVER_ACCESSORY_ID)) {
               sendCoverMessage(CART_COVER_ACCESSORY_ID, brand.name, selectedWheel?.id);
@@ -1237,6 +1366,7 @@ export const CustomizerPage: React.FC<CustomizerPageProps> = ({
         onRemoveEnclosure={selectedEnclosure ? handleRemoveEnclosure : undefined}
         configurationItems={configurationItems}
         onSaveBuild={onSaveBuild}
+        {...addToCartProps}
         onClearCart={() => {
           if (selectedAccessories.includes(CART_COVER_ACCESSORY_ID)) {
             sendCoverMessage(CART_COVER_ACCESSORY_ID, brand.name, selectedWheel?.id);

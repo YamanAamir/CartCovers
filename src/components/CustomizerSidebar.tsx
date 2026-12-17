@@ -27,6 +27,7 @@ import checkoutImg2 from '../assets/checkoutImg2.webp';
 import TabOptionsRenderer, { type TabOptionsRendererProps } from './TabOptionsRenderer';
 import type { BrandGroup, CartModelItem } from './BrandSelector';
 import type { ConfigurationSummaryItem } from './CartDrawer';
+import AddToCartButton, { type AddToCartState } from './AddToCartButton';
 import type {
   CartColorConfig,
   EnclosureColorConfig,
@@ -67,6 +68,11 @@ export interface CustomizerSidebarProps extends TabOptionsRendererProps {
   onRemoveEnclosure?: () => void;
   onProceedToCheckout?: () => void;
   onClearCart?: () => void;
+  // Sends the build to the Cart Covers cart
+  addToCartState: AddToCartState;
+  canAddToCart: boolean;
+  onAddToCart: () => void;
+  onContinueToCart: (cartUrl: string) => void;
 }
 
 const CATEGORY_ROW_TITLES: Partial<Record<TabType, string>> = {
@@ -108,6 +114,10 @@ export const CustomizerSidebar: React.FC<CustomizerSidebarProps> = ({
   onRemoveEnclosure: _onRemoveEnclosure,
   onProceedToCheckout: _onProceedToCheckout,
   onClearCart,
+  addToCartState,
+  canAddToCart,
+  onAddToCart,
+  onContinueToCart,
   ...rendererProps
 }) => {
   void _selectedOverlayCategory;
@@ -622,20 +632,17 @@ export const CustomizerSidebar: React.FC<CustomizerSidebarProps> = ({
               </div>
             </div>
 
-            {/* Checkout CTA hidden per user request (Checkout page removed)
-            <button
-              type="button"
-              id="btn-sidebar-proceed-to-checkout"
-              tabIndex={isCartOpen ? 0 : -1}
-              onClick={onProceedToCheckout}
-              className={`shrink-0 w-full h-[54px] lg:h-[58px] bg-[#70AC1F] hover:bg-[#5e9418] active:bg-[#4e7c12] text-white font-semibold text-xs sm:text-sm uppercase tracking-wider flex items-center justify-center gap-2 transition-colors duration-200 cursor-pointer group font-['Poppins',sans-serif] ${
-                isCartOpen ? 'pointer-events-auto' : 'pointer-events-none'
-              }`}
-            >
-              <span>Proceed to Checkout</span>
-              <ArrowRight className="w-4 h-4 stroke-[2.5] transition-transform duration-200 group-hover:translate-x-1" />
-            </button>
-            */}
+            {/* Add the build to the Cart Covers cart */}
+            <div className={isCartOpen ? 'pointer-events-auto' : 'pointer-events-none'}>
+              <AddToCartButton
+                variant="sidebar"
+                state={addToCartState}
+                disabled={!canAddToCart}
+                onAdd={onAddToCart}
+                onContinue={onContinueToCart}
+                tabIndex={isCartOpen ? 0 : -1}
+              />
+            </div>
           </div>
         </div>
       </aside>

@@ -5,6 +5,7 @@ import type { CartEnclosureConfig } from '../data';
 import type { TabType } from '../data/customizerConfig';
 import checkoutImg2 from '../assets/checkoutImg2.webp';
 import cartEnclosureImg from '../assets/cart-enclosure.jpg';
+import AddToCartButton, { type AddToCartState } from './AddToCartButton';
 
 export interface ConfigurationSummaryItem {
   id: string;
@@ -36,6 +37,10 @@ interface CartDrawerProps {
   onClearCart?: () => void;
   onSaveBuild?: () => void;
   onSelectTab?: (tabId: TabType) => void;
+  addToCartState: AddToCartState;
+  canAddToCart: boolean;
+  onAddToCart: () => void;
+  onContinueToCart: (cartUrl: string) => void;
 }
 
 export const CartDrawer: React.FC<CartDrawerProps> = ({
@@ -51,6 +56,10 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
   onProceedToCheckout: _onProceedToCheckout,
   onClearCart,
   onSelectTab,
+  addToCartState,
+  canAddToCart,
+  onAddToCart,
+  onContinueToCart,
 }) => {
   void _onProceedToCheckout;
   // Close drawer on Escape key press
@@ -401,28 +410,12 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
             </span>
           </div>
 
-          {/* Checkout CTA hidden per user request (Checkout page removed)
-          <div className="flex items-center gap-2.5 text-[#6b7280] text-xs py-1">
-            <img
-              src={checkoutImg1}
-              alt="Shipping"
-              className="w-5 h-4 object-contain shrink-0 brightness-0 opacity-60"
-            />
-            <span className="text-[11.5px] leading-tight font-normal">
-              Shipping &amp; tax calculated at checkout
-            </span>
-          </div>
-
-          <button
-            type="button"
-            onClick={onProceedToCheckout}
-            id="btn-proceed-to-checkout"
-            className="w-full rounded-[6px] bg-[#70AC1F] hover:bg-[#5e9418] active:bg-[#4e7c12] text-white py-3 sm:py-3.5 px-4 font-medium text-sm tracking-wide flex items-center justify-center gap-2 transition-all duration-200 active:scale-[0.99] cursor-pointer shadow-md group font-['Poppins',sans-serif]"
-          >
-            <span>Proceed to Checkout</span>
-            <ArrowRight className="w-4 h-4 stroke-[2.5] transition-transform duration-200 group-hover:translate-x-1" />
-          </button>
-          */}
+          <AddToCartButton
+            state={addToCartState}
+            disabled={!canAddToCart}
+            onAdd={onAddToCart}
+            onContinue={onContinueToCart}
+          />
         </div>
       </aside>
     </>
