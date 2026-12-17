@@ -5,8 +5,14 @@ import { BRAND_GROUPS, getBrandByParam } from './BrandSelector';
 import Header from './Header';
 import IframeSettingsModal from './IframeSettingsModal';
 import CartDrawer, { type ConfigurationSummaryItem } from './CartDrawer';
-import type { CheckoutBuildData, CheckoutOrderItem } from './CheckoutPage';
 import ExperienceLoadingScreen from './ExperienceLoadingScreen';
+import {
+  fetchCartCoversProductsForCategory,
+  fetchCartCoversProductsForModel,
+  hydrateCartCoversAccessories,
+  hydrateCartCoversEnclosures,
+  type CartCoversApiItem,
+} from '../services/cartCoversApi';
 import CustomizerViewport from './CustomizerViewport';
 import CustomizerSidebar from './CustomizerSidebar';
 import CategorySelectionOverlay from './CategorySelectionOverlay';
@@ -135,13 +141,58 @@ export const CustomizerPage: React.FC<CustomizerPageProps> = ({
   const enclosureColorOptions: EnclosureColorOption[] = isEzgoBrand
     ? EZGO_ENCLOSURE_COLORS
     : modelConfig.enclosureColors || DEFAULT_ENCLOSURE_COLORS;
-  const enclosureOptions: EnclosureOption[] =
-    modelConfig.enclosures && modelConfig.enclosures.length > 0
-      ? (modelConfig.enclosures as EnclosureOption[])
-      : (enclosuresData as unknown as EnclosureOption[]);
+
+  // Dynamic product metadata extraction via `POST https://dev.cartcovers.com/api/customizer/products`
+  const [apiItems, setApiItems] = useState<CartCoversApiItem[]>([]);
+  const [loadedModelKey, setLoadedModelKey] = useState<string>('');
+
+  useEffect(() => {
+    let cancelled = false;
+    const targetKey = brand.id.toLowerCase();
+
+    fetchCartCoversProductsForModel(brand.id)
+      .then((items) => {
+        if (cancelled) return;
+        setApiItems(items);
+        setLoadedModelKey(targetKey);
+      })
+      .catch((err) => {
+        console.warn(`[CartCovers API] Failed to fetch products for ${brand.id}:`, err);
+        if (cancelled) return;
+        setApiItems([]);
+        setLoadedModelKey(targetKey);
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [brand.id]);
+
+  const baseEnclosures: EnclosureOption[] = useMemo(
+    () =>
+      modelConfig.enclosures && modelConfig.enclosures.length > 0
+        ? (modelConfig.enclosures as EnclosureOption[])
+        : (enclosuresData as unknown as EnclosureOption[]),
+    [modelConfig.enclosures]
+  );
+
+  const activeApiItems = useMemo(
+    () => (loadedModelKey === brand.id.toLowerCase() ? apiItems : []),
+    [loadedModelKey, brand.id, apiItems]
+  );
+
+  const enclosureOptions: EnclosureOption[] = useMemo(
+    () => hydrateCartCoversEnclosures(baseEnclosures, activeApiItems),
+    [baseEnclosures, activeApiItems]
+  );
+
   const seatOptions = modelConfig.seats;
   const wheelOptions = modelConfig.wheels;
-  const brandAccessories = useMemo(() => getAccessoriesForBrand(brand.id), [brand.id]);
+  const baseAccessories = useMemo(() => getAccessoriesForBrand(brand.id), [brand.id]);
+  const brandAccessories = useMemo(
+    () => hydrateCartCoversAccessories(baseAccessories, activeApiItems),
+    [baseAccessories, activeApiItems]
+  );
 
   const brandDisplayTitle =
     BRAND_DISPLAY_TITLES[brand.id.toLowerCase()] ||
@@ -171,6 +222,23 @@ export const CustomizerPage: React.FC<CustomizerPageProps> = ({
     }
   );
   const [selectedEnclosure, setSelectedEnclosure] = useState<EnclosureOption | null>(null);
+
+  // Sync active selectedEnclosure with hydrated API price/ID (or clear if filtered out of stock)
+  useEffect(() => {
+    if (!selectedEnclosure || loadedModelKey !== brand.id.toLowerCase()) return;
+    const updated = enclosureOptions.find((e) => e.id === selectedEnclosure.id);
+    if (!updated) {
+      setSelectedEnclosure(null);
+      return;
+    }
+    if (
+      updated.price !== selectedEnclosure.price ||
+      updated.msrp !== selectedEnclosure.msrp ||
+      updated.apiProductId !== selectedEnclosure.apiProductId
+    ) {
+      setSelectedEnclosure(updated);
+    }
+  }, [enclosureOptions, selectedEnclosure, loadedModelKey, brand.id]);
   const [selectedSeats, setSelectedSeats] = useState<SeatOption>(() => {
     return seatOptions.find((s) => s.id === modelConfig.defaults.seatId) || seatOptions[0];
   });
@@ -582,6 +650,42 @@ export const CustomizerPage: React.FC<CustomizerPageProps> = ({
   const handleSelectTab = (tabId: TabType) => {
     setActiveTab(tabId);
     setSelectedOverlayCategory(tabId);
+    if (tabId === 'accessories') {
+      const targetModelId = brand.id;
+      fetchCartCoversProductsForCategory(targetModelId, 'Accessories')
+        .then((categoryItems) => {
+          if (
+            !categoryItems.length ||
+            latestBrandRef.current.id.toLowerCase() !== targetModelId.toLowerCase()
+          ) {
+            return;
+          }
+          setApiItems((prev) => {
+            const byId = new Map(prev.map((item) => [item.id, item]));
+            let changed = false;
+            for (const item of categoryItems) {
+              if (!item.id) continue;
+              const existing = byId.get(item.id);
+              if (
+                !existing ||
+                existing.price !== item.price ||
+                existing.regularPrice !== item.regularPrice ||
+                existing.inStock !== item.inStock
+              ) {
+                byId.set(item.id, item);
+                changed = true;
+              }
+            }
+            return changed ? Array.from(byId.values()) : prev;
+          });
+        })
+        .catch((err) => {
+          console.warn(
+            `[CartCovers API] Failed to fetch Accessories for ${targetModelId}:`,
+            err
+          );
+        });
+    }
     if (tabId === 'enclosureColors' && !hasSelectedEnclosureColorRef.current) {
       const encColors = isEzgoBrand
         ? EZGO_ENCLOSURE_COLORS
@@ -731,7 +835,9 @@ export const CustomizerPage: React.FC<CustomizerPageProps> = ({
     (ENABLED_TAB_IDS.has('wheels') ? selectedWheel.price : 0) +
     (ENABLED_TAB_IDS.has('accessories')
       ? selectedAccessories.reduce((acc, curr) => {
-          const found = ACCESSORY_OPTIONS.find((a) => a.id === curr);
+          const found =
+            brandAccessories.find((a) => a.id === curr) ||
+            ACCESSORY_OPTIONS.find((a) => a.id === curr);
           return acc + (found?.price || 0);
         }, 0)
       : 0);
@@ -758,7 +864,9 @@ export const CustomizerPage: React.FC<CustomizerPageProps> = ({
       (ENABLED_TAB_IDS.has('wheels') ? selectedWheel.price : 0) +
       (ENABLED_TAB_IDS.has('accessories')
         ? selectedAccessories.reduce((acc, curr) => {
-            const found = ACCESSORY_OPTIONS.find((a) => a.id === curr);
+            const found =
+              brandAccessories.find((a) => a.id === curr) ||
+              ACCESSORY_OPTIONS.find((a) => a.id === curr);
             return acc + (found?.price || 0);
           }, 0)
         : 0);
@@ -890,100 +998,6 @@ export const CustomizerPage: React.FC<CustomizerPageProps> = ({
       }
     });
   }
-
-  const handleProceedToCheckout = () => {
-    const items: CheckoutOrderItem[] = [];
-
-    if (ENABLED_TAB_IDS.has('enclosure') && selectedEnclosure) {
-      const encLabel =
-        ENABLED_TAB_IDS.has('enclosureColors') && selectedEnclosureColor
-          ? `${selectedEnclosure.name} (${selectedEnclosureColor.name})`
-          : selectedEnclosure.name;
-      items.push({
-        id: `enclosure-${selectedEnclosure.id}`,
-        name: encLabel,
-        subtitle: brandDisplayTitle,
-        quantity: 1,
-        price: selectedEnclosure.price,
-        image: enclosureImg,
-      });
-    }
-
-    if (ENABLED_TAB_IDS.has('seats') && selectedSeats.price > 0) {
-      items.push({
-        id: `seats-${selectedSeats.id}`,
-        name: selectedSeats.displayName || selectedSeats.name,
-        subtitle: `${brandDisplayTitle} • Seats`,
-        quantity: 1,
-        price: selectedSeats.price,
-        image: PREVIEW_IMAGE_MAP.seats,
-        colorHex: selectedSeats.swatchHex,
-      });
-    }
-
-    if (ENABLED_TAB_IDS.has('wheels') && selectedWheel.price > 0) {
-      items.push({
-        id: `wheels-${selectedWheel.id}`,
-        name: selectedWheel.displayName || selectedWheel.name,
-        subtitle: `${brandDisplayTitle} • Wheels`,
-        quantity: 1,
-        price: selectedWheel.price,
-        image: WHEEL_IMAGE_MAP[selectedWheel.id] || PREVIEW_IMAGE_MAP.wheelAndTires,
-      });
-    }
-
-    if (ENABLED_TAB_IDS.has('accessories') && selectedAccessories.length > 0) {
-      selectedAccessories.forEach((accId) => {
-        const accItem =
-          brandAccessories.find((a) => a.id === accId) ||
-          ACCESSORY_OPTIONS.find((a) => a.id === accId);
-        if (accItem) {
-          items.push({
-            id: `acc-${accItem.id}`,
-            name: accItem.name,
-            subtitle: accItem.tag || brandDisplayTitle,
-            quantity: 1,
-            price: accItem.price,
-            image: accItem.image,
-          });
-        }
-      });
-    }
-
-    if (items.length === 0) {
-      const showCartColor = ENABLED_TAB_IDS.has('cartColor') || ENABLED_TAB_IDS.has('color');
-      items.push({
-        id: `cart-${brand.id}`,
-        name: brandDisplayTitle,
-        subtitle: showCartColor ? `Cart Color — ${selectedColor.name}` : 'Selected Golf Cart',
-        quantity: 1,
-        price: 0,
-        image: brand.cartImage,
-        ...(showCartColor ? { colorHex: selectedColor.hex } : {}),
-      });
-    }
-
-    const checkoutBuild: CheckoutBuildData = {
-      brandId: brand.id,
-      brandName: brand.name,
-      modelTitle: brandDisplayTitle,
-      cartImage: brand.cartImage,
-      totalPrice,
-      returnPath: `/product/${brand.id}`,
-      items,
-    };
-
-    try {
-      const serialized = JSON.stringify(checkoutBuild);
-      sessionStorage.setItem('checkout_build', serialized);
-      localStorage.setItem('checkout_build', serialized);
-    } catch {
-      // ignore storage errors
-    }
-
-    setIsCartDrawerOpen(false);
-    navigate('/checkout', { state: { build: checkoutBuild } });
-  };
 
   return (
     <div
@@ -1184,7 +1198,6 @@ export const CustomizerPage: React.FC<CustomizerPageProps> = ({
           onCloseCart={() => setIsCartDrawerOpen(false)}
           configurationItems={configurationItems}
           onRemoveEnclosure={selectedEnclosure ? handleRemoveEnclosure : undefined}
-          onProceedToCheckout={handleProceedToCheckout}
           onClearCart={() => {
             if (selectedAccessories.includes(CART_COVER_ACCESSORY_ID)) {
               sendCoverMessage(CART_COVER_ACCESSORY_ID, brand.name, selectedWheel?.id);
@@ -1224,7 +1237,6 @@ export const CustomizerPage: React.FC<CustomizerPageProps> = ({
         onRemoveEnclosure={selectedEnclosure ? handleRemoveEnclosure : undefined}
         configurationItems={configurationItems}
         onSaveBuild={onSaveBuild}
-        onProceedToCheckout={handleProceedToCheckout}
         onClearCart={() => {
           if (selectedAccessories.includes(CART_COVER_ACCESSORY_ID)) {
             sendCoverMessage(CART_COVER_ACCESSORY_ID, brand.name, selectedWheel?.id);

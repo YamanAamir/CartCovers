@@ -6,7 +6,7 @@ import App from './App.tsx'
 // basename="/Cart-Covers"
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
-    <BrowserRouter basename="/Cart-Covers" >
+    <BrowserRouter  >
       <App />
     </BrowserRouter>
   </StrictMode>,

@@ -1,9 +1,8 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { ArrowLeft, ArrowRight, ShoppingBag, Trash2, X } from 'lucide-react';
+import { ArrowLeft, ShoppingBag, Trash2, X } from 'lucide-react';
 import type { BrandOption } from './BrandSelector';
 import type { CartEnclosureConfig } from '../data';
 import type { TabType } from '../data/customizerConfig';
-import checkoutImg1 from '../assets/checkoutImg1.webp';
 import checkoutImg2 from '../assets/checkoutImg2.webp';
 import cartEnclosureImg from '../assets/cart-enclosure.jpg';
 
@@ -49,10 +48,11 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
   enclosureImage,
   enclosureTitle,
   onRemoveEnclosure,
-  onProceedToCheckout,
+  onProceedToCheckout: _onProceedToCheckout,
   onClearCart,
   onSelectTab,
 }) => {
+  void _onProceedToCheckout;
   // Close drawer on Escape key press
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -401,7 +401,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
             </span>
           </div>
 
-          {/* Delivery / Shipping Line */}
+          {/* Checkout CTA hidden per user request (Checkout page removed)
           <div className="flex items-center gap-2.5 text-[#6b7280] text-xs py-1">
             <img
               src={checkoutImg1}
@@ -413,7 +413,6 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
             </span>
           </div>
 
-          {/* Proceed to Checkout Button */}
           <button
             type="button"
             onClick={onProceedToCheckout}
@@ -423,6 +422,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
             <span>Proceed to Checkout</span>
             <ArrowRight className="w-4 h-4 stroke-[2.5] transition-transform duration-200 group-hover:translate-x-1" />
           </button>
+          */}
         </div>
       </aside>
     </>

@@ -4,7 +4,6 @@ import Header from './components/Header';
 import LandingPage from './components/LandingPage';
 import BrandSelector, { type BrandOption } from './components/BrandSelector';
 import CustomizerPage from './components/CustomizerPage';
-import CheckoutPage from './components/CheckoutPage';
 import LoadingPage from './components/LoadingPage';
 import ContactDrawer from './components/ContactDrawer';
 import { preloadAllImages } from './utils/preloadImages';
@@ -42,33 +41,12 @@ function App() {
 
   const isLoadingRoute = location.pathname === '/loading';
   const isLandingRoute = location.pathname === '/';
-  const isCheckoutRoute = location.pathname === '/checkout';
   const isCustomizerRoute =
     location.pathname.startsWith('/product') || location.pathname.startsWith('/customizer');
 
-  // Keep CustomizerPage mounted while on /checkout so navigating Back preserves
-  // the live 3D stream and all user selections without reloading.
   const routeModel = extractCustomizerModel(location.pathname);
-  const [persistedCustomizerModel, setPersistedCustomizerModel] = useState<string | null>(
-    () => routeModel
-  );
-  const [customizerSessionKey, setCustomizerSessionKey] = useState(0);
-
-  if (routeModel && routeModel !== persistedCustomizerModel) {
-    setPersistedCustomizerModel(routeModel);
-  } else if (!isCustomizerRoute && !isCheckoutRoute && persistedCustomizerModel !== null) {
-    setPersistedCustomizerModel(null);
-  }
-
-  const activeCustomizerModel = routeModel || persistedCustomizerModel;
-  const shouldKeepCustomizerMounted = Boolean(
-    activeCustomizerModel && (isCustomizerRoute || isCheckoutRoute)
-  );
-
-  const handleCheckoutComplete = () => {
-    setPersistedCustomizerModel(null);
-    setCustomizerSessionKey((prev) => prev + 1);
-  };
+  const activeCustomizerModel = isCustomizerRoute ? routeModel : null;
+  const shouldKeepCustomizerMounted = Boolean(activeCustomizerModel && isCustomizerRoute);
 
   // Extract active brand name if currently on a product customizer route
   const activeBrandName = useMemo(() => {
@@ -103,7 +81,6 @@ function App() {
             aria-hidden={!isCustomizerRoute}
           >
             <CustomizerPage
-              key={customizerSessionKey}
               modelParam={activeCustomizerModel}
               onSaveBuild={handleSaveBuild}
               onContactUs={handleContactUs}
@@ -127,21 +104,11 @@ function App() {
             element={<BrandSelector onSelectBrand={handleSelectBrand} />}
           />
 
-          {/* Customizer routes (rendered persistently above so /checkout Back never reloads 3D stream) */}
+          {/* Customizer routes */}
           <Route path="/product" element={null} />
           <Route path="/product/:model" element={null} />
           <Route path="/customizer" element={<Navigate to="/product/club-car" replace />} />
           <Route path="/customizer/:model" element={null} />
-
-          {/* Checkout Page */}
-          <Route
-            path="/checkout"
-            element={
-              <div className="relative z-20 flex-1 min-h-0 h-full w-full flex flex-col">
-                <CheckoutPage onCheckoutComplete={handleCheckoutComplete} />
-              </div>
-            }
-          />
 
           {/* Fallback to home */}
           <Route path="*" element={<Navigate to="/" replace />} />

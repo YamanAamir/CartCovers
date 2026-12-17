@@ -277,6 +277,11 @@ export const DEFAULT_ENCLOSURE_COLORS: EnclosureColorConfig[] = [
 
 export interface CartEnclosureConfig {
   id: string;
+  apiProductId?: string;
+  slug?: string | null;
+  productUrl?: string | null;
+  inStock?: boolean;
+  availableColors?: string[];
   name: string;
   brandTag?: string;
   sides: string;

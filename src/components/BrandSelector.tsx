@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { ArrowLeft, ArrowRight } from 'lucide-react';
+import { fetchCartCoversProductsForModel } from '../services/cartCoversApi';
 
 import clubCarLogo from '../assets/ClubCar-logo.webp';
 import ezgoLogo from '../assets/Ezgo-logo.webp';
@@ -201,6 +202,15 @@ export const BrandSelector: React.FC<BrandSelectorProps> = ({
 
   const activeGroup =
     BRAND_GROUPS.find((g) => g.id === activeBrandId) || BRAND_GROUPS[0];
+
+  // Prefetch live product prices as the user selects a brand
+  useEffect(() => {
+    const primaryModel = activeGroup.models[0];
+    if (!primaryModel) return;
+    fetchCartCoversProductsForModel(primaryModel.id).catch(() => {
+      // CustomizerPage will retry or fall back to local defaults if offline
+    });
+  }, [activeGroup]);
 
   const handleContinue = (group: BrandGroup = activeGroup) => {
     const primaryModel = group.models[0];

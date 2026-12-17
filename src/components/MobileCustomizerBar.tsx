@@ -64,6 +64,7 @@ interface MobileHorizontalOptionCardProps {
   id: string;
   name: string;
   priceLabel?: string;
+  msrpLabel?: string;
   imageSrc?: string;
   icon?: React.ComponentType<{ className?: string }>;
   isSelected: boolean;
@@ -76,6 +77,7 @@ const MobileHorizontalOptionCard: React.FC<MobileHorizontalOptionCardProps> = ({
   id,
   name,
   priceLabel,
+  msrpLabel,
   imageSrc,
   icon: ItemIcon,
   isSelected,
@@ -134,11 +136,16 @@ const MobileHorizontalOptionCard: React.FC<MobileHorizontalOptionCardProps> = ({
         </span>
         {priceLabel && (
           <span
-            className={`text-[11px] font-semibold mt-1 leading-none ${
+            className={`text-[11px] font-semibold mt-1 leading-none flex items-baseline gap-1.5 ${
               locked ? 'text-[#8c939f]' : isSelected ? 'text-[#4e8012]' : 'text-[#6b7280]'
             }`}
           >
-            {priceLabel}
+            <span>{priceLabel}</span>
+            {msrpLabel && (
+              <span className="text-[10px] font-medium line-through text-[#9ca3af]">
+                {msrpLabel}
+              </span>
+            )}
           </span>
         )}
       </div>
@@ -323,6 +330,9 @@ export const MobileCustomizerBar: React.FC<MobileCustomizerBarProps> = ({
                     id={enc.id}
                     name={enc.name}
                     priceLabel={`$${enc.price.toFixed(2)}`}
+                    msrpLabel={
+                      enc.msrp && enc.msrp > enc.price ? `$${enc.msrp.toFixed(2)}` : undefined
+                    }
                     imageSrc={imageSrc}
                     isSelected={isSelected}
                     onClick={() => onSelectMobileEnclosure(enc, isSelected)}
@@ -429,6 +439,11 @@ export const MobileCustomizerBar: React.FC<MobileCustomizerBarProps> = ({
                     id={acc.id}
                     name={acc.name}
                     priceLabel={isLocked ? 'Locked' : `$${acc.price.toFixed(2)}`}
+                    msrpLabel={
+                      !isLocked && acc.msrp && acc.msrp > acc.price
+                        ? `$${acc.msrp.toFixed(2)}`
+                        : undefined
+                    }
                     imageSrc={acc.image}
                     icon={acc.icon}
                     isSelected={isChecked}

@@ -94,6 +94,9 @@ export interface TabConfigItem {
 
 export interface AccessoryOption {
   id: string;
+  apiProductId?: string;
+  slug?: string | null;
+  inStock?: boolean;
   name: string;
   tag?: string;
   price: number;

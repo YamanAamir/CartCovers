@@ -65,7 +65,7 @@ export interface CustomizerSidebarProps extends TabOptionsRendererProps {
   onCloseCart: () => void;
   configurationItems: ConfigurationSummaryItem[];
   onRemoveEnclosure?: () => void;
-  onProceedToCheckout: () => void;
+  onProceedToCheckout?: () => void;
   onClearCart?: () => void;
 }
 
@@ -106,13 +106,14 @@ export const CustomizerSidebar: React.FC<CustomizerSidebarProps> = ({
   onCloseCart,
   configurationItems,
   onRemoveEnclosure: _onRemoveEnclosure,
-  onProceedToCheckout,
+  onProceedToCheckout: _onProceedToCheckout,
   onClearCart,
   ...rendererProps
 }) => {
   void _selectedOverlayCategory;
   void _enclosureImg;
   void _onRemoveEnclosure;
+  void _onProceedToCheckout;
   const {
     activeTab,
     selectedEnclosure,
@@ -621,7 +622,7 @@ export const CustomizerSidebar: React.FC<CustomizerSidebarProps> = ({
               </div>
             </div>
 
-            {/* Bottom Full-Width Checkout CTA (occupies exact bottom position where View Your Cart sat) */}
+            {/* Checkout CTA hidden per user request (Checkout page removed)
             <button
               type="button"
               id="btn-sidebar-proceed-to-checkout"
@@ -634,6 +635,7 @@ export const CustomizerSidebar: React.FC<CustomizerSidebarProps> = ({
               <span>Proceed to Checkout</span>
               <ArrowRight className="w-4 h-4 stroke-[2.5] transition-transform duration-200 group-hover:translate-x-1" />
             </button>
+            */}
           </div>
         </div>
       </aside>

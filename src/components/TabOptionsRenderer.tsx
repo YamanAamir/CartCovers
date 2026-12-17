@@ -86,6 +86,7 @@ interface UnifiedOptionCardProps {
   trackIndex?: number;
   name: string;
   priceLabel?: string;
+  msrpLabel?: string;
   isSelected: boolean;
   disabled?: boolean;
   locked?: boolean;
@@ -102,6 +103,7 @@ const UnifiedOptionCard: React.FC<UnifiedOptionCardProps> = ({
   trackIndex,
   name,
   priceLabel,
+  msrpLabel,
   isSelected,
   disabled = false,
   locked = false,
@@ -157,7 +159,7 @@ const UnifiedOptionCard: React.FC<UnifiedOptionCardProps> = ({
           </span>
           {priceLabel && (
             <span
-              className={`text-[11px] font-semibold leading-none block mt-1 ${
+              className={`text-[11px] font-semibold leading-none flex items-baseline gap-1.5 mt-1 ${
                 locked
                   ? 'text-[#8c939f]'
                   : isSelected
@@ -165,7 +167,12 @@ const UnifiedOptionCard: React.FC<UnifiedOptionCardProps> = ({
                     : 'text-[#6b7280]'
               }`}
             >
-              {priceLabel}
+              <span>{priceLabel}</span>
+              {msrpLabel && (
+                <span className="text-[10px] font-medium line-through text-[#9ca3af]">
+                  {msrpLabel}
+                </span>
+              )}
             </span>
           )}
         </div>
@@ -306,6 +313,9 @@ export const TabOptionsRenderer: React.FC<TabOptionsRendererProps> = ({
                 itemId={enc.id}
                 name={enc.name}
                 priceLabel={`$${enc.price.toFixed(2)}`}
+                msrpLabel={
+                  enc.msrp && enc.msrp > enc.price ? `$${enc.msrp.toFixed(2)}` : undefined
+                }
                 isSelected={isSelected}
                 badgeIcon={renderBadgeImage(golfCartIcon3)}
                 media={
@@ -441,6 +451,11 @@ export const TabOptionsRenderer: React.FC<TabOptionsRendererProps> = ({
                 itemId={acc.id}
                 name={acc.name}
                 priceLabel={isLocked ? 'Locked' : `$${acc.price.toFixed(2)}`}
+                msrpLabel={
+                  !isLocked && acc.msrp && acc.msrp > acc.price
+                    ? `$${acc.msrp.toFixed(2)}`
+                    : undefined
+                }
                 isSelected={isChecked}
                 locked={isLocked}
                 ariaPressed={isChecked}
